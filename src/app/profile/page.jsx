@@ -25,6 +25,11 @@ const STORE_KEY = "softpos_vendor";
 const inputClass = "mt-1 w-full rounded-2xl border border-line bg-white px-4 py-3";
 const tileClass = "flex min-w-0 flex-col items-center gap-2 text-center";
 
+function clearVendorStorage() {
+  localStorage.removeItem(STORE_KEY);
+  sessionStorage.removeItem(STORE_KEY);
+}
+
 function transactionDate(transaction) {
   const value = transaction.createdAt ?? transaction.date;
   if (!value) return "Unknown date";
@@ -144,8 +149,13 @@ export default function Profile() {
     async function loadProfile() {
       let saved;
       try {
-        const raw = sessionStorage.getItem(STORE_KEY);
+        const raw =
+          localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY);
         saved = raw ? JSON.parse(raw) : null;
+        if (saved) {
+          localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+          sessionStorage.setItem(STORE_KEY, JSON.stringify(saved));
+        }
       } catch {
         saved = null;
       }
@@ -166,7 +176,7 @@ export default function Profile() {
         });
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) {
-          sessionStorage.removeItem(STORE_KEY);
+          clearVendorStorage();
           router.replace("/terminal");
           return;
         }
@@ -197,7 +207,7 @@ export default function Profile() {
   }
 
   function signOut() {
-    sessionStorage.removeItem(STORE_KEY);
+    clearVendorStorage();
     router.push("/terminal");
   }
 
@@ -242,7 +252,7 @@ export default function Profile() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        sessionStorage.removeItem(STORE_KEY);
+        clearVendorStorage();
         router.replace("/terminal");
         return;
       }
@@ -314,7 +324,7 @@ export default function Profile() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        sessionStorage.removeItem(STORE_KEY);
+        clearVendorStorage();
         router.replace("/terminal");
         return;
       }
