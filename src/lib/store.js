@@ -20,6 +20,7 @@ function toVendor(row) {
   return {
     slug: row.slug,
     name: row.name,
+    logo: row.logo || "",
     plan: row.plan || "free",
     pinSalt: row.pin_salt,
     pinHash: row.pin_hash,
@@ -101,6 +102,17 @@ export async function updateVendorPayout(slug, { phone, network, subaccountCode 
       payout_network: network,
       subaccount_code: subaccountCode,
     })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function updateVendorLogo(slug, logo) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({ logo })
     .eq("slug", slug)
     .select()
     .maybeSingle();

@@ -9,6 +9,7 @@ function toProfile(vendor) {
   return {
     name: vendor.name,
     slug: vendor.slug,
+    logo: vendor.logo,
     plan: vendor.plan,
     payoutMasked: maskPhone(vendor.payoutPhone),
     payoutNetwork: vendor.payoutNetwork,
