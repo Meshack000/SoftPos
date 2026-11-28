@@ -7,7 +7,7 @@ import PasswordInput from "@/components/PasswordInput";
 import AppHeader from "@/components/AppHeader";
 import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
 
-const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 text-lg";
+const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-3 py-2 text-base";
 
 export default function Program() {
   const [passcode, setPasscode] = useState("");
@@ -144,34 +144,30 @@ export default function Program() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-3">
       <AppHeader backHref="/" />
-      <section className="mt-10">
-        <p className="text-sm font-bold uppercase tracking-wide text-brand">Staff setup</p>
-        <h1 className="mt-2 text-3xl font-bold">Set up a vendor card</h1>
-        <p className="mt-2 leading-relaxed text-muted">
-          Create a vendor profile and write its payment link to an NFC card.
-        </p>
+      <section className="mt-4">
+        <h1 className="text-2xl font-bold">Set up a vendor card</h1>
       </section>
 
       {!vendor && (
         <form
           onSubmit={createVendor}
-          className="mt-6 flex flex-col gap-4 rounded-ui border border-line p-5"
+          className="mt-4 flex flex-col gap-2 rounded-ui border border-line p-4"
         >
-          <p className="text-lg font-bold">Vendor details</p>
           <label className="block">
-            <span className="font-bold">Staff passcode</span>
+            <span className="text-sm font-bold">Staff passcode</span>
             <PasswordInput
               showLabel="Show passcode"
               hideLabel="Hide passcode"
+              className="!px-3 !py-2 !text-base"
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               autoComplete="off"
             />
           </label>
           <label className="block">
-            <span className="font-bold">Vendor business name</span>
+            <span className="text-sm font-bold">Vendor business name</span>
             <input
               className={inputClass}
               value={name}
@@ -181,7 +177,7 @@ export default function Program() {
             />
           </label>
           <label className="block">
-            <span className="font-bold">Vendor&rsquo;s MoMo number (where they get paid)</span>
+            <span className="text-sm font-bold">Vendor&rsquo;s MoMo number (where they get paid)</span>
             <input
               className={inputClass}
               value={phone}
@@ -192,7 +188,7 @@ export default function Program() {
             />
           </label>
           <label className="block">
-            <span className="font-bold">Type the MoMo number again</span>
+            <span className="text-sm font-bold">Type the MoMo number again</span>
             <input
               className={inputClass}
               value={confirmPhone}
@@ -202,15 +198,15 @@ export default function Program() {
             />
           </label>
           <fieldset>
-            <legend className="font-bold">Network</legend>
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <legend className="text-sm font-bold">Network</legend>
+            <div className="mt-1 grid grid-cols-3 gap-2">
               {Object.entries(NETWORKS).map(([key]) => (
                 <button
                   key={key}
                   type="button"
                   aria-pressed={network === key}
                   onClick={() => setNetwork(key)}
-                  className={`relative flex min-h-14 items-center justify-center gap-2 rounded-ui px-2 py-3 text-sm font-bold ${
+                  className={`relative flex min-h-10 items-center justify-center gap-2 rounded-ui px-2 py-2 text-sm font-bold ${
                     network === key ? "border-2 border-brand" : "border border-line"
                   }`}
                 >
@@ -238,7 +234,7 @@ export default function Program() {
           <button
             type="submit"
             disabled={busy || !passcode || !name.trim() || !phone || !confirmPhone || !network}
-            className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
+            className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
           >
             {busy ? "Creating..." : "Create vendor"}
           </button>
