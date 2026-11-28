@@ -421,7 +421,7 @@ export function WalletIcon({ className }) {
       <path d="M4 6.5 17 4a2 2 0 0 1 2 2v2" />
       <rect x="3" y="7" width="18" height="14" rx="2" />
       <path d="M16 14h5" />
-      <circle cx="16" cy="14" r=".5" fill="currentColor" />
+      <path d="M16 14h.01" />
     </svg>
   );
 }
