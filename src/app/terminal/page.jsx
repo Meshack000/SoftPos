@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Keypad from "@/components/Keypad";
 import PasswordInput from "@/components/PasswordInput";
 import AppHeader from "@/components/AppHeader";
@@ -16,6 +17,7 @@ const STORE_KEY = "softpos_vendor";
 const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 text-lg";
 
 export default function Terminal() {
+  const router = useRouter();
   const [ready, setReady] = useState(false);
   const [vendor, setVendor] = useState(null); // { slug, pin, name }
   const [slugInput, setSlugInput] = useState("");
@@ -88,6 +90,7 @@ export default function Terminal() {
         // Ignore.
       }
       setVendor(v);
+      router.push("/profile");
     } catch {
       setLoginError("Could not reach the server. Check your connection.");
     } finally {

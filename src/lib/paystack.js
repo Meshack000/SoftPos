@@ -51,6 +51,23 @@ export async function createSubaccount({ businessName, phone, network }) {
   };
 }
 
+export async function updateSubaccount({ code, phone, network }) {
+  const res = await fetch(`${BASE}/subaccount/${code}`, {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      settlement_bank: PAYOUT_CODES[network],
+      account_number: phone,
+    }),
+  });
+  const json = await res.json().catch(() => ({}));
+  return {
+    ok: res.ok && json.status === true,
+    message: json.message,
+    accountName: json.data?.account_name || "",
+  };
+}
+
 // Asks Paystack to send a MoMo prompt to the customer's phone.
 // amount is in cedis. Paystack wants pesewas, so we multiply by 100.
 export async function chargeMobileMoney({

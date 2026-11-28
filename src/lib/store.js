@@ -93,6 +93,21 @@ export async function getVendor(slug) {
   return toVendor(data);
 }
 
+export async function updateVendorPayout(slug, { phone, network, subaccountCode }) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({
+      payout_phone: phone,
+      payout_network: network,
+      subaccount_code: subaccountCode,
+    })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
 export async function setVendorPlan(slug, plan) {
   if (plan !== "free" && plan !== "premium") {
     throw new Error("Invalid vendor plan.");
