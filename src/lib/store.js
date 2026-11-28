@@ -197,6 +197,22 @@ export async function createRequest(slug, amount) {
   return toRequest(data);
 }
 
+export async function createCustomerRequest(slug, amount) {
+  const { data, error } = await db()
+    .from("requests")
+    .insert({
+      id: `rq_${randomUUID().replace(/-/g, "")}`,
+      slug,
+      amount,
+      status: "open",
+      expires_at: new Date(Date.now() + REQUEST_TTL_MS).toISOString(),
+    })
+    .select()
+    .single();
+  check(error);
+  return toRequest(data);
+}
+
 export async function updateRequest(id, changes) {
   const row = {};
   if ("status" in changes) row.status = changes.status;

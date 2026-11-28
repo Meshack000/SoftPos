@@ -16,7 +16,7 @@ export const GET = safe(async (_request, { params }) => {
 
   return NextResponse.json({
     ok: true,
-    vendor: { name: vendor.name },
+    vendor: { name: vendor.name, logo: vendor.logo },
     request: payable ? { id: current.id, amount: current.amount } : null,
   });
 });
