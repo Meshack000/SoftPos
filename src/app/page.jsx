@@ -23,8 +23,11 @@ export default function Home() {
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/15">
             <PhoneIcon className="h-6 w-6" />
           </span>
-          <span className="min-w-0 flex-1 text-lg font-bold">
-            Vendor terminal
+          <span className="min-w-0 flex-1">
+            <span className="block text-lg font-bold">Vendor sign in</span>
+            <span className="mt-1 block text-sm font-normal text-white/80">
+              Sign in to manage your shop and your card link.
+            </span>
           </span>
           <BackIcon className="h-5 w-5 shrink-0 rotate-180" />
         </Link>
