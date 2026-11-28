@@ -182,8 +182,8 @@ export default function Profile() {
                   S
                 </span>
                 <div className="min-w-0">
-                  <p className="font-bold">SoftPOS</p>
-                  <p className="truncate text-sm text-muted">{profile.name}</p>
+                  <h1 className="truncate text-xl font-bold">{profile.name}</h1>
+                  <p className="text-sm text-muted">Vendor profile</p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
