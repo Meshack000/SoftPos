@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import {
   BackIcon,
+  CheckIcon,
   MailIcon,
   PhoneIcon,
 } from "@/components/Icons";

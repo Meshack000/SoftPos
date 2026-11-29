@@ -104,7 +104,39 @@ export default function ForgotPinPage() {
             </button>
           </form>
         )}
-      </section>
+        </section>
+
+        <aside className="hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
+            What happens next
+          </p>
+          <h2 className="mt-3 text-2xl font-bold">We keep your shop safe</h2>
+          <ol className="mt-7 flex flex-col gap-5">
+            {[
+              "You send your vendor code and recovery contact",
+              "Our team checks the details with you",
+              "A temporary PIN is issued for you to change",
+            ].map((item, index) => (
+              <li key={item} className="flex items-start gap-3 text-muted">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-soft text-sm font-bold text-brand">
+                  {index + 1}
+                </span>
+                <span className="leading-relaxed">{item}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-8 flex items-start gap-3 rounded-xl bg-soft p-4">
+            <MailIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+            <p className="text-sm leading-relaxed text-muted">
+              Never share your PIN with anyone, including our support team.
+            </p>
+          </div>
+          <p className="mt-6 flex items-center gap-2 text-sm font-bold text-brand">
+            <CheckIcon className="h-4 w-4" />
+            No card machine required
+          </p>
+        </aside>
+      </div>
     </main>
   );
 }
