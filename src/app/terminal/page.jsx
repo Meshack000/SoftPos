@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/PasswordInput";
-import { AlertCircleIcon, BackIcon } from "@/components/Icons";
+import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
+import { AlertCircleIcon, BackIcon, CheckIcon } from "@/components/Icons";
 
 const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
-const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 text-lg";
+const inputClass =
+  "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 text-lg xl:py-4";
 
 export default function Terminal() {
   const router = useRouter();
@@ -92,16 +94,24 @@ export default function Terminal() {
   if (!checked) return null;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+      <DesktopSidebar active="terminal" />
       <Link
         href="/"
-        className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted"
+        className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted xl:hidden"
       >
         <BackIcon className="h-5 w-5" />
         Back
       </Link>
 
-      <section className="mt-10 rounded-ui border border-line p-5">
+      <DesktopPageIntro
+        eyebrow="Vendor access"
+        title="Sign in to your shop"
+        description="Use your vendor code and PIN to see today's sales, your card link and your payout details."
+      />
+
+      <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:items-start xl:gap-8">
+        <section className="mt-10 rounded-ui border border-line p-5 xl:mt-0 xl:rounded-2xl xl:p-8">
         <h1 className="text-2xl font-bold">Vendor sign in</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Sign in to manage your shop.
@@ -151,7 +161,41 @@ export default function Terminal() {
             {busy ? "Signing in..." : "Sign in"}
           </button>
         </form>
-      </section>
+        </section>
+
+        <aside className="hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
+            Before you sign in
+          </p>
+          <h2 className="mt-3 text-2xl font-bold">Have these ready</h2>
+          <ul className="mt-7 flex flex-col gap-5">
+            {[
+              "Your vendor code from the card setup",
+              "The 6-digit PIN given to you by staff",
+              "Your recovery email or phone number",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3 text-muted">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                  <CheckIcon className="h-4 w-4" />
+                </span>
+                <span className="leading-relaxed">{item}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="text-sm leading-relaxed text-muted">
+              Can&apos;t find your PIN? Request a reset and our team will confirm it is
+              really you.
+            </p>
+            <Link
+              href="/help"
+              className="mt-3 inline-flex text-sm font-bold text-brand hover:underline"
+            >
+              Get help signing in
+            </Link>
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }

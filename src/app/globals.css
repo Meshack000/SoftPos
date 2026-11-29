@@ -27,3 +27,11 @@ body {
   outline: 3px solid var(--color-brand);
   outline-offset: 2px;
 }
+
+@media (min-width: 1280px) {
+  body {
+    background-color: #f6f8f7;
+    background-image: radial-gradient(circle at 85% -10%, rgba(10, 107, 61, 0.08), transparent 38%);
+    background-attachment: fixed;
+  }
+}

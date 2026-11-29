@@ -3,7 +3,7 @@ import { BackIcon } from "@/components/Icons";
 
 export default function AppHeader({ children, backHref }) {
   return (
-    <header className="flex min-h-[4.5rem] items-center justify-between gap-3 rounded-2xl border border-line/80 bg-white px-3 py-2 shadow-[0_8px_24px_rgba(31,35,40,0.06)] sm:px-4">
+    <header className="flex min-h-[4.5rem] items-center justify-between gap-3 rounded-2xl border border-line/80 bg-white px-3 py-2 shadow-[0_8px_24px_rgba(31,35,40,0.06)] sm:px-4 xl:hidden">
       <div className="flex min-w-0 items-center gap-2.5">
         {backHref && (
           <Link

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BackIcon } from "@/components/Icons";
+import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
+import { BackIcon, CheckIcon, MailIcon } from "@/components/Icons";
 
-const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3";
+const inputClass =
+  "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 xl:py-4";
 
 export default function ForgotPinPage() {
   const [slug, setSlug] = useState("");
@@ -37,16 +39,24 @@ export default function ForgotPinPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+      <DesktopSidebar active="terminal" />
       <Link
         href="/terminal"
-        className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted"
+        className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted xl:hidden"
       >
         <BackIcon className="h-5 w-5" />
         Back
       </Link>
 
-      <section className="mt-10 rounded-2xl border border-line p-5">
+      <DesktopPageIntro
+        eyebrow="Account recovery"
+        title="Forgot your PIN?"
+        description="Tell us your vendor code and the recovery contact you saved. We will verify your identity before issuing a new PIN."
+      />
+
+      <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] xl:items-start xl:gap-8">
+        <section className="mt-10 rounded-2xl border border-line p-5 xl:mt-0 xl:p-8">
         <h1 className="text-2xl font-bold">Forgot your PIN?</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Enter your vendor code and the email or phone number you saved as your
