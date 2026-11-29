@@ -9,6 +9,11 @@ import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
 
 const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-3 py-2 text-base";
 
+function resetRequestDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Unknown time" : date.toLocaleString();
+}
+
 export default function Program() {
   const [passcode, setPasscode] = useState("");
   const [name, setName] = useState("");
@@ -22,6 +27,12 @@ export default function Program() {
   const [planMessage, setPlanMessage] = useState("");
   const [planError, setPlanError] = useState(false);
   const [planBusy, setPlanBusy] = useState(false);
+  const [resetRequests, setResetRequests] = useState([]);
+  const [resetRequestsLoaded, setResetRequestsLoaded] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState("");
+  const [issuingResetId, setIssuingResetId] = useState("");
+  const [issuedPin, setIssuedPin] = useState(null);
   const controller = useRef(null);
 
   const isLocal = vendor && /localhost|127\.0\.0\.1/.test(vendor.url);
@@ -88,6 +99,50 @@ export default function Program() {
       setPlanMessage("Could not reach the server. Check your connection.");
     } finally {
       setPlanBusy(false);
+    }
+  }
+
+  async function loadPinResets() {
+    setResetError("");
+    setResetLoading(true);
+    try {
+      const res = await fetch("/api/admin/pin-resets", {
+        headers: { "x-admin-passcode": passcode },
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setResetError(data.error || "Could not load PIN reset requests.");
+        return;
+      }
+      setResetRequests(data.requests || []);
+      setResetRequestsLoaded(true);
+    } catch {
+      setResetError("Could not reach the server. Check your connection.");
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
+  async function issueTemporaryPin(reset) {
+    setResetError("");
+    setIssuingResetId(reset.id);
+    try {
+      const res = await fetch(`/api/admin/pin-resets/${encodeURIComponent(reset.id)}`, {
+        method: "POST",
+        headers: { "x-admin-passcode": passcode },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setResetError(data.error || "Could not issue a temporary PIN.");
+        return;
+      }
+      setIssuedPin({ slug: data.slug, pin: data.pin });
+      setResetRequests((current) => current.filter((item) => item.id !== reset.id));
+    } catch {
+      setResetError("Could not reach the server. Check your connection.");
+    } finally {
+      setIssuingResetId("");
     }
   }
 
@@ -380,6 +435,65 @@ export default function Program() {
           </button>
         </div>
       )}
+
+      <section className="mt-6 rounded-2xl border border-line p-5">
+        <h2 className="text-lg font-bold">PIN reset requests</h2>
+        <button
+          type="button"
+          onClick={loadPinResets}
+          disabled={resetLoading || !passcode.trim()}
+          className="mt-4 h-12 w-full rounded-ui bg-brand px-4 font-bold text-white disabled:bg-line disabled:text-muted"
+        >
+          {resetLoading ? "Loading..." : "Load requests"}
+        </button>
+        {resetError && <p className="mt-3 text-sm text-danger">{resetError}</p>}
+
+        {issuedPin && (
+          <div className="mt-4 rounded-2xl border border-line p-4">
+            <p className="font-bold">Temporary PIN for {issuedPin.slug}</p>
+            <p className="mt-2 text-3xl font-bold tracking-widest">{issuedPin.pin}</p>
+            <p className="mt-3 text-sm text-muted">
+              Give this temporary PIN to the vendor only after you have confirmed their
+              identity. It is shown once. They must choose their own PIN at their next
+              sign-in.
+            </p>
+          </div>
+        )}
+
+        {resetRequestsLoaded && resetRequests.length === 0 && (
+          <p className="mt-4 text-sm text-muted">No pending PIN reset requests.</p>
+        )}
+        {resetRequests.length > 0 && (
+          <div className="mt-4 flex flex-col gap-3">
+            {resetRequests.map((reset) => (
+              <article
+                key={reset.id}
+                className="rounded-2xl border border-line p-4"
+              >
+                <p className="font-bold">{reset.name}</p>
+                <p className="mt-1 text-sm text-muted">Vendor code: {reset.slug}</p>
+                <p className="mt-2 text-sm">
+                  Recovery type: {reset.recoveryType || "Not set"}
+                </p>
+                <p className="break-all text-sm">
+                  Recovery contact: {reset.recoveryContact || "Not set"}
+                </p>
+                <p className="mt-2 text-sm text-muted">
+                  Requested: {resetRequestDate(reset.createdAt)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => issueTemporaryPin(reset)}
+                  disabled={Boolean(issuingResetId)}
+                  className="mt-4 h-12 w-full rounded-ui border border-line px-4 font-bold disabled:text-muted"
+                >
+                  {issuingResetId === reset.id ? "Issuing..." : "Issue temporary PIN"}
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
