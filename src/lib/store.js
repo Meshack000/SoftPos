@@ -26,6 +26,8 @@ function toVendor(row) {
     pinSalt: row.pin_salt,
     pinHash: row.pin_hash,
     pinMustChange: row.pin_must_change !== false,
+    recoveryType: row.recovery_type || "",
+    recoveryContact: row.recovery_contact || "",
     payoutPhone: row.payout_phone,
     payoutNetwork: row.payout_network,
     subaccountCode: row.subaccount_code,
@@ -145,6 +147,20 @@ export async function updateVendorPin(slug, { pinSalt, pinHash }) {
       pin_salt: pinSalt,
       pin_hash: pinHash,
       pin_must_change: false,
+    })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function setRecovery(slug, { type, contact }) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({
+      recovery_type: type,
+      recovery_contact: contact,
     })
     .eq("slug", slug)
     .select()
