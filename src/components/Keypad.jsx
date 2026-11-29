@@ -25,14 +25,14 @@ export default function Keypad({ value, onChange }) {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-2 xl:gap-3">
       {KEYS.map((key) => (
         <button
           key={key}
           type="button"
           onClick={() => press(key)}
           aria-label={key === "back" ? "Delete last digit" : key}
-          className="grid h-14 place-items-center rounded-ui border border-line bg-white text-2xl font-bold hover:bg-soft active:bg-soft"
+          className="grid h-14 place-items-center rounded-ui border border-line bg-white text-2xl font-bold hover:bg-soft active:bg-soft xl:h-[68px] xl:rounded-xl xl:text-3xl"
         >
           {key === "back" ? <BackspaceIcon /> : key}
         </button>

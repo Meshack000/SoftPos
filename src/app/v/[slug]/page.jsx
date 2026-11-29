@@ -26,7 +26,7 @@ const networkColors = {
 
 function VendorBlock({ vendor }) {
   return (
-    <div className="mb-6 flex items-center gap-3">
+    <div className="mb-6 flex items-center gap-3 xl:hidden">
       {vendor.logo ? (
         <img
           src={vendor.logo}
@@ -226,8 +226,8 @@ export default function BuyerPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6">
-      <header className="mb-8 flex items-center justify-between border-b border-line pb-4">
+    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:max-w-6xl xl:px-12 xl:py-10">
+      <header className="mb-8 flex items-center justify-between border-b border-line pb-4 xl:hidden">
         <span className="text-sm font-bold">SoftPOS</span>
         <span className="flex items-center gap-1.5 text-sm text-muted">
           <LockIcon className="h-4 w-4" />
@@ -235,7 +235,85 @@ export default function BuyerPage() {
         </span>
       </header>
 
-      {showVendor && vendor && <VendorBlock vendor={vendor} />}
+      <header className="hidden xl:flex xl:items-center xl:justify-between xl:border-b xl:border-line xl:pb-8">
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-lg font-bold text-white">
+            S
+          </span>
+          <span>
+            <span className="block font-bold leading-tight">SoftPOS</span>
+            <span className="block text-xs text-muted">Secure checkout</span>
+          </span>
+        </div>
+        <span className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-muted">
+          <LockIcon className="h-4 w-4 text-brand" />
+          Secure payment
+        </span>
+      </header>
+
+      <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,520px)] xl:items-start xl:gap-14">
+        <aside className="hidden xl:block">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
+            Secure checkout
+          </p>
+          <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight">
+            Pay with your MoMo.
+          </h1>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">
+            Confirm the amount, choose your network and approve the payment on your
+            phone. It only takes a moment.
+          </p>
+
+          <div className="mt-8 rounded-2xl border border-line bg-white p-7 shadow-sm">
+            {vendor && (
+              <div className="flex items-center gap-4">
+                {vendor.logo ? (
+                  <img
+                    src={vendor.logo}
+                    alt=""
+                    className="h-14 w-14 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-white">
+                    {vendor.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <p className="text-sm text-muted">You are paying</p>
+                  <p className="truncate text-xl font-bold">{vendor.name}</p>
+                </div>
+              </div>
+            )}
+            <div className="mt-6 border-t border-line pt-6">
+              <p className="text-sm text-muted">Amount</p>
+              <p className="mt-2 text-5xl font-bold tracking-tight">
+                GH&#8373; {displayAmount}
+              </p>
+            </div>
+            <p className="mt-6 flex items-center gap-2 border-t border-line pt-6 text-sm text-muted">
+              <LockIcon className="h-4 w-4 text-brand" />
+              Your payment is protected by your MoMo PIN.
+            </p>
+          </div>
+
+          <ol className="mt-8 flex flex-col gap-4">
+            {[
+              "Enter the amount",
+              "Choose your network",
+              "Approve on your phone",
+            ].map((step, index) => (
+              <li key={step} className="flex items-center gap-3 text-sm text-muted">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+                  {index + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+        </aside>
+
+        <div className="xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-10 xl:shadow-sm">
+          {showVendor && vendor && <VendorBlock vendor={vendor} />}
 
       {view === "loading" && (
         <div className="flex flex-col gap-3">
@@ -445,6 +523,8 @@ export default function BuyerPage() {
           </button>
         </section>
       )}
+        </div>
+      </div>
     </main>
   );
 }

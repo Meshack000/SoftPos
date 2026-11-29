@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/PasswordInput";
-import { BackIcon } from "@/components/Icons";
+import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
+import { BackIcon, CheckIcon } from "@/components/Icons";
 
 const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
@@ -80,17 +81,25 @@ export default function ChangePinPage() {
   if (!checked) return null;
 
   return (
-    <main className="min-h-screen bg-white">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-5 py-6">
+    <main className="min-h-screen bg-white xl:bg-transparent">
+      <div className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+        <DesktopSidebar items={[]} />
         <Link
           href="/profile"
-          className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted"
+          className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted xl:hidden"
         >
           <BackIcon className="h-5 w-5" />
           Back
         </Link>
 
-        <section className="rounded-2xl border border-line p-5">
+        <DesktopPageIntro
+          eyebrow="Security"
+          title="Change your PIN"
+          description="Keep your shop safe with a six-digit PIN that only you know."
+        />
+
+        <div className="xl:mt-8 xl:grid xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] xl:items-start xl:gap-8">
+          <section className="rounded-2xl border border-line bg-white p-5 xl:p-8">
           <h1 className="text-2xl font-bold">Change PIN</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             Choose a 6-digit PIN that only you know.
@@ -135,7 +144,30 @@ export default function ChangePinPage() {
               </button>
             </form>
           )}
-        </section>
+          </section>
+
+          <aside className="hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
+            <h2 className="text-2xl font-bold">A good PIN is easy to remember</h2>
+            <ul className="mt-6 flex flex-col gap-4">
+              {[
+                "Use six digits you can recall without writing down",
+                "Avoid birthdays, phone numbers or repeated digits",
+                "Never share it with staff, customers or support",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3 text-sm text-muted">
+                  <CheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/help"
+              className="mt-8 inline-flex text-sm font-bold text-brand hover:underline"
+            >
+              Need help? Contact support
+            </Link>
+          </aside>
+        </div>
       </div>
     </main>
   );

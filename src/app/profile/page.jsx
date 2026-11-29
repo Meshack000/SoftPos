@@ -632,12 +632,14 @@ export default function Profile() {
             )}
 
             {activeView === "home" && (
-              <div className="flex flex-col gap-6">
-                <section className="rounded-2xl bg-brand p-5 text-white">
+              <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)] xl:items-start">
+                <section className="rounded-2xl bg-brand p-5 text-white xl:p-8">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-sm text-white/80">Payout number</p>
-                      <p className="mt-2 text-2xl font-bold">{profile.payoutMasked}</p>
+                      <p className="mt-2 text-2xl font-bold xl:text-4xl">
+                        {profile.payoutMasked}
+                      </p>
                       <span className="mt-2 inline-flex rounded-full bg-white/20 px-2 py-0.5 text-xs">
                         {networkLabel}
                       </span>
@@ -657,9 +659,9 @@ export default function Profile() {
                   )}
                 </section>
 
-                <section className="rounded-2xl border border-line bg-white p-5">
+                <section className="rounded-2xl border border-line bg-white p-5 xl:p-8">
                   <p className="text-sm text-muted">Today&apos;s sales</p>
-                  <p className="mt-1 text-3xl font-bold">
+                  <p className="mt-1 text-3xl font-bold xl:text-5xl">
                     GHS {totalSales.toFixed(2)}
                   </p>
                   <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
@@ -674,92 +676,94 @@ export default function Profile() {
                   </div>
                 </section>
 
-                <section>
-                  <h2 className="mb-4 text-lg font-bold">Quick actions</h2>
-                  <div className="grid grid-cols-4 gap-x-2 gap-y-5">
+                <section className="xl:col-span-2">
+                  <h2 className="mb-4 text-lg font-bold xl:text-2xl">
+                    Quick actions
+                  </h2>
+                  <div className="grid grid-cols-4 gap-x-2 gap-y-5 xl:grid-cols-8 xl:gap-4">
                     <button
                       type="button"
                       onClick={() => openSettings(cardLinkSection)}
                       className={tileClass}
                     >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <LinkIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">Card link</span>
+                      <span className="text-xs xl:text-sm">Card link</span>
                     </button>
                     <button
                       type="button"
                       onClick={openPayoutEditor}
                       className={tileClass}
                     >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <WalletIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">Payout</span>
+                      <span className="text-xs xl:text-sm">Payout</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveView("transactions")}
                       className={tileClass}
                     >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <ReceiptIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">History</span>
+                      <span className="text-xs xl:text-sm">History</span>
                     </button>
                     <Link href="/premium" className={tileClass}>
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <CrownIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">Premium</span>
+                      <span className="text-xs xl:text-sm">Premium</span>
                     </Link>
                     <button
                       type="button"
                       onClick={copyCardLink}
                       className={tileClass}
                     >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         {copied ? (
                           <CheckIcon className="h-6 w-6" />
                         ) : (
                           <CopyIcon className="h-6 w-6" />
                         )}
                       </span>
-                      <span className="text-xs">{copied ? "Copied" : "Copy link"}</span>
+                      <span className="text-xs xl:text-sm">{copied ? "Copied" : "Copy link"}</span>
                     </button>
                     <button
                       type="button"
                       onClick={openLogoPicker}
                       className={tileClass}
                     >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <CameraIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">Logo</span>
+                      <span className="text-xs xl:text-sm">Logo</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveView("settings")}
                       className={tileClass}
                     >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <SettingsIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">Settings</span>
+                      <span className="text-xs xl:text-sm">Settings</span>
                     </button>
                     <button type="button" onClick={signOut} className={tileClass}>
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand">
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
                         <LogoutIcon className="h-6 w-6" />
                       </span>
-                      <span className="text-xs">Sign out</span>
+                      <span className="text-xs xl:text-sm">Sign out</span>
                     </button>
                   </div>
                   {copyError && <p className="mt-3 text-sm text-danger">{copyError}</p>}
                 </section>
 
-                <section>
+                <section className="xl:col-span-2">
                   <div className="mb-3 flex items-center justify-between">
-                    <h2 className="flex items-center gap-2 text-lg font-bold">
+                    <h2 className="flex items-center gap-2 text-lg font-bold xl:text-2xl">
                       <ClockIcon className="h-5 w-5 text-brand" />
                       Recent transactions
                     </h2>
@@ -777,17 +781,19 @@ export default function Profile() {
             )}
 
             {activeView === "transactions" && (
-              <section>
-                <h2 className="mb-4 text-xl font-bold">Transactions</h2>
+              <section className="xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
+                <h2 className="mb-4 text-xl font-bold xl:text-3xl">
+                  Transactions
+                </h2>
                 <TransactionList transactions={transactions} />
               </section>
             )}
 
             {activeView === "settings" && (
-              <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-4 xl:grid xl:grid-cols-2 xl:items-start xl:gap-6">
                 <section
                   ref={payoutSection}
-                  className="scroll-mt-4 rounded-2xl border border-line p-5"
+                  className="scroll-mt-4 rounded-2xl border border-line p-5 xl:p-7"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -883,8 +889,8 @@ export default function Profile() {
                   )}
                 </section>
 
-                <section className="rounded-2xl border border-line p-5">
-                  <h2 className="text-lg font-bold">Security</h2>
+                <section className="rounded-2xl border border-line p-5 xl:p-7">
+                  <h2 className="text-lg font-bold xl:text-2xl">Security</h2>
                   <div className="mt-4 flex flex-col gap-3">
                     <Link
                       href="/profile/pin"
@@ -924,9 +930,9 @@ export default function Profile() {
 
                 <section
                   ref={cardLinkSection}
-                  className="scroll-mt-4 rounded-2xl border border-line p-5"
+                  className="scroll-mt-4 rounded-2xl border border-line p-5 xl:p-7"
                 >
-                  <h2 className="text-lg font-bold">Card link</h2>
+                  <h2 className="text-lg font-bold xl:text-2xl">Card link</h2>
                   {!cardLink ? (
                     <button
                       type="button"
@@ -966,8 +972,8 @@ export default function Profile() {
                   )}
                 </section>
 
-                <section className="rounded-2xl border border-line p-5">
-                  <h2 className="text-lg font-bold">Account</h2>
+                <section className="rounded-2xl border border-line p-5 xl:p-7">
+                  <h2 className="text-lg font-bold xl:text-2xl">Account</h2>
                   <Link
                     href="/help"
                     className="mt-4 flex items-center gap-3 rounded-2xl border border-line p-4"
@@ -1004,7 +1010,7 @@ export default function Profile() {
       {profile && (
         <nav
           aria-label="Profile sections"
-          className="fixed bottom-0 left-0 right-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
+          className="fixed bottom-0 left-0 right-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] xl:hidden"
         >
           <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-3 py-2">
             {[
@@ -1030,7 +1036,7 @@ export default function Profile() {
                 >
                   <Icon className="h-5 w-5" />
                 </span>
-                <span className="text-xs">{label}</span>
+                <span className="text-xs xl:text-sm">{label}</span>
               </button>
             ))}
           </div>
