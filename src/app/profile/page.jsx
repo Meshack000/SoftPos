@@ -517,7 +517,8 @@ export default function Profile() {
           <section className="rounded-2xl border border-line p-5">
             <h1 className="text-2xl font-bold">Set your own PIN</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Staff gave you a temporary PIN. Choose a 6-digit PIN that only you know.
+              Staff gave you a temporary PIN. Choose a PIN of at least 4 digits that
+              only you know.
             </p>
             <PinForm
               token={vendor.token}

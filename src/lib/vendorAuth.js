@@ -16,7 +16,7 @@ export function validSlug(slug) {
   return /^[a-z0-9-]{3,60}$/.test(String(slug || ""));
 }
 
-// A 6-digit PIN the vendor uses to sign in.
+// The PIN a vendor uses to sign in.
 export function makePin() {
   return String(randomInt(100000, 1000000));
 }
