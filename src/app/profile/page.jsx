@@ -150,7 +150,7 @@ function PinForm({ token, onSaved, onUnauthorized, blocking = false }) {
           <span className="font-bold">{label}</span>
           <PasswordInput
             inputMode="numeric"
-            maxLength={6}
+            minLength={4}
             autoComplete={autoComplete}
             value={value}
             onChange={(event) => setValue(event.target.value)}

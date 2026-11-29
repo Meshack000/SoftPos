@@ -17,9 +17,9 @@ export const PATCH = safe(async (request) => {
   if (!checkPin(currentPin, vendor.pinSalt, vendor.pinHash)) {
     return NextResponse.json({ error: "Wrong current PIN." }, { status: 403 });
   }
-  if (!/^\d{6}$/.test(newPin)) {
+  if (!/^\d{4,}$/.test(newPin)) {
     return NextResponse.json(
-      { error: "PIN must be exactly 6 digits." },
+      { error: "PIN must be at least 4 digits." },
       { status: 400 }
     );
   }
@@ -35,7 +35,7 @@ export const PATCH = safe(async (request) => {
       { status: 400 }
     );
   }
-  if (/^(\d)\1{5}$/.test(newPin) || newPin === "123456" || newPin === "654321") {
+  if (/^(\d)\1+$/.test(newPin) || newPin === "123456" || newPin === "654321") {
     return NextResponse.json(
       { error: "That PIN is too easy to guess." },
       { status: 400 }
