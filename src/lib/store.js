@@ -140,19 +140,102 @@ export async function deleteSession(token) {
   check(error);
 }
 
-export async function updateVendorPin(slug, { pinSalt, pinHash }) {
+export async function updateVendorPin(slug, { pinSalt, pinHash, mustChange }) {
   const { data, error } = await db()
     .from("vendors")
     .update({
       pin_salt: pinSalt,
       pin_hash: pinHash,
-      pin_must_change: false,
+      pin_must_change: mustChange === true,
     })
     .eq("slug", slug)
     .select()
     .maybeSingle();
   check(error);
   return toVendor(data);
+}
+
+export async function deleteSessionsForVendor(slug) {
+  const { error } = await db()
+    .from("vendor_sessions")
+    .delete()
+    .eq("slug", slug);
+  check(error);
+}
+
+export async function createResetRequest(slug) {
+  const { data: existing, error: existingError } = await db()
+    .from("pin_reset_requests")
+    .select("*")
+    .eq("slug", slug)
+    .eq("status", "pending")
+    .maybeSingle();
+  check(existingError);
+  if (existing) return existing;
+
+  const { data, error } = await db()
+    .from("pin_reset_requests")
+    .insert({
+      id: `pr_${randomUUID().replace(/-/g, "")}`,
+      slug,
+      status: "pending",
+      created_at: new Date().toISOString(),
+    })
+    .select()
+    .single();
+  check(error);
+  return data;
+}
+
+export async function listPendingResets() {
+  const { data: requests, error: requestError } = await db()
+    .from("pin_reset_requests")
+    .select("*")
+    .eq("status", "pending")
+    .order("created_at", { ascending: true });
+  check(requestError);
+  if (!requests.length) return [];
+
+  const slugs = [...new Set(requests.map((request) => request.slug))];
+  const { data: vendors, error: vendorError } = await db()
+    .from("vendors")
+    .select("slug, name, recovery_type, recovery_contact")
+    .in("slug", slugs);
+  check(vendorError);
+  const vendorsBySlug = new Map(vendors.map((vendor) => [vendor.slug, vendor]));
+
+  return requests.map((request) => {
+    const vendor = vendorsBySlug.get(request.slug);
+    return {
+      id: request.id,
+      slug: request.slug,
+      name: vendor?.name || "",
+      recoveryType: vendor?.recovery_type || "",
+      recoveryContact: vendor?.recovery_contact || "",
+      createdAt: new Date(request.created_at).getTime(),
+    };
+  });
+}
+
+export async function getResetRequest(id) {
+  const { data, error } = await db()
+    .from("pin_reset_requests")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  check(error);
+  return data;
+}
+
+export async function completeReset(id) {
+  const { data, error } = await db()
+    .from("pin_reset_requests")
+    .update({ status: "done" })
+    .eq("id", id)
+    .select()
+    .maybeSingle();
+  check(error);
+  return data;
 }
 
 export async function setRecovery(slug, { type, contact }) {
