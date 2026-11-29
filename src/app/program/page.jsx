@@ -5,6 +5,7 @@ import { nfcSupported, writeCardLink, lockCard } from "@/lib/nfc";
 import { NETWORKS, normalizePhone, detectNetwork } from "@/lib/phone";
 import PasswordInput from "@/components/PasswordInput";
 import AppHeader from "@/components/AppHeader";
+import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
 
 const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-3 py-2 text-base";
@@ -199,16 +200,26 @@ export default function Program() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-3">
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-3 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+      <DesktopSidebar active="program" />
       <AppHeader backHref="/" />
-      <section className="mt-4">
+
+      <DesktopPageIntro
+        eyebrow="Card setup"
+        title="Set up a vendor card"
+        description="Create a vendor, hand over their one-time PIN and write the payment link to an NFC card."
+      />
+
+      <section className="mt-4 xl:hidden">
         <h1 className="text-2xl font-bold">Set up a vendor card</h1>
       </section>
 
+      <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,1fr)] xl:items-start xl:gap-8">
+        <div>
       {!vendor && (
         <form
           onSubmit={createVendor}
-          className="mt-4 flex flex-col gap-2 rounded-ui border border-line p-4"
+          className="mt-4 flex flex-col gap-2 rounded-ui border border-line p-4 xl:p-7"
         >
           <label className="block">
             <span className="text-sm font-bold">Staff passcode</span>
@@ -289,7 +300,7 @@ export default function Program() {
           <button
             type="submit"
             disabled={busy || !passcode || !name.trim() || !phone || !confirmPhone || !network}
-            className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
+            className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted xl:h-14"
           >
             {busy ? "Creating..." : "Create vendor"}
           </button>
@@ -297,7 +308,7 @@ export default function Program() {
       )}
 
       {vendor && (
-        <div className="mt-6 flex flex-col gap-4">
+        <div className="mt-6 flex flex-col gap-4 xl:mt-0">
           <div className="rounded-ui border border-gold bg-soft p-5">
             <p className="text-sm font-bold uppercase tracking-wide text-gold">Vendor created</p>
             <p className="mt-2 text-xl font-bold">Give these to {vendor.name}</p>
@@ -435,9 +446,10 @@ export default function Program() {
           </button>
         </div>
       )}
+        </div>
 
-      <section className="mt-6 rounded-2xl border border-line p-5">
-        <h2 className="text-lg font-bold">PIN reset requests</h2>
+        <section className="mt-6 rounded-2xl border border-line p-5 xl:mt-0 xl:p-7">
+          <h2 className="text-lg font-bold">PIN reset requests</h2>
         <button
           type="button"
           onClick={loadPinResets}
@@ -493,7 +505,8 @@ export default function Program() {
             ))}
           </div>
         )}
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

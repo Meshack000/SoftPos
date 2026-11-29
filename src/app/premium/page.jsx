@@ -82,6 +82,22 @@ export default function Premium() {
           </button>
         </section>
       </div>
+
+      <section className="hidden xl:mt-10 xl:grid xl:grid-cols-3 xl:gap-6">
+        {[
+          "Every plan includes secure MoMo payments",
+          "Change your plan whenever your team grows",
+          "Keep the same card link when you upgrade",
+        ].map((item) => (
+          <p
+            key={item}
+            className="flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 text-sm text-muted"
+          >
+            <ShieldIcon className="h-5 w-5 shrink-0 text-brand" />
+            {item}
+          </p>
+        ))}
+      </section>
     </main>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/PasswordInput";
+import { DesktopSidebar } from "@/components/Desktop";
 import {
   ArrowDownIcon,
   CameraIcon,
@@ -29,7 +30,8 @@ const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
 const SESSION_MS = 2 * 60 * 60 * 1000;
 const inputClass = "mt-1 w-full rounded-2xl border border-line bg-white px-4 py-3";
-const tileClass = "flex min-w-0 flex-col items-center gap-2 text-center";
+const tileClass =
+  "flex min-w-0 flex-col items-center gap-2 text-center xl:gap-3 xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-4 xl:shadow-sm xl:transition xl:hover:border-brand/30";
 
 function clearVendorStorage() {
   localStorage.removeItem(STORE_KEY);
@@ -52,7 +54,7 @@ function transactionDate(transaction) {
 function TransactionList({ transactions }) {
   if (!transactions.length) {
     return (
-      <div className="rounded-2xl border border-line p-5 text-sm text-muted">
+      <div className="rounded-2xl border border-line p-5 text-sm text-muted xl:p-7">
         No transactions yet. Payments will show here.
       </div>
     );
@@ -69,8 +71,8 @@ function TransactionList({ transactions }) {
     <div className="flex flex-col gap-4">
       {Object.entries(groups).map(([date, items]) => (
         <section key={date}>
-          <h2 className="mb-2 text-sm text-muted">{date}</h2>
-          <div className="rounded-2xl border border-line px-4">
+          <h2 className="mb-2 text-sm text-muted xl:text-base">{date}</h2>
+          <div className="rounded-2xl border border-line px-4 xl:px-6">
             {items.map((transaction, index) => {
               const amount = Number(transaction.amount || 0).toFixed(2);
               const method = transaction.method || transaction.network || "payment";
@@ -517,10 +519,14 @@ export default function Profile() {
 
   if (vendor?.mustChangePin || profile?.mustChangePin) {
     return (
-      <main className="min-h-screen bg-white">
-        <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-8">
-          <section className="rounded-2xl border border-line p-5">
-            <h1 className="text-2xl font-bold">Set your own PIN</h1>
+      <main className="min-h-screen bg-white xl:bg-transparent">
+        <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-8 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+          <DesktopSidebar items={[]} />
+          <section className="rounded-2xl border border-line bg-white p-5 xl:mx-auto xl:w-full xl:max-w-2xl xl:p-8">
+            <p className="hidden text-xs font-bold uppercase tracking-[0.2em] text-brand xl:block">
+              One last step
+            </p>
+            <h1 className="text-2xl font-bold xl:mt-3 xl:text-4xl">Set your own PIN</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               Staff gave you a temporary PIN. Choose a 6-digit PIN that only you know.
             </p>
@@ -544,31 +550,56 @@ export default function Profile() {
   }
 
   return (
-    <main className="min-h-screen bg-white">
-      <div className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-5 pb-28 pt-5">
+    <main className="min-h-screen bg-white xl:bg-transparent">
+      <div className="mx-auto flex min-h-screen max-w-md flex-col gap-6 px-5 pb-28 pt-5 xl:ml-[264px] xl:max-w-none xl:px-12 xl:pb-12 xl:pt-10">
+        <DesktopSidebar
+          active={activeView}
+          items={[
+            {
+              id: "home",
+              label: "Home",
+              Icon: HomeIcon,
+              onClick: () => setActiveView("home"),
+            },
+            {
+              id: "transactions",
+              label: "Transactions",
+              Icon: ReceiptIcon,
+              onClick: () => setActiveView("transactions"),
+            },
+            {
+              id: "settings",
+              label: "Settings",
+              Icon: SettingsIcon,
+              onClick: () => setActiveView("settings"),
+            },
+            { id: "premium", label: "Plans", href: "/premium", Icon: CrownIcon },
+            { id: "help", label: "Help", href: "/help", Icon: HelpCircleIcon },
+          ]}
+        />
         {profile && (
           <>
-            <header className="flex items-center gap-3">
+            <header className="flex items-center gap-3 xl:gap-5">
               <button
                 type="button"
                 onClick={openLogoPicker}
                 disabled={uploadingLogo}
                 aria-label="Change shop logo"
-                className="relative h-14 w-14 shrink-0 rounded-full"
+                className="relative h-14 w-14 shrink-0 rounded-full xl:h-16 xl:w-16"
               >
                 {profile.logo ? (
                   <img
                     src={profile.logo}
                     alt={`${profile.name} logo`}
-                    className="h-14 w-14 rounded-full object-cover"
+                    className="h-14 w-14 rounded-full object-cover xl:h-16 xl:w-16"
                   />
                 ) : (
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-white">
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-white xl:h-16 xl:w-16 xl:text-2xl">
                     {profile.name.charAt(0).toUpperCase()}
                   </span>
                 )}
-                <span className="absolute -bottom-0.5 -right-0.5 grid h-[22px] w-[22px] place-items-center rounded-full border border-line bg-white text-brand">
-                  <CameraIcon className="h-3 w-3" />
+                <span className="absolute -bottom-0.5 -right-0.5 grid h-[22px] w-[22px] place-items-center rounded-full border border-line bg-white text-brand xl:h-7 xl:w-7">
+                  <CameraIcon className="h-3 w-3 xl:h-4 xl:w-4" />
                 </span>
               </button>
               <input
@@ -579,7 +610,9 @@ export default function Profile() {
                 className="hidden"
               />
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-bold">{profile.name}</h1>
+                <h1 className="truncate text-lg font-bold xl:text-3xl">
+                  {profile.name}
+                </h1>
                 <span
                   className={`mt-1 inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${
                     profile.plan === "premium"
