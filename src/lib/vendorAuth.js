@@ -1,5 +1,5 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "crypto";
-import { getVendor } from "@/lib/store";
+import { getSessionVendor } from "@/lib/store";
 
 // A readable, unguessable vendor code, like kumasi-mart-7f3a
 export function makeSlug(name) {
@@ -33,12 +33,9 @@ export function checkPin(pin, salt, hash) {
   return test.length === real.length && timingSafeEqual(test, real);
 }
 
-// Reads the vendor code and PIN from request headers. Returns the vendor or null.
+// Reads the vendor session token from the request headers.
 export async function authVendor(request) {
-  const slug = (request.headers.get("x-vendor-slug") || "").trim().toLowerCase();
-  const pin = (request.headers.get("x-vendor-pin") || "").trim();
-  if (!validSlug(slug)) return null;
-  const vendor = await getVendor(slug);
-  if (!vendor || !checkPin(pin, vendor.pinSalt, vendor.pinHash)) return null;
-  return vendor;
+  const token = request.headers.get("x-vendor-token");
+  if (!token) return null;
+  return await getSessionVendor(token);
 }

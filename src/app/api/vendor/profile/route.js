@@ -11,6 +11,7 @@ function toProfile(vendor) {
     slug: vendor.slug,
     logo: vendor.logo,
     plan: vendor.plan,
+    mustChangePin: vendor.pinMustChange,
     payoutMasked: maskPhone(vendor.payoutPhone),
     payoutNetwork: vendor.payoutNetwork,
     paystackConnected: vendor.subaccountCode !== "pending",

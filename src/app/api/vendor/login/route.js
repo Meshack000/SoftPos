@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getVendor } from "@/lib/store";
+import { createSession, getVendor } from "@/lib/store";
 import { validSlug, checkPin } from "@/lib/vendorAuth";
 import { safe } from "@/lib/http";
 
@@ -12,5 +12,13 @@ export const POST = safe(async (request) => {
   if (!vendor || !checkPin(pin, vendor.pinSalt, vendor.pinHash)) {
     return NextResponse.json({ error: "Wrong vendor code or PIN." }, { status: 401 });
   }
-  return NextResponse.json({ ok: true, name: vendor.name, plan: vendor.plan });
+  const token = await createSession(vendor.slug);
+  return NextResponse.json({
+    ok: true,
+    slug: vendor.slug,
+    name: vendor.name,
+    plan: vendor.plan,
+    token,
+    mustChangePin: vendor.pinMustChange,
+  });
 });

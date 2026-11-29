@@ -1,9 +1,10 @@
 // Database layer (Supabase). Server only.
 // Every function here is async, so always call it with await.
-import { randomUUID } from "crypto";
+import { createHash, randomBytes, randomUUID } from "crypto";
 import { db } from "@/lib/db";
 
 const REQUEST_TTL_MS = 5 * 60 * 1000;
+export const SESSION_MS = 2 * 60 * 60 * 1000;
 
 function check(error) {
   if (error) throw new Error(`Database error: ${error.message}`);
@@ -24,6 +25,7 @@ function toVendor(row) {
     plan: row.plan || "free",
     pinSalt: row.pin_salt,
     pinHash: row.pin_hash,
+    pinMustChange: row.pin_must_change !== false,
     payoutPhone: row.payout_phone,
     payoutNetwork: row.payout_network,
     subaccountCode: row.subaccount_code,
@@ -73,6 +75,7 @@ export async function saveVendor(vendor) {
       name: vendor.name,
       pin_salt: vendor.pinSalt,
       pin_hash: vendor.pinHash,
+      pin_must_change: true,
       payout_phone: vendor.payoutPhone,
       payout_network: vendor.payoutNetwork,
       subaccount_code: vendor.subaccountCode,
@@ -80,6 +83,72 @@ export async function saveVendor(vendor) {
     })
     .select()
     .single();
+  check(error);
+  return toVendor(data);
+}
+
+export async function createSession(slug) {
+  const token = randomBytes(32).toString("base64url");
+  const now = Date.now();
+  const { error } = await db()
+    .from("vendor_sessions")
+    .insert({
+      token_hash: createHash("sha256").update(token).digest("hex"),
+      slug,
+      created_at: new Date(now).toISOString(),
+      expires_at: new Date(now + SESSION_MS).toISOString(),
+    });
+  check(error);
+  return token;
+}
+
+export async function getSessionVendor(token) {
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const { data: session, error } = await db()
+    .from("vendor_sessions")
+    .select("*")
+    .eq("token_hash", tokenHash)
+    .maybeSingle();
+  check(error);
+  if (!session) return null;
+
+  if (new Date(session.expires_at).getTime() <= Date.now()) {
+    const { error: deleteError } = await db()
+      .from("vendor_sessions")
+      .delete()
+      .eq("token_hash", tokenHash);
+    check(deleteError);
+    return null;
+  }
+
+  const { error: updateError } = await db()
+    .from("vendor_sessions")
+    .update({ expires_at: new Date(Date.now() + SESSION_MS).toISOString() })
+    .eq("token_hash", tokenHash);
+  check(updateError);
+  return await getVendor(session.slug);
+}
+
+export async function deleteSession(token) {
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const { error } = await db()
+    .from("vendor_sessions")
+    .delete()
+    .eq("token_hash", tokenHash);
+  check(error);
+}
+
+export async function updateVendorPin(slug, { pinSalt, pinHash }) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({
+      pin_salt: pinSalt,
+      pin_hash: pinHash,
+      pin_must_change: false,
+    })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
   check(error);
   return toVendor(data);
 }
