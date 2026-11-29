@@ -969,8 +969,11 @@ export default function Profile() {
       </div>
 
       {profile && (
-        <nav className="fixed bottom-0 left-0 right-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto grid max-w-md grid-cols-3">
+        <nav
+          aria-label="Profile sections"
+          className="fixed bottom-0 left-0 right-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-3 py-2">
             {[
               { id: "home", label: "Home", Icon: HomeIcon },
               { id: "transactions", label: "Transactions", Icon: ReceiptIcon },
@@ -981,11 +984,19 @@ export default function Profile() {
                 type="button"
                 onClick={() => setActiveView(id)}
                 aria-current={activeView === id ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-1 ${
-                  activeView === id ? "font-bold text-brand" : "text-muted"
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl transition-colors ${
+                  activeView === id
+                    ? "font-bold text-brand"
+                    : "text-muted hover:bg-soft"
                 }`}
               >
-                <Icon className="h-6 w-6" />
+                <span
+                  className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${
+                    activeView === id ? "bg-brand text-white" : "text-muted"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
                 <span className="text-xs">{label}</span>
               </button>
             ))}
