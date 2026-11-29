@@ -7,6 +7,7 @@ import PasswordInput from "@/components/PasswordInput";
 import { AlertCircleIcon, BackIcon } from "@/components/Icons";
 
 const STORE_KEY = "softpos_vendor";
+const LAST_ACTIVE_KEY = "softpos_last_active";
 const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 text-lg";
 
 export default function Terminal() {
@@ -16,31 +17,20 @@ export default function Terminal() {
   const [pinInput, setPinInput] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
+    setTimedOut(new URLSearchParams(window.location.search).get("reason") === "timeout");
     try {
       const raw = localStorage.getItem(STORE_KEY);
       const saved = raw ? JSON.parse(raw) : null;
-      const valid =
-        typeof saved?.slug === "string" &&
-        saved.slug.trim() &&
-        typeof saved?.pin === "string" &&
-        saved.pin.trim() &&
-        typeof saved?.name === "string" &&
-        saved.name.trim();
-
-      if (valid) {
-        try {
-          sessionStorage.setItem(STORE_KEY, JSON.stringify(saved));
-        } catch {
-          localStorage.removeItem(STORE_KEY);
-          setLoginError("Could not restore your sign in. Please sign in again.");
-          setChecked(true);
-          return;
-        }
+      if (typeof saved?.token === "string" && saved.token.trim()) {
         router.replace("/profile");
         return;
       }
+      localStorage.removeItem(STORE_KEY);
+      localStorage.removeItem(LAST_ACTIVE_KEY);
+      sessionStorage.removeItem(STORE_KEY);
     } catch {
       // Show the sign-in form if browser storage is unavailable or invalid.
     }
@@ -63,20 +53,26 @@ export default function Terminal() {
         return;
       }
 
+      if (!data.token) {
+        setLoginError("Could not sign in.");
+        return;
+      }
+
       const vendor = {
-        slug: slugInput.trim().toLowerCase(),
-        pin: pinInput.trim(),
+        slug: data.slug,
         name: data.name,
         plan: data.plan || "free",
+        token: data.token,
+        mustChangePin: data.mustChangePin === true,
       };
       try {
         const saved = JSON.stringify(vendor);
         localStorage.setItem(STORE_KEY, saved);
-        sessionStorage.setItem(STORE_KEY, saved);
+        localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
       } catch {
         try {
           localStorage.removeItem(STORE_KEY);
-          sessionStorage.removeItem(STORE_KEY);
+          localStorage.removeItem(LAST_ACTIVE_KEY);
         } catch {
           // Storage may be unavailable.
         }
@@ -84,6 +80,7 @@ export default function Terminal() {
         return;
       }
 
+      setPinInput("");
       router.replace("/profile");
     } catch {
       setLoginError("Could not reach the server. Check your connection.");
@@ -109,6 +106,11 @@ export default function Terminal() {
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Sign in to manage your shop.
         </p>
+        {timedOut && (
+          <p className="mt-3 text-sm text-muted">
+            You were signed out after 2 hours of inactivity.
+          </p>
+        )}
         <form onSubmit={login} className="mt-6 flex flex-col gap-4">
           <label className="block">
             <span className="font-bold">Vendor code</span>
