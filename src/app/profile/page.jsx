@@ -8,6 +8,7 @@ import {
   ArrowDownIcon,
   CameraIcon,
   CheckIcon,
+  ChevronRightIcon,
   ClockIcon,
   CopyIcon,
   CrownIcon,
@@ -15,7 +16,9 @@ import {
   HomeIcon,
   LinkIcon,
   LogoutIcon,
+  MailIcon,
   ReceiptIcon,
+  ShieldIcon,
   SettingsIcon,
   WalletIcon,
 } from "@/components/Icons";
@@ -150,7 +153,8 @@ function PinForm({ token, onSaved, onUnauthorized, blocking = false }) {
           <span className="font-bold">{label}</span>
           <PasswordInput
             inputMode="numeric"
-            minLength={4}
+            minLength={6}
+            maxLength={6}
             autoComplete={autoComplete}
             value={value}
             onChange={(event) => setValue(event.target.value)}
@@ -848,16 +852,38 @@ export default function Profile() {
 
                 <section className="rounded-2xl border border-line p-5">
                   <h2 className="text-lg font-bold">Security</h2>
-                  <h3 className="mt-4 font-bold">Change PIN</h3>
-                  <PinForm
-                    token={vendor.token}
-                    onUnauthorized={handleUnauthorized}
-                    onSaved={() => {
-                      const updatedVendor = { ...vendor, mustChangePin: false };
-                      localStorage.setItem(STORE_KEY, JSON.stringify(updatedVendor));
-                      setVendor(updatedVendor);
-                    }}
-                  />
+                  <div className="mt-4 flex flex-col gap-3">
+                    <Link
+                      href="/profile/pin"
+                      className="flex items-center gap-3 rounded-2xl border border-line p-4"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                        <ShieldIcon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">Change PIN</span>
+                        <span className="block text-sm text-muted">
+                          Update your 6-digit PIN
+                        </span>
+                      </span>
+                      <ChevronRightIcon className="h-5 w-5 shrink-0 text-muted" />
+                    </Link>
+                    <Link
+                      href="/profile/recovery"
+                      className="flex items-center gap-3 rounded-2xl border border-line p-4"
+                    >
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                        <MailIcon className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-bold">Recovery contact</span>
+                        <span className="block text-sm text-muted">
+                          Used to reset your PIN if you forget it
+                        </span>
+                      </span>
+                      <ChevronRightIcon className="h-5 w-5 shrink-0 text-muted" />
+                    </Link>
+                  </div>
                   <p className="mt-4 text-sm text-muted">
                     You are signed out automatically after 2 hours of inactivity.
                   </p>
