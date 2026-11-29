@@ -12,7 +12,6 @@ import {
 
 const DEFAULT_NAV = [
   { id: "home", label: "Overview", href: "/", Icon: HomeIcon },
-  { id: "terminal", label: "Vendor sign in", href: "/terminal", Icon: LockIcon },
   { id: "program", label: "Set up a card", href: "/program", Icon: NfcIcon },
   { id: "premium", label: "Plans", href: "/premium", Icon: CrownIcon },
   { id: "help", label: "Help", href: "/help", Icon: HelpCircleIcon },
