@@ -8,7 +8,6 @@ import { BackIcon } from "@/components/Icons";
 
 const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
-const inputClass = "mt-1 w-full rounded-2xl border border-line bg-white px-4 py-3";
 
 function clearVendorStorage() {
   localStorage.removeItem(STORE_KEY);
