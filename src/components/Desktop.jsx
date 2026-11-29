@@ -5,7 +5,6 @@ import {
   CrownIcon,
   HelpCircleIcon,
   HomeIcon,
-  LockIcon,
   NfcIcon,
   ShieldIcon,
 } from "@/components/Icons";
