@@ -132,6 +132,11 @@ export default function Terminal() {
               autoComplete="off"
             />
           </label>
+          <div className="-mt-2 flex justify-end">
+            <Link href="/forgot" className="text-sm font-bold text-brand">
+              Forgot PIN?
+            </Link>
+          </div>
           {loginError && (
             <p className="flex items-start gap-2 text-danger">
               <AlertCircleIcon className="mt-0.5 h-5 w-5 shrink-0" />
