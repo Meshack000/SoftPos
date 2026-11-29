@@ -22,11 +22,14 @@ import {
 import { NETWORKS } from "@/lib/phone";
 
 const STORE_KEY = "softpos_vendor";
+const LAST_ACTIVE_KEY = "softpos_last_active";
+const SESSION_MS = 2 * 60 * 60 * 1000;
 const inputClass = "mt-1 w-full rounded-2xl border border-line bg-white px-4 py-3";
 const tileClass = "flex min-w-0 flex-col items-center gap-2 text-center";
 
 function clearVendorStorage() {
   localStorage.removeItem(STORE_KEY);
+  localStorage.removeItem(LAST_ACTIVE_KEY);
   sessionStorage.removeItem(STORE_KEY);
 }
 
@@ -93,9 +96,85 @@ function TransactionList({ transactions }) {
   );
 }
 
+function PinForm({ token, onSaved, onUnauthorized, blocking = false }) {
+  const [currentPin, setCurrentPin] = useState("");
+  const [newPin, setNewPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function submit(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    try {
+      const res = await fetch("/api/vendor/pin", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "x-vendor-token": token,
+        },
+        body: JSON.stringify({ currentPin, newPin, confirmPin }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      if (!res.ok) {
+        setError(data.error || "Could not update your PIN.");
+        return;
+      }
+      setCurrentPin("");
+      setNewPin("");
+      setConfirmPin("");
+      onSaved();
+      if (!blocking) setSuccess("PIN updated");
+    } catch {
+      setError("Could not reach the server. Check your connection.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-5 flex flex-col gap-4">
+      {[
+        ["Current PIN", currentPin, setCurrentPin, "current-password"],
+        ["New PIN", newPin, setNewPin, "new-password"],
+        ["Confirm new PIN", confirmPin, setConfirmPin, "new-password"],
+      ].map(([label, value, setValue, autoComplete]) => (
+        <label key={label} className="block">
+          <span className="font-bold">{label}</span>
+          <PasswordInput
+            inputMode="numeric"
+            maxLength={6}
+            autoComplete={autoComplete}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+      ))}
+      {error && <p className="text-sm text-danger">{error}</p>}
+      {success && <p className="text-sm font-bold text-brand">{success}</p>}
+      <button
+        type="submit"
+        disabled={saving}
+        className="h-14 w-full rounded-ui bg-brand px-4 font-bold text-white disabled:opacity-50"
+      >
+        {saving ? "Saving..." : blocking ? "Save PIN" : "Change PIN"}
+      </button>
+    </form>
+  );
+}
+
 export default function Profile() {
   const router = useRouter();
   const copyTimer = useRef(null);
+  const vendorToken = useRef("");
+  const signingOut = useRef(false);
   const logoInput = useRef(null);
   const payoutSection = useRef(null);
   const cardLinkSection = useRef(null);
@@ -149,35 +228,38 @@ export default function Profile() {
     async function loadProfile() {
       let saved;
       try {
-        const raw =
-          localStorage.getItem(STORE_KEY) || sessionStorage.getItem(STORE_KEY);
+        const raw = localStorage.getItem(STORE_KEY);
         saved = raw ? JSON.parse(raw) : null;
-        if (saved) {
-          localStorage.setItem(STORE_KEY, JSON.stringify(saved));
-          sessionStorage.setItem(STORE_KEY, JSON.stringify(saved));
-        }
       } catch {
         saved = null;
       }
 
-      if (!saved?.slug || !saved?.pin || !saved?.name) {
+      if (typeof saved?.token !== "string" || !saved.token.trim()) {
         router.replace("/terminal");
         return;
       }
 
-      setVendor(saved);
+      sessionStorage.removeItem(STORE_KEY);
+      const storedVendor = {
+        slug: saved.slug,
+        name: saved.name,
+        plan: saved.plan,
+        token: saved.token,
+        mustChangePin: saved.mustChangePin === true,
+      };
+      vendorToken.current = storedVendor.token;
+      localStorage.setItem(STORE_KEY, JSON.stringify(storedVendor));
+      setVendor(storedVendor);
       try {
         const res = await fetch("/api/vendor/profile", {
           headers: {
-            "x-vendor-slug": saved.slug,
-            "x-vendor-pin": saved.pin,
+            "x-vendor-token": storedVendor.token,
           },
           cache: "no-store",
         });
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) {
-          clearVendorStorage();
-          router.replace("/terminal");
+          handleUnauthorized();
           return;
         }
         if (!res.ok) {
@@ -185,6 +267,12 @@ export default function Profile() {
           return;
         }
         if (active) setProfile(data.profile);
+        const updatedVendor = {
+          ...storedVendor,
+          mustChangePin: data.profile.mustChangePin === true,
+        };
+        localStorage.setItem(STORE_KEY, JSON.stringify(updatedVendor));
+        if (active) setVendor(updatedVendor);
       } catch {
         if (active) setPageError("Could not reach the server. Check your connection.");
       } finally {
@@ -201,15 +289,91 @@ export default function Profile() {
   function authHeaders() {
     return {
       "Content-Type": "application/json",
-      "x-vendor-slug": vendor.slug,
-      "x-vendor-pin": vendor.pin,
+      "x-vendor-token": vendor.token,
     };
   }
 
-  function signOut() {
+  function handleUnauthorized() {
+    signingOut.current = true;
     clearVendorStorage();
-    router.push("/terminal");
+    vendorToken.current = "";
+    router.replace("/terminal");
   }
+
+  async function signOut(timedOut = false) {
+    if (signingOut.current) return;
+    signingOut.current = true;
+    try {
+      if (vendorToken.current) {
+        const res = await fetch("/api/vendor/logout", {
+          method: "POST",
+          headers: { "x-vendor-token": vendorToken.current },
+        });
+        if (!res.ok) console.error("Could not end the vendor session.");
+      }
+    } catch (error) {
+      console.error("Could not end the vendor session.", error);
+    } finally {
+      clearVendorStorage();
+      vendorToken.current = "";
+      router.replace(timedOut ? "/terminal?reason=timeout" : "/terminal");
+    }
+  }
+
+  useEffect(() => {
+    let lastActivityWrite = 0;
+    try {
+      lastActivityWrite = Number(localStorage.getItem(LAST_ACTIVE_KEY)) || 0;
+    } catch (error) {
+      console.error("Could not read vendor activity.", error);
+    }
+
+    function checkIdle() {
+      if (!vendorToken.current || signingOut.current) return;
+      let lastActive;
+      try {
+        lastActive = Number(localStorage.getItem(LAST_ACTIVE_KEY));
+      } catch (error) {
+        console.error("Could not read vendor activity.", error);
+        return;
+      }
+      if (Number.isFinite(lastActive) && Date.now() - lastActive > SESSION_MS) {
+        signOut(true);
+      }
+    }
+
+    function markActivity() {
+      if (!vendorToken.current || signingOut.current) return;
+      const now = Date.now();
+      if (now - lastActivityWrite < 30000) return;
+      try {
+        localStorage.setItem(LAST_ACTIVE_KEY, String(now));
+        lastActivityWrite = now;
+      } catch (error) {
+        console.error("Could not update vendor activity.", error);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") checkIdle();
+    }
+
+    checkIdle();
+    const interval = setInterval(checkIdle, 60000);
+    window.addEventListener("pointerdown", markActivity);
+    window.addEventListener("keydown", markActivity);
+    window.addEventListener("scroll", markActivity);
+    window.addEventListener("touchstart", markActivity, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("pointerdown", markActivity);
+      window.removeEventListener("keydown", markActivity);
+      window.removeEventListener("scroll", markActivity);
+      window.removeEventListener("touchstart", markActivity);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [router]);
 
   function startEditing() {
     setPhone("");
@@ -252,8 +416,7 @@ export default function Profile() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        clearVendorStorage();
-        router.replace("/terminal");
+        handleUnauthorized();
         return;
       }
       if (!res.ok) {
@@ -324,8 +487,7 @@ export default function Profile() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        clearVendorStorage();
-        router.replace("/terminal");
+        handleUnauthorized();
         return;
       }
       if (!res.ok) {
@@ -347,6 +509,34 @@ export default function Profile() {
 
   const networkLabel =
     NETWORKS[profile?.payoutNetwork]?.label || profile?.payoutNetwork || "";
+
+  if (vendor?.mustChangePin || profile?.mustChangePin) {
+    return (
+      <main className="min-h-screen bg-white">
+        <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-8">
+          <section className="rounded-2xl border border-line p-5">
+            <h1 className="text-2xl font-bold">Set your own PIN</h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Staff gave you a temporary PIN. Choose a 6-digit PIN that only you know.
+            </p>
+            <PinForm
+              token={vendor.token}
+              blocking
+              onUnauthorized={handleUnauthorized}
+              onSaved={() => {
+                const updatedVendor = { ...vendor, mustChangePin: false };
+                localStorage.setItem(STORE_KEY, JSON.stringify(updatedVendor));
+                setVendor(updatedVendor);
+                setProfile((current) =>
+                  current ? { ...current, mustChangePin: false } : current
+                );
+              }}
+            />
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-white">
@@ -653,6 +843,23 @@ export default function Profile() {
                   {success && (
                     <p className="mt-3 text-sm font-bold text-brand">{success}</p>
                   )}
+                </section>
+
+                <section className="rounded-2xl border border-line p-5">
+                  <h2 className="text-lg font-bold">Security</h2>
+                  <h3 className="mt-4 font-bold">Change PIN</h3>
+                  <PinForm
+                    token={vendor.token}
+                    onUnauthorized={handleUnauthorized}
+                    onSaved={() => {
+                      const updatedVendor = { ...vendor, mustChangePin: false };
+                      localStorage.setItem(STORE_KEY, JSON.stringify(updatedVendor));
+                      setVendor(updatedVendor);
+                    }}
+                  />
+                  <p className="mt-4 text-sm text-muted">
+                    You are signed out automatically after 2 hours of inactivity.
+                  </p>
                 </section>
 
                 <section
