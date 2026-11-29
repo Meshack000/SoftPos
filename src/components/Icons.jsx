@@ -485,6 +485,27 @@ export function ShieldIcon({ className }) {
   );
 }
 
+export function HelpCircleIcon({ className }) {
+  return (
+    <svg
+      className={className}
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.8" />
+      <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
 export function MailIcon({ className }) {
   return (
     <svg

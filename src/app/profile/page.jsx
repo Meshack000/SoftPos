@@ -13,6 +13,7 @@ import {
   CopyIcon,
   CrownIcon,
   EditIcon,
+  HelpCircleIcon,
   HomeIcon,
   LinkIcon,
   LogoutIcon,
@@ -934,6 +935,21 @@ export default function Profile() {
 
                 <section className="rounded-2xl border border-line p-5">
                   <h2 className="text-lg font-bold">Account</h2>
+                  <Link
+                    href="/help"
+                    className="mt-4 flex items-center gap-3 rounded-2xl border border-line p-4"
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                      <HelpCircleIcon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold">Help</span>
+                      <span className="block text-sm text-muted">
+                        Call us or send an email
+                      </span>
+                    </span>
+                    <ChevronRightIcon className="h-5 w-5 shrink-0 text-muted" />
+                  </Link>
                   <button
                     type="button"
                     onClick={signOut}
