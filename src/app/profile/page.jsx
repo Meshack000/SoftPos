@@ -40,15 +40,14 @@ function clearVendorStorage() {
 }
 
 function transactionDate(transaction) {
-  const value = transaction.createdAt ?? transaction.date;
-  if (!value) return "Unknown date";
-  const date = new Date(value);
+  const date = new Date(transaction.createdAt);
   if (Number.isNaN(date.getTime())) return "Unknown date";
-  return date.toLocaleDateString("en-GH", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return "Today";
+  if (date.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return date.toLocaleDateString();
 }
 
 function TransactionList({ transactions }) {
@@ -60,7 +59,9 @@ function TransactionList({ transactions }) {
     );
   }
 
-  const groups = transactions.reduce((result, transaction) => {
+  const groups = [...transactions]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .reduce((result, transaction) => {
     const date = transactionDate(transaction);
     if (!result[date]) result[date] = [];
     result[date].push(transaction);
@@ -72,25 +73,54 @@ function TransactionList({ transactions }) {
       {Object.entries(groups).map(([date, items]) => (
         <section key={date}>
           <h2 className="mb-2 text-sm text-muted xl:text-base">{date}</h2>
-          <div className="rounded-2xl border border-line px-4 xl:px-6">
-            {items.map((transaction, index) => {
+          <div className="flex flex-col gap-2">
+            {items.map((transaction) => {
               const amount = Number(transaction.amount || 0).toFixed(2);
-              const method = transaction.method || transaction.network || "payment";
+              const status = transaction.status;
+              const title =
+                status === "success"
+                  ? "Payment received"
+                  : status === "pending"
+                    ? "Awaiting approval"
+                    : "Payment failed";
+              const statusLabel =
+                status === "success"
+                  ? "Successful"
+                  : status === "pending"
+                    ? "Awaiting approval"
+                    : "Failed";
+              const statusClass =
+                status === "success"
+                  ? "text-brand"
+                  : status === "pending"
+                    ? "text-gold"
+                    : "text-danger";
+              const statusTime =
+                status === "success" ? transaction.paidAt : transaction.createdAt;
+              const time = statusTime
+                ? new Date(statusTime).toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })
+                : "-";
+              const network = NETWORKS[transaction.network]?.label || transaction.network;
               return (
                 <div
-                  key={transaction.id || transaction.reference || `${date}-${index}`}
-                  className={`flex items-center gap-3 py-4 ${
-                    index ? "border-t border-line" : ""
-                  }`}
+                  key={transaction.id}
+                  className="flex items-center gap-3 rounded-2xl border border-line p-4"
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
                     <ArrowDownIcon className="h-5 w-5" />
                   </span>
-                  <div className="min-w-0">
-                    <p className="font-bold">Payment received</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold">{title}</p>
                     <p className="text-sm text-muted">
-                      GHS {amount} via {method} was successful.
+                      GHS {amount} - {network} - {transaction.maskedPhone}
                     </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className={`text-sm font-bold ${statusClass}`}>{statusLabel}</p>
+                    <p className="text-xs text-muted">{time}</p>
                   </div>
                 </div>
               );
@@ -194,7 +224,9 @@ export default function Profile() {
   const [logoError, setLogoError] = useState("");
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [activeView, setActiveView] = useState("home");
-  const [transactions] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [today, setToday] = useState({ count: 0, total: 0 });
+  const [transactionPlan, setTransactionPlan] = useState("");
   const [editing, setEditing] = useState(false);
   const [phone, setPhone] = useState("");
   const [confirmPhone, setConfirmPhone] = useState("");
@@ -207,14 +239,14 @@ export default function Profile() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState("");
 
-  const paidTransactions = transactions.filter((item) =>
-    ["success", "paid"].includes(item.status)
-  );
-  const pendingTransactions = transactions.filter((item) => item.status === "pending");
-  const totalSales = paidTransactions.reduce(
-    (total, item) => total + Number(item.amount || 0),
-    0
-  );
+  const lastPayment = transactions.find((item) => item.status === "success");
+  const lastPaymentTime =
+    lastPayment?.paidAt != null
+      ? new Date(lastPayment.paidAt).toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+        })
+      : "-";
 
   useEffect(() => {
     return () => clearTimeout(copyTimer.current);
@@ -292,6 +324,49 @@ export default function Profile() {
       active = false;
     };
   }, [router]);
+
+  useEffect(() => {
+    const token = vendor?.token;
+    if (!token) return;
+    let active = true;
+
+    async function loadTransactions() {
+      try {
+        const res = await fetch("/api/vendor/transactions", {
+          headers: { "x-vendor-token": token },
+          cache: "no-store",
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          handleUnauthorized();
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(data.error || "Could not load your transactions.");
+        }
+        if (active) {
+          setTransactions(data.items || []);
+          setToday(data.today || { count: 0, total: 0 });
+          setTransactionPlan(data.plan || "");
+        }
+      } catch (error) {
+        if (active) console.error("Could not load your transactions.", error);
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === "visible") loadTransactions();
+    }
+
+    loadTransactions();
+    const interval = setInterval(loadTransactions, 8000);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [vendor?.token, router]);
 
   function authHeaders() {
     return {
@@ -662,16 +737,16 @@ export default function Profile() {
                 <section className="rounded-2xl border border-line bg-white p-5 xl:p-8">
                   <p className="text-sm text-muted">Today&apos;s sales</p>
                   <p className="mt-1 text-3xl font-bold xl:text-5xl">
-                    GHS {totalSales.toFixed(2)}
+                    GHS {Number(today.total || 0).toFixed(2)}
                   </p>
                   <div className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4">
                     <div>
-                      <p className="text-sm text-muted">Payments</p>
-                      <p className="mt-1 font-bold">{paidTransactions.length}</p>
+                      <p className="text-sm text-muted">Payments received</p>
+                      <p className="mt-1 font-bold">{today.count}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted">Pending</p>
-                      <p className="mt-1 font-bold">{pendingTransactions.length}</p>
+                      <p className="text-sm text-muted">Last payment</p>
+                      <p className="mt-1 font-bold">{lastPaymentTime}</p>
                     </div>
                   </div>
                 </section>
@@ -776,6 +851,14 @@ export default function Profile() {
                     </button>
                   </div>
                   <TransactionList transactions={transactions} />
+                  {transactionPlan === "free" && (
+                    <p className="mt-3 text-sm text-muted">
+                      Free plan shows your last 10 transactions.{" "}
+                      <Link href="/premium" className="font-bold text-brand">
+                        See Premium
+                      </Link>
+                    </p>
+                  )}
                 </section>
               </div>
             )}
@@ -786,6 +869,14 @@ export default function Profile() {
                   Transactions
                 </h2>
                 <TransactionList transactions={transactions} />
+                {transactionPlan === "free" && (
+                  <p className="mt-3 text-sm text-muted">
+                    Free plan shows your last 10 transactions.{" "}
+                    <Link href="/premium" className="font-bold text-brand">
+                      See Premium
+                    </Link>
+                  </p>
+                )}
               </section>
             )}
 

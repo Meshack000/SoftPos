@@ -21,6 +21,7 @@ export default function Program() {
   const [phone, setPhone] = useState("");
   const [confirmPhone, setConfirmPhone] = useState("");
   const [network, setNetwork] = useState("");
+  const [contact, setContact] = useState("");
   const [vendor, setVendor] = useState(null); // { slug, name, pin, payoutName, url }
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("idle"); // idle | writing | written | locking | locked
@@ -55,7 +56,7 @@ export default function Program() {
       const res = await fetch("/api/vendors", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-passcode": passcode },
-        body: JSON.stringify({ name, phone, confirmPhone, network }),
+        body: JSON.stringify({ name, phone, confirmPhone, network, contact }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -291,6 +292,21 @@ export default function Program() {
               ))}
             </div>
           </fieldset>
+          <label className="block">
+            <span className="text-sm font-bold">
+              Vendor&apos;s personal phone number (optional)
+            </span>
+            <span className="mt-1 block text-sm text-muted">
+              Used to confirm their identity if they forget their PIN.
+            </span>
+            <input
+              className={inputClass}
+              value={contact}
+              onChange={(e) => setContact(e.target.value)}
+              inputMode="tel"
+              autoComplete="off"
+            />
+          </label>
           {error && (
             <p className="flex items-start gap-2 text-danger">
               <AlertCircleIcon className="mt-0.5 h-5 w-5 shrink-0" />

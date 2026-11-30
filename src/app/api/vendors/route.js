@@ -22,6 +22,8 @@ export const POST = safe(async (request) => {
   const name = String(body?.name || "").trim();
   const phone = normalizePhone(body?.phone);
   const confirmPhone = normalizePhone(body?.confirmPhone);
+  const contactInput = String(body?.contact || "").trim();
+  const recoveryContact = contactInput ? normalizePhone(contactInput) : null;
   const network = String(body?.network || "");
 
   if (!name || name.length > 60) {
@@ -39,6 +41,12 @@ export const POST = safe(async (request) => {
   if (phone !== confirmPhone) {
     return NextResponse.json(
       { error: "The two MoMo numbers don't match. Check them carefully." },
+      { status: 400 }
+    );
+  }
+  if (contactInput && !recoveryContact) {
+    return NextResponse.json(
+      { error: "Enter a valid personal phone number, like 0241234567." },
       { status: 400 }
     );
   }
@@ -71,6 +79,8 @@ export const POST = safe(async (request) => {
     pinHash: hash,
     payoutPhone: phone,
     payoutNetwork: network,
+    recoveryType: recoveryContact ? "phone" : null,
+    recoveryContact,
     subaccountCode: sub.code,
   });
 

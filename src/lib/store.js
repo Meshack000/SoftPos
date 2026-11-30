@@ -64,6 +64,7 @@ function toPaymentObj(row) {
     status: row.status,
     message: row.message || "",
     createdAt: new Date(row.created_at).getTime(),
+    paidAt: row.paid_at ? new Date(row.paid_at).getTime() : null,
   };
 }
 
@@ -80,6 +81,8 @@ export async function saveVendor(vendor) {
       pin_must_change: true,
       payout_phone: vendor.payoutPhone,
       payout_network: vendor.payoutNetwork,
+      recovery_type: vendor.recoveryType || null,
+      recovery_contact: vendor.recoveryContact || null,
       subaccount_code: vendor.subaccountCode,
       current_request_id: null,
     })
@@ -462,10 +465,39 @@ export async function getPayment(reference) {
   return toPaymentObj(data);
 }
 
+export async function listVendorPayments(slug, limit) {
+  const { data, error } = await db()
+    .from("payments")
+    .select("*")
+    .eq("slug", slug)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  check(error);
+  return data.map(toPaymentObj);
+}
+
+export async function getTodayStats(slug) {
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const { data, error } = await db()
+    .from("payments")
+    .select("amount, paid_at")
+    .eq("slug", slug)
+    .eq("status", "success")
+    .gte("paid_at", today.toISOString());
+  check(error);
+  const total = data.reduce((sum, payment) => sum + Number(payment.amount), 0);
+  return {
+    count: data.length,
+    total: Math.round((total + Number.EPSILON) * 100) / 100,
+  };
+}
+
 export async function updatePayment(reference, changes) {
   const row = {};
   if ("status" in changes) row.status = changes.status;
   if ("message" in changes) row.message = changes.message;
+  if (changes.status === "success") row.paid_at = new Date().toISOString();
 
   const { data, error } = await db()
     .from("payments")
