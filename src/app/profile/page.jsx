@@ -62,11 +62,11 @@ function TransactionList({ transactions }) {
   const groups = [...transactions]
     .sort((a, b) => b.createdAt - a.createdAt)
     .reduce((result, transaction) => {
-    const date = transactionDate(transaction);
-    if (!result[date]) result[date] = [];
-    result[date].push(transaction);
-    return result;
-  }, {});
+      const date = transactionDate(transaction);
+      if (!result[date]) result[date] = [];
+      result[date].push(transaction);
+      return result;
+    }, {});
 
   return (
     <div className="flex flex-col gap-4">

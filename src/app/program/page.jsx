@@ -194,6 +194,7 @@ export default function Program() {
     setPhone("");
     setConfirmPhone("");
     setNetwork("");
+    setContact("");
     setStep("idle");
     setError("");
     setPlanMessage("");
