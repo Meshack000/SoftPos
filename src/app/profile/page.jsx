@@ -16,7 +16,6 @@ import {
   EditIcon,
   HelpCircleIcon,
   HomeIcon,
-  LinkIcon,
   LogoutIcon,
   MailIcon,
   ReceiptIcon,
@@ -758,16 +757,6 @@ export default function Profile() {
                   <div className="grid grid-cols-4 gap-x-2 gap-y-5 xl:grid-cols-8 xl:gap-4">
                     <button
                       type="button"
-                      onClick={() => openSettings(cardLinkSection)}
-                      className={tileClass}
-                    >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
-                        <LinkIcon className="h-6 w-6" />
-                      </span>
-                      <span className="text-xs xl:text-sm">Card link</span>
-                    </button>
-                    <button
-                      type="button"
                       onClick={openPayoutEditor}
                       className={tileClass}
                     >
@@ -792,20 +781,6 @@ export default function Profile() {
                       </span>
                       <span className="text-xs xl:text-sm">Premium</span>
                     </Link>
-                    <button
-                      type="button"
-                      onClick={copyCardLink}
-                      className={tileClass}
-                    >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand xl:h-14 xl:w-14">
-                        {copied ? (
-                          <CheckIcon className="h-6 w-6" />
-                        ) : (
-                          <CopyIcon className="h-6 w-6" />
-                        )}
-                      </span>
-                      <span className="text-xs xl:text-sm">{copied ? "Copied" : "Copy link"}</span>
-                    </button>
                     <button
                       type="button"
                       onClick={openLogoPicker}
