@@ -308,7 +308,7 @@ export async function listPendingResets() {
   const slugs = [...new Set(requests.map((request) => request.slug))];
   const { data: vendors, error: vendorError } = await db()
     .from("vendors")
-    .select("slug, name, recovery_type, recovery_contact")
+    .select("slug, name, username, recovery_type, recovery_contact")
     .in("slug", slugs);
   check(vendorError);
   const vendorsBySlug = new Map(vendors.map((vendor) => [vendor.slug, vendor]));
@@ -319,6 +319,7 @@ export async function listPendingResets() {
       id: request.id,
       slug: request.slug,
       name: vendor?.name || "",
+      username: vendor?.username || "",
       recoveryType: vendor?.recovery_type || "",
       recoveryContact: vendor?.recovery_contact || "",
       createdAt: new Date(request.created_at).getTime(),
@@ -369,6 +370,123 @@ export async function getVendor(slug) {
     .maybeSingle();
   check(error);
   return toVendor(data);
+}
+
+export async function getVendorByUsername(username) {
+  const { data, error } = await db()
+    .from("vendors")
+    .select("*")
+    .eq("username", String(username || "").trim().toLowerCase())
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function getVendorByLogin(identifier) {
+  const value = String(identifier || "").trim().toLowerCase();
+  let vendor = await getVendorByUsername(value);
+  if (!vendor && /^[a-z0-9-]{3,60}$/.test(value)) {
+    const { data, error } = await db()
+      .from("vendors")
+      .select("*")
+      .eq("slug", value)
+      .is("username", null)
+      .maybeSingle();
+    check(error);
+    vendor = toVendor(data);
+  }
+  return vendor;
+}
+
+export async function updateVendorPassword(slug, { salt, hash }) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({ pin_salt: salt, pin_hash: hash, pin_must_change: false })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function setManagerAccess(slug, { managerSalt, managerHash, passwordSalt, passwordHash, username }) {
+  const update = {
+    manager_salt: managerSalt,
+    manager_hash: managerHash,
+    pin_salt: passwordSalt,
+    pin_hash: passwordHash,
+    pin_must_change: false,
+  };
+  if (username) update.username = String(username).trim().toLowerCase();
+  const { data, error } = await db()
+    .from("vendors")
+    .update(update)
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function clearManager(slug) {
+  const { error } = await db()
+    .from("vendors")
+    .update({ manager_salt: null, manager_hash: null })
+    .eq("slug", slug);
+  check(error);
+}
+
+export async function updateVendorName(slug, name) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({ name })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function updateVendorUsername(slug, username) {
+  const { data, error } = await db()
+    .from("vendors")
+    .update({ username: String(username).trim().toLowerCase() })
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function recordNameChange(slug, kind, oldValue, newValue) {
+  const { error } = await db().from("name_changes").insert({
+    id: `nc_${randomUUID().replace(/-/g, "")}`,
+    slug,
+    kind,
+    old_value: oldValue,
+    new_value: newValue,
+    created_at: new Date().toISOString(),
+  });
+  check(error);
+}
+
+export async function getNameChangeStatus(slug, kind) {
+  const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await db()
+    .from("name_changes")
+    .select("created_at")
+    .eq("slug", slug)
+    .eq("kind", kind)
+    .gte("created_at", cutoff)
+    .order("created_at", { ascending: true });
+  check(error);
+  const rows = data || [];
+  const used = rows.length;
+  const remaining = Math.max(0, 2 - used);
+  const nextAt = remaining === 0
+    ? new Date(rows[used - 2].created_at).getTime() + 30 * 24 * 60 * 60 * 1000
+    : null;
+  return { limit: 2, used, remaining, nextAt };
 }
 
 export async function updateVendorPayout(slug, { phone, network, subaccountCode }) {

@@ -1,6 +1,7 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { getSession, getSessionVendor } from "@/lib/store";
+import { isEasyPin as credentialEasyPin } from "@/lib/credentials";
 
 // A readable, unguessable vendor code, like kumasi-mart-7f3a
 export function makeSlug(name) {
