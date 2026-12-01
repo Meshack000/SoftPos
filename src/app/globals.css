@@ -114,3 +114,22 @@ body {
     animation-delay: 0ms;
   }
 }
+
+.terminal-screen {
+  position: relative;
+  isolation: isolate;
+}
+
+.terminal-screen::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(135deg, #18c942 0%, #20bda5 56%, #bddb37 100%);
+  content: "";
+}
+
+@media (min-width: 1280px) {
+  .terminal-screen::before {
+    display: none;
+  }
+}

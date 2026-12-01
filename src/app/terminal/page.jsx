@@ -138,7 +138,7 @@ export default function Terminal() {
   if (!checked) return null;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+    <main className="terminal-screen mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
       <DesktopSidebar active="terminal" />
       <AppHeader backHref="/" />
 
@@ -148,8 +148,17 @@ export default function Terminal() {
         description="Use your username and password to access your shop."
       />
 
+      <section className="mt-10 text-center text-white xl:hidden">
+        <h1 className="text-4xl font-bold leading-tight tracking-tight">
+          Welcome back
+        </h1>
+        <p className="mt-2 text-sm font-bold tracking-[0.18em] text-ink">
+          SIGN IN TO CONTINUE
+        </p>
+      </section>
+
       <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:items-start xl:gap-8">
-        <section className="mt-10 rounded-ui border border-line p-5 xl:mt-0 xl:rounded-2xl xl:p-8">
+        <section className="mt-8 rounded-2xl border border-white/70 bg-white/95 p-5 xl:mt-0 xl:border-line xl:bg-white xl:p-8">
         <h1 className="text-2xl font-bold">Sign in</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Sign in to manage your shop.
@@ -245,6 +254,12 @@ export default function Terminal() {
           </div>
         </aside>
       </div>
+      <p className="mt-6 text-center text-sm text-white xl:hidden">
+        Need help?{" "}
+        <Link href="/help" className="font-bold underline underline-offset-2">
+          Get support
+        </Link>
+      </p>
     </main>
   );
 }
