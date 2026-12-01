@@ -9,7 +9,11 @@ const body = Atkinson_Hyperlegible({
 
 export const metadata = {
   title: "Vendor Pay",
+  applicationName: "Vendor Pay",
   description: "Simple, secure mobile money payments for vendors.",
+  icons: {
+    icon: "/vendor-pay-mark.png",
+  },
 };
 
 export default function RootLayout({ children }) {
