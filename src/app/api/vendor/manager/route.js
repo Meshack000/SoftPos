@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
 import { authSession, checkPin, lockMessage } from "@/lib/vendorAuth";
 import { clearFailures, registerFailure, setSessionRole } from "@/lib/store";
+import { validPin4 } from "@/lib/credentials";
 
 export const POST = safe(async (request) => {
   const session = await authSession(request);
@@ -16,14 +17,14 @@ export const POST = safe(async (request) => {
     return NextResponse.json({ error: lockMessage(vendor.managerLockedUntil) }, { status: 429 });
   }
   if (!vendor.hasManager) {
-    return NextResponse.json(
-      { error: "No manager code is set for this shop. Ask the staff team to create one." },
-      { status: 409 }
-    );
+    return NextResponse.json({ error: "Manager access is not set up yet.", needsSetup: true }, { status: 409 });
+  }
+  if (!validPin4(code)) {
+    return NextResponse.json({ error: "Enter your 4-digit manager PIN." }, { status: 400 });
   }
   if (!checkPin(code, vendor.managerSalt, vendor.managerHash)) {
     await registerFailure(vendor.slug, "manager");
-    return NextResponse.json({ error: "Wrong manager code." }, { status: 403 });
+    return NextResponse.json({ error: "Wrong manager PIN." }, { status: 403 });
   }
 
   await clearFailures(vendor.slug, "manager");
