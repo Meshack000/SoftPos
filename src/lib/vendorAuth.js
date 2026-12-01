@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getSession, getSessionVendor } from "@/lib/store";
 import { isEasyPin as credentialEasyPin } from "@/lib/credentials";
 
-// A readable, unguessable vendor code, like kumasi-mart-7f3a
+// A readable, unguessable permanent vendor slug, like kumasi-mart-7f3a
 export function makeSlug(name) {
   const base =
     String(name)

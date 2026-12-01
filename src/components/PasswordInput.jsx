@@ -4,8 +4,8 @@ import { useState } from "react";
 import { EyeIcon, EyeOffIcon } from "@/components/Icons";
 
 export default function PasswordInput({
-  showLabel = "Show PIN",
-  hideLabel = "Hide PIN",
+  showLabel = "Show",
+  hideLabel = "Hide",
   className = "",
   ...inputProps
 }) {

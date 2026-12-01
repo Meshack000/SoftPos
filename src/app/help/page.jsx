@@ -80,7 +80,7 @@ export default function HelpPage() {
           <h2 className="text-lg font-bold">Before you contact us</h2>
           <ul className="mt-5 grid grid-cols-3 gap-6">
             {[
-              "Your shop name and vendor code",
+              "Your shop name and username",
               "The date and amount of the payment",
               "A short description of the problem",
             ].map((item) => (

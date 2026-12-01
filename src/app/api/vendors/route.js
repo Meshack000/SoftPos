@@ -101,7 +101,6 @@ export const POST = safe(async (request) => {
     throw error;
   }
 
-  // The PIN is returned once, here. We only store a hash of it.
   return NextResponse.json({
     ok: true,
     slug,

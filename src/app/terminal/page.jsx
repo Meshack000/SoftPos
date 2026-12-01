@@ -186,7 +186,7 @@ export default function Terminal() {
           </ul>
           <div className="mt-8 border-t border-line pt-6">
             <p className="text-sm leading-relaxed text-muted">
-              Can&apos;t find your PIN? Request a reset and our team will confirm it is
+              Can&apos;t find your password? Request a reset and our team will confirm it is
               really you.
             </p>
             <Link
