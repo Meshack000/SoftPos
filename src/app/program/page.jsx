@@ -158,20 +158,20 @@ export default function Program() {
   async function resetManagerCode(event) {
     event.preventDefault();
     setManagerResetError("");
-    setIssuedManagerCode(null);
+    setIssuedManagerReset(null);
     setManagerResetBusy(true);
     try {
       const res = await fetch("/api/admin/manager-code", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-passcode": passcode },
-        body: JSON.stringify({ slug: managerResetSlug }),
+        body: JSON.stringify({ username: managerResetUsername }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setManagerResetError(data.error || "Could not create a new manager code.");
         return;
       }
-      setIssuedManagerCode({ slug: data.slug, name: data.name, code: data.code });
+      setIssuedManagerReset({ name: data.name, username: data.username });
     } catch {
       setManagerResetError("Could not reach the server. Check your connection.");
     } finally {
