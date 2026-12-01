@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { saveVendor } from "@/lib/store";
-import { makeSlug, makePin, hashPin } from "@/lib/vendorAuth";
+import { makeSlug, hashPin } from "@/lib/vendorAuth";
+import { normalizeUsername, validateUsername, validatePassword } from "@/lib/credentials";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { createSubaccount } from "@/lib/paystack";
 import { safe } from "@/lib/http";
@@ -20,18 +21,27 @@ export const POST = safe(async (request) => {
 
   const body = await request.json().catch(() => null);
   const name = String(body?.name || "").trim();
+  const username = normalizeUsername(body?.username);
+  const password = String(body?.password || "");
   const phone = normalizePhone(body?.phone);
   const confirmPhone = normalizePhone(body?.confirmPhone);
   const contactInput = String(body?.contact || "").trim();
   const recoveryContact = contactInput ? normalizePhone(contactInput) : null;
   const network = String(body?.network || "");
 
-  if (!name || name.length > 60) {
+  if (!name || name.length < 2 || name.length > 40) {
     return NextResponse.json(
-      { error: "Enter the vendor's business name (up to 60 characters)." },
+      { error: "Shop name must be 2 to 40 characters." },
       { status: 400 }
     );
   }
+  const usernameError = validateUsername(username);
+  if (usernameError) return NextResponse.json({ error: usernameError }, { status: 400 });
+  if (await import("@/lib/store").then(({ getVendorByUsername }) => getVendorByUsername(username))) {
+    return NextResponse.json({ error: "That username is taken." }, { status: 409 });
+  }
+  const passwordError = validatePassword(password, username);
+  if (passwordError) return NextResponse.json({ error: passwordError }, { status: 400 });
   if (!phone) {
     return NextResponse.json(
       { error: "Enter a valid Ghana MoMo number for the vendor, like 0241234567." },
@@ -69,18 +79,14 @@ export const POST = safe(async (request) => {
   }
 
   const slug = makeSlug(name);
-  const pin = makePin();
-  const managerCode = makePin();
-  const { salt, hash } = hashPin(pin);
-  const managerAuth = hashPin(managerCode);
+  const passwordAuth = hashPin(password);
 
   await saveVendor({
     slug,
     name,
-    pinSalt: salt,
-    pinHash: hash,
-    managerSalt: managerAuth.salt,
-    managerHash: managerAuth.hash,
+    username,
+    pinSalt: passwordAuth.salt,
+    pinHash: passwordAuth.hash,
     payoutPhone: phone,
     payoutNetwork: network,
     recoveryType: recoveryContact ? "phone" : null,

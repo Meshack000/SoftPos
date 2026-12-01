@@ -60,14 +60,7 @@ export function deny(session) {
   return NextResponse.json({ error: "Manager access only." }, { status: 403 });
 }
 
-export function isEasyCode(value) {
-  const code = String(value || "");
-  if (!/^\d{6}$/.test(code)) return false;
-  if (/^(\d)\1{5}$/.test(code)) return true;
-  if (code === "123456" || code === "654321" || code === "012345") return true;
-  if (/^00000[0-9]$/.test(code)) return true;
-  return false;
-}
+export { credentialEasyPin as isEasyPin };
 
 export function lockMessage(untilMs) {
   const minutes = Math.max(1, Math.ceil((untilMs - Date.now()) / 60000));
