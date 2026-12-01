@@ -357,7 +357,7 @@ export default function Program() {
           )}
           <button
             type="submit"
-            disabled={busy || !passcode || !name.trim() || !phone || !confirmPhone || !network}
+            disabled={busy || !passcode || !name.trim() || !username.trim() || !password || !phone || !confirmPhone || !network}
             className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted xl:h-14"
           >
             {busy ? "Creating..." : "Create vendor"}
