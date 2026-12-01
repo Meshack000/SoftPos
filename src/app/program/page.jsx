@@ -557,6 +557,37 @@ export default function Program() {
             ))}
           </div>
         )}
+        <section className="mt-6 border-t border-line pt-6">
+          <h2 className="text-lg font-bold">Manager code reset</h2>
+          <form onSubmit={resetManagerCode} className="mt-4 flex flex-col gap-3">
+            <label className="block">
+              <span className="text-sm font-bold">Vendor code</span>
+              <input
+                className={inputClass}
+                value={managerResetSlug}
+                onChange={(event) => setManagerResetSlug(event.target.value)}
+                autoComplete="off"
+              />
+            </label>
+            {managerResetError && <p className="text-sm text-danger">{managerResetError}</p>}
+            <button
+              type="submit"
+              disabled={managerResetBusy || !passcode.trim() || !managerResetSlug.trim()}
+              className="h-12 rounded-ui bg-brand px-4 font-bold text-white disabled:bg-line disabled:text-muted"
+            >
+              {managerResetBusy ? "Creating..." : "Create new manager code"}
+            </button>
+          </form>
+          {issuedManagerCode && (
+            <div className="mt-4 rounded-2xl border border-line p-4">
+              <p className="font-bold">New manager code for {issuedManagerCode.name}</p>
+              <p className="mt-2 text-3xl font-bold tracking-widest">{issuedManagerCode.code}</p>
+              <p className="mt-3 text-sm text-muted">
+                Shown once. Give it only to the manager.
+              </p>
+            </div>
+          )}
+        </section>
         </section>
       </div>
     </main>

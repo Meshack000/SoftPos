@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authManager, deny, hashPin, isEasyCode } from "@/lib/vendorAuth";
+import { authSession, deny, hashPin, isEasyCode } from "@/lib/vendorAuth";
 import { deleteOtherSessions, updateManagerCode, updateVendorPin } from "@/lib/store";
 
 export const POST = safe(async (request) => {
-  const session = await authManager(request);
-  if (!session) {
-    return deny(await (async () => {
-      const { authSession } = await import("@/lib/vendorAuth");
-      return authSession(request);
-    })());
-  }
+  const session = await authSession(request);
+  if (!session) return deny(null);
+  if (session.role !== "manager") return deny(session);
 
   const body = await request.json().catch(() => null);
   const newCode = String(body?.newCode || "");
