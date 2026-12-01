@@ -507,7 +507,7 @@ export default function Program() {
         </div>
 
         <section className="mt-6 rounded-2xl border border-line p-5 xl:mt-0 xl:p-7">
-          <h2 className="text-lg font-bold">PIN reset requests</h2>
+          <h2 className="text-lg font-bold">Password reset requests</h2>
         <button
           type="button"
           onClick={loadPinResets}
@@ -518,20 +518,18 @@ export default function Program() {
         </button>
         {resetError && <p className="mt-3 text-sm text-danger">{resetError}</p>}
 
-        {issuedPin && (
+        {issuedPassword && (
           <div className="mt-4 rounded-2xl border border-line p-4">
-            <p className="font-bold">Temporary PIN for {issuedPin.slug}</p>
-            <p className="mt-2 text-3xl font-bold tracking-widest">{issuedPin.pin}</p>
+            <p className="font-bold">Temporary password for @{issuedPassword.username}</p>
+            <p className="mt-2 text-xl font-bold">{issuedPassword.password}</p>
             <p className="mt-3 text-sm text-muted">
-              Give this temporary PIN to the vendor only after you have confirmed their
-              identity. It is shown once. They must choose their own PIN at their next
-              sign-in.
+              Give this temporary password only after confirming the manager or shop owner's identity.
             </p>
           </div>
         )}
 
         {resetRequestsLoaded && resetRequests.length === 0 && (
-          <p className="mt-4 text-sm text-muted">No pending PIN reset requests.</p>
+          <p className="mt-4 text-sm text-muted">No pending password reset requests.</p>
         )}
         {resetRequests.length > 0 && (
           <div className="mt-4 flex flex-col gap-3">
@@ -541,7 +539,7 @@ export default function Program() {
                 className="rounded-2xl border border-line p-4"
               >
                 <p className="font-bold">{reset.name}</p>
-                <p className="mt-1 text-sm text-muted">Vendor code: {reset.slug}</p>
+                <p className="mt-1 text-sm text-muted">Username: @{reset.username || "Not set"}</p>
                 <p className="mt-2 text-sm">
                   Recovery type: {reset.recoveryType || "Not set"}
                 </p>
@@ -557,39 +555,38 @@ export default function Program() {
                   disabled={Boolean(issuingResetId)}
                   className="mt-4 h-12 w-full rounded-ui border border-line px-4 font-bold disabled:text-muted"
                 >
-                  {issuingResetId === reset.id ? "Issuing..." : "Issue temporary PIN"}
+                  {issuingResetId === reset.id ? "Issuing..." : "Issue temporary password"}
                 </button>
               </article>
             ))}
           </div>
         )}
         <section className="mt-6 border-t border-line pt-6">
-          <h2 className="text-lg font-bold">Manager code reset</h2>
+          <h2 className="text-lg font-bold">Reset manager access</h2>
           <form onSubmit={resetManagerCode} className="mt-4 flex flex-col gap-3">
             <label className="block">
-              <span className="text-sm font-bold">Vendor code</span>
+              <span className="text-sm font-bold">Username</span>
               <input
                 className={inputClass}
-                value={managerResetSlug}
-                onChange={(event) => setManagerResetSlug(event.target.value)}
+                value={managerResetUsername}
+                onChange={(event) => setManagerResetUsername(event.target.value)}
                 autoComplete="off"
               />
             </label>
             {managerResetError && <p className="text-sm text-danger">{managerResetError}</p>}
             <button
               type="submit"
-              disabled={managerResetBusy || !passcode.trim() || !managerResetSlug.trim()}
+              disabled={managerResetBusy || !passcode.trim() || !managerResetUsername.trim()}
               className="h-12 rounded-ui bg-brand px-4 font-bold text-white disabled:bg-line disabled:text-muted"
             >
-              {managerResetBusy ? "Creating..." : "Create new manager code"}
+              {managerResetBusy ? "Resetting..." : "Reset manager access"}
             </button>
           </form>
-          {issuedManagerCode && (
+          {issuedManagerReset && (
             <div className="mt-4 rounded-2xl border border-line p-4">
-              <p className="font-bold">New manager code for {issuedManagerCode.name}</p>
-              <p className="mt-2 text-3xl font-bold tracking-widest">{issuedManagerCode.code}</p>
+              <p className="font-bold">Manager access reset for @{issuedManagerReset.username}</p>
               <p className="mt-3 text-sm text-muted">
-                Shown once. Give it only to the manager.
+                Done. The next person to choose Manager will set a new manager PIN, so do this only with the real manager present.
               </p>
             </div>
           )}
