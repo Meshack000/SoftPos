@@ -27,14 +27,39 @@ const STEPS = [
   },
 ];
 
+function VendorPaySplash() {
+  return (
+    <div className="vendor-pay-splash" role="status" aria-label="Vendor Pay">
+      <div className="vendor-pay-splash__content">
+        <img
+          src="/vendor-pay-mark.png"
+          alt=""
+          width="180"
+          height="180"
+          className="vendor-pay-splash__mark"
+        />
+        <img
+          src="/vendor-pay-logo.png"
+          alt="Vendor Pay"
+          width="382"
+          height="86"
+          className="vendor-pay-splash__logo"
+        />
+        <p className="vendor-pay-splash__tagline">Payments, made simple</p>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-8 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+      <VendorPaySplash />
       <DesktopSidebar active="home" />
       <AppHeader />
 
       <DesktopPageIntro
-        eyebrow="SoftPOS for business"
+        eyebrow="Vendor Pay for business"
         title="Get paid with a tap."
         description="Turn any NFC-enabled phone into a payment terminal. Set up vendors, write their cards and start taking MoMo payments in minutes."
       >

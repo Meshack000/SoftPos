@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BackIcon } from "@/components/Icons";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function AppHeader({ children, backHref }) {
   return (
@@ -18,14 +19,8 @@ export default function AppHeader({ children, backHref }) {
           href="/"
           className="group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-offset-4"
         >
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand text-lg font-bold text-white shadow-sm shadow-brand/20">
-            <span className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-white/15" />
-            <span className="relative">S</span>
-          </span>
           <span className="min-w-0">
-            <span className="block font-bold leading-tight tracking-tight text-ink transition-colors group-hover:text-brand">
-              SoftPOS
-            </span>
+            <BrandLogo className="w-32 transition-opacity group-hover:opacity-80" />
             <span className="mt-0.5 block text-[11px] font-medium leading-tight text-muted">
               Payments, made simple
             </span>

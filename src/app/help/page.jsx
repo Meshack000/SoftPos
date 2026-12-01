@@ -63,7 +63,7 @@ export default function HelpPage() {
         <section className="mt-4 rounded-2xl border border-line p-5 xl:mt-0 xl:p-7">
           <h2 className="text-lg font-bold">Email us</h2>
         <a
-          href={`mailto:${SUPPORT.email}?subject=SoftPOS%20help`}
+          href={`mailto:${SUPPORT.email}?subject=Vendor%20Pay%20help`}
           className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-line p-4"
         >
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">

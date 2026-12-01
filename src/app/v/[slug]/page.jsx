@@ -13,6 +13,7 @@ import {
   PhoneIcon,
   XIcon,
 } from "@/components/Icons";
+import BrandLogo from "@/components/BrandLogo";
 
 const PHONE_KEY = "softpos_phone";
 const WAIT_LIMIT_MS = 190000;
@@ -228,7 +229,7 @@ export default function BuyerPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:max-w-6xl xl:px-12 xl:py-10">
       <header className="mb-8 flex items-center justify-between border-b border-line pb-4 xl:hidden">
-        <span className="text-sm font-bold">SoftPOS</span>
+        <BrandLogo className="w-28" />
         <span className="flex items-center gap-1.5 text-sm text-muted">
           <LockIcon className="h-4 w-4" />
           Secure payment
@@ -236,15 +237,7 @@ export default function BuyerPage() {
       </header>
 
       <header className="hidden xl:flex xl:items-center xl:justify-between xl:border-b xl:border-line xl:pb-8">
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-lg font-bold text-white">
-            S
-          </span>
-          <span>
-            <span className="block font-bold leading-tight">SoftPOS</span>
-            <span className="block text-xs text-muted">Secure checkout</span>
-          </span>
-        </div>
+        <BrandLogo className="w-36" />
         <span className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-muted">
           <LockIcon className="h-4 w-4 text-brand" />
           Secure payment

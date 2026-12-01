@@ -8,6 +8,7 @@ import {
   NfcIcon,
   ShieldIcon,
 } from "@/components/Icons";
+import BrandLogo from "@/components/BrandLogo";
 
 const DEFAULT_NAV = [
   { id: "home", label: "Overview", href: "/", Icon: HomeIcon },
@@ -21,16 +22,10 @@ export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
     <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-20 xl:flex xl:w-[264px] xl:flex-col xl:border-r xl:border-line xl:bg-white xl:px-6 xl:py-8">
       <Link
         href="/"
-        className="flex items-center gap-3 rounded-xl focus-visible:outline-offset-4"
+        className="flex flex-col items-start gap-1 rounded-xl focus-visible:outline-offset-4"
       >
-        <span className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand text-lg font-bold text-white shadow-sm shadow-brand/20">
-          <span className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-white/15" />
-          <span className="relative">S</span>
-        </span>
+        <BrandLogo className="w-36" />
         <span>
-          <span className="block font-bold leading-tight tracking-tight text-ink">
-            SoftPOS
-          </span>
           <span className="mt-0.5 block text-[11px] font-medium leading-tight text-muted">
             Payments, made simple
           </span>

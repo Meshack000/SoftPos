@@ -8,8 +8,8 @@ const body = Atkinson_Hyperlegible({
 });
 
 export const metadata = {
-  title: "SoftPOS",
-  description: "Take mobile money payments with a tap.",
+  title: "Vendor Pay",
+  description: "Simple, secure mobile money payments for vendors.",
 };
 
 export default function RootLayout({ children }) {

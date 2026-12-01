@@ -101,7 +101,7 @@ export const POST = safe(async (request) => {
   const unsupported = mapped === "unsupported";
   const status = unsupported ? "failed" : mapped;
   const message = unsupported
-    ? "This network asked for an extra step that SoftPOS doesn't support yet."
+    ? "This network asked for an extra step that Vendor Pay doesn't support yet."
     : result.data?.display_text || "";
 
   const payment = await savePayment({

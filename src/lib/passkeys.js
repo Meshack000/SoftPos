@@ -4,7 +4,7 @@ export function getRp(request) {
   const hostname = new URL(`http://${hostHeader}`).hostname.replace(/^\[|\]$/g, "");
   const originHost = hostHeader.toLowerCase();
   return {
-    rpName: "SoftPOS",
+    rpName: "Vendor Pay",
     rpID: hostname,
     expectedOrigin: `${hostname === "localhost" ? "http" : "https"}://${originHost}`,
   };

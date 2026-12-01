@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/PasswordInput";
+import AppHeader from "@/components/AppHeader";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
-import { AlertCircleIcon, BackIcon, CheckIcon } from "@/components/Icons";
+import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
 import { FingerprintIcon } from "@/components/Icons";
 import { startAuthentication } from "@simplewebauthn/browser";
 
@@ -139,13 +140,7 @@ export default function Terminal() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
       <DesktopSidebar active="terminal" />
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted xl:hidden"
-      >
-        <BackIcon className="h-5 w-5" />
-        Back
-      </Link>
+      <AppHeader backHref="/" />
 
       <DesktopPageIntro
         eyebrow="Vendor access"
