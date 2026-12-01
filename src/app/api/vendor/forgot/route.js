@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
 import { normalizeContact } from "@/lib/contact";
-import { createResetRequest, getVendor } from "@/lib/store";
-import { validSlug } from "@/lib/vendorAuth";
+import { createResetRequest, getVendorByLogin } from "@/lib/store";
 
 const response = {
   ok: true,
@@ -13,11 +12,11 @@ const response = {
 export const POST = safe(async (request) => {
   try {
     const body = await request.json().catch(() => null);
-    const slug = String(body?.slug || "").trim().toLowerCase();
+    const username = String(body?.username || "").trim().toLowerCase();
     const contact = normalizeContact(body?.contact);
 
-    if (validSlug(slug) && contact) {
-      const vendor = await getVendor(slug);
+    if (username && contact) {
+      const vendor = await getVendorByLogin(username);
       if (
         vendor?.recoveryContact &&
         contact.type === vendor.recoveryType &&

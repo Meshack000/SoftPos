@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authSession, authManager, deny, checkPin } from "@/lib/vendorAuth";
-import { maskPhone, updateVendorPayout } from "@/lib/store";
+import { authSession, authManager, deny, checkPin, lockMessage } from "@/lib/vendorAuth";
+import { maskPhone, updateVendorPayout, registerFailure, clearFailures } from "@/lib/store";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { createSubaccount, updateSubaccount } from "@/lib/paystack";
 
 function toProfile(vendor) {
   return {
     name: vendor.name,
+    username: vendor.username,
     slug: vendor.slug,
     logo: vendor.logo,
     plan: vendor.plan,
@@ -32,6 +33,7 @@ export const GET = safe(async (request) => {
   const base = {
     role: session.role,
     name: session.vendor.name,
+    username: session.vendor.username,
     slug: session.vendor.slug,
     plan: session.vendor.plan,
     logo: session.vendor.logo,
@@ -46,7 +48,6 @@ export const GET = safe(async (request) => {
       payoutMasked: maskPhone(session.vendor.payoutPhone),
       payoutNetwork: session.vendor.payoutNetwork,
       paystackConnected: session.vendor.subaccountCode !== "pending",
-      mustSetup: session.vendor.pinMustChange,
       recovery: toMaskedRecovery(session.vendor),
     },
   });
@@ -80,9 +81,14 @@ export const PATCH = safe(async (request) => {
   if (!NETWORKS[network]) {
     return NextResponse.json({ error: "Choose a valid MoMo network." }, { status: 400 });
   }
-  if (!checkPin(body?.pin, vendor.pinSalt, vendor.pinHash)) {
-    return NextResponse.json({ error: "Wrong PIN." }, { status: 403 });
+  if (vendor.managerLockedUntil && vendor.managerLockedUntil > Date.now()) {
+    return NextResponse.json({ error: lockMessage(vendor.managerLockedUntil) }, { status: 429 });
   }
+  if (!checkPin(body?.pin, vendor.managerSalt, vendor.managerHash)) {
+    await registerFailure(vendor.slug, "manager");
+    return NextResponse.json({ error: "Wrong manager PIN." }, { status: 403 });
+  }
+  await clearFailures(vendor.slug, "manager");
   if (phone === vendor.payoutPhone && network === vendor.payoutNetwork) {
     return NextResponse.json(
       { error: "That is already your payout number." },
