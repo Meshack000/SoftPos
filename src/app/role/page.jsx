@@ -34,7 +34,11 @@ export default function RolePage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Could not verify the manager code.");
+        if (data.needsSetup) {
+          router.push("/role/setup");
+          return;
+        }
+        setError(data.error || "Could not verify the manager PIN.");
         return;
       }
       const saved = JSON.parse(localStorage.getItem("softpos_vendor") || "{}");
@@ -82,16 +86,16 @@ export default function RolePage() {
           <button type="button" onClick={() => setStep("choose")} className="flex items-center gap-1 text-sm font-bold text-muted">
             <BackIcon className="h-5 w-5" /> Back
           </button>
-          <h1 className="mt-8 text-2xl font-bold">Manager code</h1>
+          <h1 className="mt-8 text-2xl font-bold">Manager PIN</h1>
           <form onSubmit={continueManager} className="mt-6 flex flex-col gap-4">
-            <PasswordInput inputMode="numeric" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} />
+            <PasswordInput inputMode="numeric" maxLength={4} value={code} onChange={(event) => setCode(event.target.value)} />
             {error && <p className="text-sm text-danger">{error}</p>}
             <button type="submit" disabled={busy || code.length !== 6} className="h-14 rounded-ui bg-brand font-bold text-white disabled:bg-line disabled:text-muted">
               {busy ? "Checking..." : "Continue"}
             </button>
           </form>
           <p className="mt-5 text-center text-sm text-muted">
-            Forgot the manager code? Ask the staff team to create a new one.
+            Forgot the manager PIN? Ask the staff team to reset manager access.
           </p>
           <Link href="/help" className="mt-2 block text-center text-sm font-bold text-brand">Help</Link>
         </>

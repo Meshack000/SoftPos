@@ -113,7 +113,7 @@ export default function Terminal() {
 
       <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:items-start xl:gap-8">
         <section className="mt-10 rounded-ui border border-line p-5 xl:mt-0 xl:rounded-2xl xl:p-8">
-        <h1 className="text-2xl font-bold">Vendor sign in</h1>
+        <h1 className="text-2xl font-bold">Sign in</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Sign in to manage your shop.
         </p>
@@ -172,8 +172,8 @@ export default function Terminal() {
           <h2 className="mt-3 text-2xl font-bold">Have these ready</h2>
           <ul className="mt-7 flex flex-col gap-5">
             {[
-              "Your vendor code from the card setup",
-              "The 6-digit PIN given to you by staff",
+              "Your username",
+              "The password given to you by the shop",
               "Your recovery email or phone number",
             ].map((item) => (
               <li key={item} className="flex items-start gap-3 text-muted">
