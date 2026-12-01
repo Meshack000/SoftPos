@@ -489,6 +489,95 @@ export async function getNameChangeStatus(slug, kind) {
   return { limit: 2, used, remaining, nextAt };
 }
 
+export async function savePasskey({ credentialId, slug, publicKey, counter, transports }) {
+  const { error } = await db().from("passkeys").insert({
+    credential_id: credentialId,
+    slug,
+    public_key: publicKey,
+    counter,
+    transports: JSON.stringify(transports || []),
+    created_at: new Date().toISOString(),
+  });
+  check(error);
+}
+
+export async function getPasskey(credentialId) {
+  const { data, error } = await db()
+    .from("passkeys")
+    .select("*")
+    .eq("credential_id", credentialId)
+    .maybeSingle();
+  check(error);
+  if (!data) return null;
+  let transports = [];
+  if (data.transports) {
+    try {
+      transports = JSON.parse(data.transports);
+    } catch {
+      transports = String(data.transports).split(",").filter(Boolean);
+    }
+  }
+  return {
+    credentialId: data.credential_id,
+    slug: data.slug,
+    publicKey: data.public_key,
+    counter: Number(data.counter || 0),
+    transports,
+  };
+}
+
+export async function countPasskeys(slug) {
+  const { count, error } = await db()
+    .from("passkeys")
+    .select("credential_id", { count: "exact", head: true })
+    .eq("slug", slug);
+  check(error);
+  return count || 0;
+}
+
+export async function updatePasskeyCounter(credentialId, counter) {
+  const { error } = await db()
+    .from("passkeys")
+    .update({ counter })
+    .eq("credential_id", credentialId);
+  check(error);
+}
+
+export async function deletePasskeysForVendor(slug) {
+  const { error } = await db().from("passkeys").delete().eq("slug", slug);
+  check(error);
+}
+
+export async function saveChallenge(challenge, slug) {
+  const id = `ch_${randomUUID().replace(/-/g, "")}`;
+  const { error } = await db().from("webauthn_challenges").insert({
+    id,
+    slug: slug || null,
+    challenge,
+    created_at: new Date().toISOString(),
+  });
+  check(error);
+  return id;
+}
+
+export async function takeChallenge(id) {
+  const { data, error } = await db()
+    .from("webauthn_challenges")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  check(error);
+  if (!data) return null;
+  const { error: deleteError } = await db()
+    .from("webauthn_challenges")
+    .delete()
+    .eq("id", id);
+  check(deleteError);
+  const createdAt = new Date(data.created_at).getTime();
+  if (!Number.isFinite(createdAt) || Date.now() - createdAt >= 5 * 60 * 1000) return null;
+  return data;
+}
+
 export async function updateVendorPayout(slug, { phone, network, subaccountCode }) {
   const { data, error } = await db()
     .from("vendors")

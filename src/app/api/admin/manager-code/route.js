@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { clearFailures, deleteSessionsForVendor, getVendorByLogin, clearManager } from "@/lib/store";
+import { clearFailures, deletePasskeysForVendor, deleteSessionsForVendor, getVendorByLogin, clearManager } from "@/lib/store";
 
 export const POST = safe(async (request) => {
   if (request.headers.get("x-admin-passcode") !== process.env.ADMIN_PASSCODE) {
@@ -13,6 +13,7 @@ export const POST = safe(async (request) => {
     return NextResponse.json({ error: "Vendor not found." }, { status: 404 });
   }
   await clearManager(vendor.slug);
+  await deletePasskeysForVendor(vendor.slug);
   await deleteSessionsForVendor(vendor.slug);
   await clearFailures(vendor.slug, "manager");
   return NextResponse.json({ ok: true, name: vendor.name, username: vendor.username });

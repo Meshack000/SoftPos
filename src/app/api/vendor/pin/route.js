@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
 import { authManager, authSession, deny, checkPin, hashPin, lockMessage } from "@/lib/vendorAuth";
-import { deleteOtherSessions, updateVendorPassword, registerFailure, clearFailures } from "@/lib/store";
+import { deleteOtherSessions, deletePasskeysForVendor, updateVendorPassword, registerFailure, clearFailures } from "@/lib/store";
 import { validatePassword } from "@/lib/credentials";
 
 export const PATCH = safe(async (request) => {
@@ -36,6 +36,7 @@ export const PATCH = safe(async (request) => {
 
   const { salt, hash } = hashPin(newPassword);
   await updateVendorPassword(vendor.slug, { salt, hash });
+  await deletePasskeysForVendor(vendor.slug);
   await deleteOtherSessions(vendor.slug, request.headers.get("x-vendor-token"));
   return NextResponse.json({ ok: true });
 });

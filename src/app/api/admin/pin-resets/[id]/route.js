@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
 import {
   completeReset,
+  deletePasskeysForVendor,
   deleteSessionsForVendor,
   getResetRequest,
   getVendor,
@@ -23,6 +24,7 @@ export const POST = safe(async (request, { params }) => {
   const password = generateTempPassword();
   const auth = hashPin(password);
   await updateVendorPassword(reset.slug, { salt: auth.salt, hash: auth.hash });
+  await deletePasskeysForVendor(reset.slug);
   await deleteSessionsForVendor(reset.slug);
   await completeReset(id);
   const vendor = await getVendor(reset.slug);
