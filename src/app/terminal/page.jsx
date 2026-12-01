@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/PasswordInput";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import { AlertCircleIcon, BackIcon, CheckIcon } from "@/components/Icons";
+import { FingerprintIcon } from "@/components/Icons";
+import { startAuthentication } from "@simplewebauthn/browser";
 
 const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
@@ -20,9 +22,15 @@ export default function Terminal() {
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
+  const [passkeyAvailable, setPasskeyAvailable] = useState(false);
+  const [biometricBusy, setBiometricBusy] = useState(false);
 
   useEffect(() => {
     setTimedOut(new URLSearchParams(window.location.search).get("reason") === "timeout");
+    setPasskeyAvailable(
+      "PublicKeyCredential" in window &&
+      localStorage.getItem("softpos_passkey") === "1"
+    );
     try {
       const raw = localStorage.getItem(STORE_KEY);
       const saved = raw ? JSON.parse(raw) : null;
@@ -53,6 +61,40 @@ export default function Terminal() {
       if (!res.ok) {
         setLoginError(data.error || "Could not sign in.");
         return;
+      }
+
+      async function biometricLogin() {
+        setBiometricBusy(true);
+        setLoginError("");
+        try {
+          const optionsRes = await fetch("/api/passkey/login/options", { method: "POST" });
+          const optionsData = await optionsRes.json().catch(() => ({}));
+          if (!optionsRes.ok) throw new Error("Biometric sign-in failed.");
+          const response = await startAuthentication({ optionsJSON: optionsData.options });
+          const verifyRes = await fetch("/api/passkey/login/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ challengeId: optionsData.challengeId, response }),
+          });
+          const data = await verifyRes.json().catch(() => ({}));
+          if (!verifyRes.ok || !data.token) throw new Error("Biometric sign-in failed.");
+
+          const vendor = {
+            slug: data.slug,
+            name: data.name,
+            username: data.username,
+            plan: data.plan || "free",
+            token: data.token,
+            role: "staff",
+          };
+          localStorage.setItem(STORE_KEY, JSON.stringify(vendor));
+          localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+          router.replace("/role");
+        } catch {
+          setLoginError("Biometric sign-in failed. Use your password.");
+        } finally {
+          setBiometricBusy(false);
+        }
       }
 
       if (!data.token) {
@@ -121,6 +163,17 @@ export default function Terminal() {
           <p className="mt-3 text-sm text-muted">
             You were signed out after 2 hours of inactivity.
           </p>
+        )}
+        {passkeyAvailable && (
+          <button
+            type="button"
+            onClick={biometricLogin}
+            disabled={biometricBusy}
+            className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border border-line font-bold disabled:opacity-50"
+          >
+            <FingerprintIcon className="h-6 w-6" />
+            {biometricBusy ? "Checking..." : "Sign in with fingerprint or face"}
+          </button>
         )}
         <form onSubmit={login} className="mt-6 flex flex-col gap-4">
           <label className="block">

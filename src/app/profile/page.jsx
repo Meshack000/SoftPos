@@ -9,7 +9,7 @@ import { DesktopSidebar } from "@/components/Desktop";
 import {
   CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, HelpCircleIcon, UserIcon,
   HomeIcon, KeyIcon, LogoutIcon, MailIcon, ReceiptIcon, SettingsIcon,
-  ShieldIcon, UsersIcon, WalletIcon, CheckIcon,
+  ShieldIcon, UsersIcon, WalletIcon, CheckIcon, FingerprintIcon,
 } from "@/components/Icons";
 import useVendorSession from "@/lib/useVendorSession";
 import RoleSwitch from "@/components/RoleSwitch";
@@ -235,6 +235,7 @@ export default function ProfilePage() {
               ["/profile/pin", ShieldIcon, "Change password", "Staff sign in with this password"],
               ["/profile/manager-code", KeyIcon, "Change manager PIN", "Only you should know it"],
               ["/profile/recovery", MailIcon, "Recovery contact", "Used to confirm it is you"],
+              ["/biometrics", FingerprintIcon, "Fingerprint and Face ID", "Sign in faster on this phone"],
             ].map(([href, Icon, title, subtitle]) => (
               <Link key={href} href={href} className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-soft text-brand"><Icon className="h-5 w-5" /></span>

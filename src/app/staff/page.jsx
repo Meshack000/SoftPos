@@ -5,7 +5,7 @@ import Link from "next/link";
 import useVendorSession from "@/lib/useVendorSession";
 import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
-import { BackIcon, ClockIcon, HelpCircleIcon, LogoutIcon, ShieldIcon } from "@/components/Icons";
+import { BackIcon, ClockIcon, FingerprintIcon, HelpCircleIcon, LogoutIcon, ShieldIcon, ChevronRightIcon } from "@/components/Icons";
 import RoleSwitch from "@/components/RoleSwitch";
 
 export default function StaffPage() {
@@ -65,6 +65,11 @@ export default function StaffPage() {
           <TransactionList items={items} />
         </section>
         <section className="mt-2 border-t border-line pt-4 text-muted">
+          <Link href="/biometrics" className="mb-3 flex items-center gap-3 rounded-2xl border border-line p-4">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand"><FingerprintIcon className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block font-bold">Fingerprint and Face ID</span><span className="block text-sm">Sign in faster on this phone</span></span>
+            <ChevronRightIcon className="h-5 w-5" />
+          </Link>
           <Link href="/help" className="flex min-h-12 items-center gap-3 border-b border-line">
             <HelpCircleIcon className="h-5 w-5" /><span className="font-bold">Help</span>
           </Link>
