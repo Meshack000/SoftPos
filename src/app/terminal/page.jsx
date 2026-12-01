@@ -63,40 +63,6 @@ export default function Terminal() {
         return;
       }
 
-      async function biometricLogin() {
-        setBiometricBusy(true);
-        setLoginError("");
-        try {
-          const optionsRes = await fetch("/api/passkey/login/options", { method: "POST" });
-          const optionsData = await optionsRes.json().catch(() => ({}));
-          if (!optionsRes.ok) throw new Error("Biometric sign-in failed.");
-          const response = await startAuthentication({ optionsJSON: optionsData.options });
-          const verifyRes = await fetch("/api/passkey/login/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ challengeId: optionsData.challengeId, response }),
-          });
-          const data = await verifyRes.json().catch(() => ({}));
-          if (!verifyRes.ok || !data.token) throw new Error("Biometric sign-in failed.");
-
-          const vendor = {
-            slug: data.slug,
-            name: data.name,
-            username: data.username,
-            plan: data.plan || "free",
-            token: data.token,
-            role: "staff",
-          };
-          localStorage.setItem(STORE_KEY, JSON.stringify(vendor));
-          localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
-          router.replace("/role");
-        } catch {
-          setLoginError("Biometric sign-in failed. Use your password.");
-        } finally {
-          setBiometricBusy(false);
-        }
-      }
-
       if (!data.token) {
         setLoginError("Could not sign in.");
         return;
@@ -131,6 +97,40 @@ export default function Terminal() {
       setLoginError("Could not reach the server. Check your connection.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function biometricLogin() {
+    setBiometricBusy(true);
+    setLoginError("");
+    try {
+      const optionsRes = await fetch("/api/passkey/login/options", { method: "POST" });
+      const optionsData = await optionsRes.json().catch(() => ({}));
+      if (!optionsRes.ok) throw new Error("Biometric sign-in failed.");
+      const response = await startAuthentication({ optionsJSON: optionsData.options });
+      const verifyRes = await fetch("/api/passkey/login/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId: optionsData.challengeId, response }),
+      });
+      const data = await verifyRes.json().catch(() => ({}));
+      if (!verifyRes.ok || !data.token) throw new Error("Biometric sign-in failed.");
+
+      const vendor = {
+        slug: data.slug,
+        name: data.name,
+        username: data.username,
+        plan: data.plan || "free",
+        token: data.token,
+        role: "staff",
+      };
+      localStorage.setItem(STORE_KEY, JSON.stringify(vendor));
+      localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+      router.replace("/role");
+    } catch {
+      setLoginError("Biometric sign-in failed. Use your password.");
+    } finally {
+      setBiometricBusy(false);
     }
   }
 
