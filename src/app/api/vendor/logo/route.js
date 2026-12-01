@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authVendor } from "@/lib/vendorAuth";
+import { authManager, authSession, deny } from "@/lib/vendorAuth";
 import { updateVendorLogo } from "@/lib/store";
 
 export const PATCH = safe(async (request) => {
-  const vendor = await authVendor(request);
-  if (!vendor) {
-    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const manager = await authManager(request);
+  if (!manager) {
+    const session = await authSession(request);
+    return deny(session);
   }
+  const vendor = manager.vendor;
 
   const body = await request.json().catch(() => null);
   const logo = body?.logo;

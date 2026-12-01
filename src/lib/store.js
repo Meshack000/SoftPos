@@ -23,9 +23,14 @@ function toVendor(row) {
     name: row.name,
     logo: row.logo || "",
     plan: row.plan || "free",
+    hasManager: !!row.manager_hash,
+    managerSalt: row.manager_salt,
+    managerHash: row.manager_hash,
     pinSalt: row.pin_salt,
     pinHash: row.pin_hash,
     pinMustChange: row.pin_must_change !== false,
+    pinLockedUntil: row.pin_locked_until ? new Date(row.pin_locked_until).getTime() : 0,
+    managerLockedUntil: row.manager_locked_until ? new Date(row.manager_locked_until).getTime() : 0,
     recoveryType: row.recovery_type || "",
     recoveryContact: row.recovery_contact || "",
     payoutPhone: row.payout_phone,
@@ -79,6 +84,8 @@ export async function saveVendor(vendor) {
       pin_salt: vendor.pinSalt,
       pin_hash: vendor.pinHash,
       pin_must_change: true,
+      manager_salt: vendor.managerSalt,
+      manager_hash: vendor.managerHash,
       payout_phone: vendor.payoutPhone,
       payout_network: vendor.payoutNetwork,
       recovery_type: vendor.recoveryType || null,
@@ -100,6 +107,7 @@ export async function createSession(slug) {
     .insert({
       token_hash: createHash("sha256").update(token).digest("hex"),
       slug,
+      role: "staff",
       created_at: new Date(now).toISOString(),
       expires_at: new Date(now + SESSION_MS).toISOString(),
     });
@@ -134,6 +142,53 @@ export async function getSessionVendor(token) {
   return await getVendor(session.slug);
 }
 
+export async function getSession(token) {
+  if (!token) return null;
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const { data: session, error } = await db()
+    .from("vendor_sessions")
+    .select("*")
+    .eq("token_hash", tokenHash)
+    .maybeSingle();
+  check(error);
+  if (!session) return null;
+  if (new Date(session.expires_at).getTime() <= Date.now()) {
+    const { error: deleteError } = await db()
+      .from("vendor_sessions")
+      .delete()
+      .eq("token_hash", tokenHash);
+    check(deleteError);
+    return null;
+  }
+  const { error: updateError } = await db()
+    .from("vendor_sessions")
+    .update({ expires_at: new Date(Date.now() + SESSION_MS).toISOString() })
+    .eq("token_hash", tokenHash);
+  check(updateError);
+  const vendor = await getVendor(session.slug);
+  return vendor ? { vendor, role: session.role === "manager" ? "manager" : "staff" } : null;
+}
+
+export async function setSessionRole(token, role) {
+  if (role !== "staff" && role !== "manager") throw new Error("Invalid session role.");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const { error } = await db()
+    .from("vendor_sessions")
+    .update({ role })
+    .eq("token_hash", tokenHash);
+  check(error);
+}
+
+export async function deleteOtherSessions(slug, token) {
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const { error } = await db()
+    .from("vendor_sessions")
+    .delete()
+    .eq("slug", slug)
+    .neq("token_hash", tokenHash);
+  check(error);
+}
+
 export async function deleteSession(token) {
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const { error } = await db()
@@ -144,18 +199,64 @@ export async function deleteSession(token) {
 }
 
 export async function updateVendorPin(slug, { pinSalt, pinHash, mustChange }) {
+  const update = { pin_salt: pinSalt, pin_hash: pinHash };
+  if (mustChange !== undefined) update.pin_must_change = mustChange;
   const { data, error } = await db()
     .from("vendors")
-    .update({
-      pin_salt: pinSalt,
-      pin_hash: pinHash,
-      pin_must_change: mustChange === true,
-    })
+    .update(update)
     .eq("slug", slug)
     .select()
     .maybeSingle();
   check(error);
   return toVendor(data);
+}
+
+export async function updateManagerCode(slug, { salt, hash, mustChange }) {
+  const update = { manager_salt: salt, manager_hash: hash };
+  if (mustChange !== undefined) update.pin_must_change = mustChange;
+  const { data, error } = await db()
+    .from("vendors")
+    .update(update)
+    .eq("slug", slug)
+    .select()
+    .maybeSingle();
+  check(error);
+  return toVendor(data);
+}
+
+export async function registerFailure(slug, kind) {
+  if (kind !== "pin" && kind !== "manager") throw new Error("Invalid failure kind.");
+  const vendor = await getVendor(slug);
+  if (!vendor) return null;
+  const { data: row, error: readError } = await db()
+    .from("vendors")
+    .select(kind === "pin" ? "pin_fail_count" : "manager_fail_count")
+    .eq("slug", slug)
+    .maybeSingle();
+  check(readError);
+  const countKey = kind === "pin" ? "pin_fail_count" : "manager_fail_count";
+  const lockKey = kind === "pin" ? "pin_locked_until" : "manager_locked_until";
+  const count = (row?.[countKey] || 0) + 1;
+  const update = {};
+  if (count >= 5) {
+    update[countKey] = 0;
+    update[lockKey] = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  } else {
+    update[countKey] = count;
+  }
+  const { error } = await db().from("vendors").update(update).eq("slug", slug);
+  check(error);
+  return await getVendor(slug);
+}
+
+export async function clearFailures(slug, kind) {
+  if (kind !== "pin" && kind !== "manager") throw new Error("Invalid failure kind.");
+  const update =
+    kind === "pin"
+      ? { pin_fail_count: 0, pin_locked_until: null }
+      : { manager_fail_count: 0, manager_locked_until: null };
+  const { error } = await db().from("vendors").update(update).eq("slug", slug);
+  check(error);
 }
 
 export async function deleteSessionsForVendor(slug) {

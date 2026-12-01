@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authVendor, checkPin } from "@/lib/vendorAuth";
+import { authSession, authManager, deny, checkPin } from "@/lib/vendorAuth";
 import { maskPhone, updateVendorPayout } from "@/lib/store";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { createSubaccount, updateSubaccount } from "@/lib/paystack";
@@ -18,19 +18,47 @@ function toProfile(vendor) {
   };
 }
 
+function toMaskedRecovery(vendor) {
+  if (!vendor.recoveryContact || !vendor.recoveryType) return null;
+  const contact = String(vendor.recoveryContact);
+  if (vendor.recoveryType === "phone") return `${contact.slice(0, 3)}****${contact.slice(-3)}`;
+  const at = contact.indexOf("@");
+  return at > 1 ? `${contact.slice(0, 2)}***${contact.slice(at - 1)}` : "***";
+}
+
 export const GET = safe(async (request) => {
-  const vendor = await authVendor(request);
-  if (!vendor) {
-    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const session = await authSession(request);
+  if (!session) return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const base = {
+    role: session.role,
+    name: session.vendor.name,
+    slug: session.vendor.slug,
+    plan: session.vendor.plan,
+    logo: session.vendor.logo,
+  };
+  if (session.role !== "manager") {
+    return NextResponse.json({ ok: true, profile: base });
   }
-  return NextResponse.json({ ok: true, profile: toProfile(vendor) });
+  return NextResponse.json({
+    ok: true,
+    profile: {
+      ...base,
+      payoutMasked: maskPhone(session.vendor.payoutPhone),
+      payoutNetwork: session.vendor.payoutNetwork,
+      paystackConnected: session.vendor.subaccountCode !== "pending",
+      mustSetup: session.vendor.pinMustChange,
+      recovery: toMaskedRecovery(session.vendor),
+    },
+  });
 });
 
 export const PATCH = safe(async (request) => {
-  const vendor = await authVendor(request);
-  if (!vendor) {
-    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const manager = await authManager(request);
+  if (!manager) {
+    const session = await authSession(request);
+    return deny(session);
   }
+  const vendor = manager.vendor;
 
   const body = await request.json().catch(() => null);
   const phone = normalizePhone(body?.phone);

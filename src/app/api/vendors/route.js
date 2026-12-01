@@ -70,13 +70,17 @@ export const POST = safe(async (request) => {
 
   const slug = makeSlug(name);
   const pin = makePin();
+  const managerCode = makePin();
   const { salt, hash } = hashPin(pin);
+  const managerAuth = hashPin(managerCode);
 
   await saveVendor({
     slug,
     name,
     pinSalt: salt,
     pinHash: hash,
+    managerSalt: managerAuth.salt,
+    managerHash: managerAuth.hash,
     payoutPhone: phone,
     payoutNetwork: network,
     recoveryType: recoveryContact ? "phone" : null,
@@ -90,6 +94,7 @@ export const POST = safe(async (request) => {
     slug,
     name,
     pin,
+    managerCode,
     payoutName: sub.accountName,
   });
 });

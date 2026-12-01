@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authVendor, checkPin, hashPin } from "@/lib/vendorAuth";
-import { updateVendorPin } from "@/lib/store";
+import { authManager, authSession, deny, checkPin, hashPin, isEasyCode } from "@/lib/vendorAuth";
+import { deleteOtherSessions, updateVendorPin } from "@/lib/store";
 
 export const PATCH = safe(async (request) => {
-  const vendor = await authVendor(request);
-  if (!vendor) {
-    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const manager = await authManager(request);
+  if (!manager) {
+    const session = await authSession(request);
+    return deny(session);
   }
+  const vendor = manager.vendor;
 
   const body = await request.json().catch(() => null);
   const currentPin = String(body?.currentPin || "");
@@ -35,7 +37,7 @@ export const PATCH = safe(async (request) => {
       { status: 400 }
     );
   }
-  if (/^(\d)\1{5}$/.test(newPin) || newPin === "123456" || newPin === "654321") {
+  if (isEasyCode(newPin)) {
     return NextResponse.json(
       { error: "That PIN is too easy to guess." },
       { status: 400 }
@@ -43,6 +45,7 @@ export const PATCH = safe(async (request) => {
   }
 
   const { salt, hash } = hashPin(newPin);
-  await updateVendorPin(vendor.slug, { pinSalt: salt, pinHash: hash });
+  await updateVendorPin(vendor.slug, { pinSalt: salt, pinHash: hash, mustChange: false });
+  await deleteOtherSessions(vendor.slug, request.headers.get("x-vendor-token"));
   return NextResponse.json({ ok: true });
 });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authVendor, checkPin } from "@/lib/vendorAuth";
+import { authManager, authSession, deny, checkPin } from "@/lib/vendorAuth";
 import { maskContact, normalizeContact } from "@/lib/contact";
 import { setRecovery } from "@/lib/store";
 
@@ -13,18 +13,22 @@ function toRecovery(vendor) {
 }
 
 export const GET = safe(async (request) => {
-  const vendor = await authVendor(request);
-  if (!vendor) {
-    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const manager = await authManager(request);
+  if (!manager) {
+    const session = await authSession(request);
+    return deny(session);
   }
+  const vendor = manager.vendor;
   return NextResponse.json({ ok: true, recovery: toRecovery(vendor) });
 });
 
 export const PATCH = safe(async (request) => {
-  const vendor = await authVendor(request);
-  if (!vendor) {
-    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  const manager = await authManager(request);
+  if (!manager) {
+    const session = await authSession(request);
+    return deny(session);
   }
+  const vendor = manager.vendor;
 
   const body = await request.json().catch(() => null);
   if (!checkPin(body?.pin, vendor.pinSalt, vendor.pinHash)) {

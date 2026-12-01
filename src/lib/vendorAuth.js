@@ -1,5 +1,6 @@
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "crypto";
-import { getSessionVendor } from "@/lib/store";
+import { NextResponse } from "next/server";
+import { getSession, getSessionVendor } from "@/lib/store";
 
 // A readable, unguessable vendor code, like kumasi-mart-7f3a
 export function makeSlug(name) {
@@ -35,7 +36,39 @@ export function checkPin(pin, salt, hash) {
 
 // Reads the vendor session token from the request headers.
 export async function authVendor(request) {
+  const session = await authSession(request);
+  return session?.vendor || null;
+}
+
+export async function authSession(request) {
   const token = request.headers.get("x-vendor-token");
   if (!token) return null;
-  return await getSessionVendor(token);
+  return await getSession(token);
+}
+
+export async function authManager(request) {
+  const session = await authSession(request);
+  if (!session || session.role !== "manager") return null;
+  return { vendor: session.vendor };
+}
+
+export function deny(session) {
+  if (!session) {
+    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  }
+  return NextResponse.json({ error: "Manager access only." }, { status: 403 });
+}
+
+export function isEasyCode(value) {
+  const code = String(value || "");
+  if (!/^\d{6}$/.test(code)) return false;
+  if (/^(\d)\1{5}$/.test(code)) return true;
+  if (code === "123456" || code === "654321" || code === "012345") return true;
+  if (/^00000[0-9]$/.test(code)) return true;
+  return false;
+}
+
+export function lockMessage(untilMs) {
+  const minutes = Math.max(1, Math.ceil((untilMs - Date.now()) / 60000));
+  return `Too many wrong attempts. Try again in ${minutes} minutes.`;
 }

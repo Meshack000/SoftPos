@@ -22,7 +22,7 @@ export default function Program() {
   const [confirmPhone, setConfirmPhone] = useState("");
   const [network, setNetwork] = useState("");
   const [contact, setContact] = useState("");
-  const [vendor, setVendor] = useState(null); // { slug, name, pin, payoutName, url }
+  const [vendor, setVendor] = useState(null); // { slug, name, pin, managerCode, payoutName, url }
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState("idle"); // idle | writing | written | locking | locked
   const [error, setError] = useState("");
@@ -35,6 +35,10 @@ export default function Program() {
   const [resetError, setResetError] = useState("");
   const [issuingResetId, setIssuingResetId] = useState("");
   const [issuedPin, setIssuedPin] = useState(null);
+  const [managerResetSlug, setManagerResetSlug] = useState("");
+  const [managerResetBusy, setManagerResetBusy] = useState(false);
+  const [managerResetError, setManagerResetError] = useState("");
+  const [issuedManagerCode, setIssuedManagerCode] = useState(null);
   const controller = useRef(null);
 
   const isLocal = vendor && /localhost|127\.0\.0\.1/.test(vendor.url);
@@ -67,6 +71,7 @@ export default function Program() {
         slug: data.slug,
         name: data.name,
         pin: data.pin,
+        managerCode: data.managerCode,
         payoutName: data.payoutName,
         url: `${window.location.origin}/v/${data.slug}`,
       });
@@ -145,6 +150,30 @@ export default function Program() {
       setResetError("Could not reach the server. Check your connection.");
     } finally {
       setIssuingResetId("");
+    }
+  }
+
+  async function resetManagerCode(event) {
+    event.preventDefault();
+    setManagerResetError("");
+    setIssuedManagerCode(null);
+    setManagerResetBusy(true);
+    try {
+      const res = await fetch("/api/admin/manager-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-admin-passcode": passcode },
+        body: JSON.stringify({ slug: managerResetSlug }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setManagerResetError(data.error || "Could not create a new manager code.");
+        return;
+      }
+      setIssuedManagerCode({ slug: data.slug, name: data.name, code: data.code });
+    } catch {
+      setManagerResetError("Could not reach the server. Check your connection.");
+    } finally {
+      setManagerResetBusy(false);
     }
   }
 
@@ -327,14 +356,20 @@ export default function Program() {
       {vendor && (
         <div className="mt-6 flex flex-col gap-4 xl:mt-0">
           <div className="rounded-ui border border-gold bg-soft p-5">
-            <p className="text-sm font-bold uppercase tracking-wide text-gold">Vendor created</p>
-            <p className="mt-2 text-xl font-bold">Give these to {vendor.name}</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-gold">Give these to everyone at the shop</p>
+            <p className="mt-2 text-xl font-bold">{vendor.name}</p>
             <p className="mt-4 text-sm font-bold text-muted">Vendor code</p>
             <p className="break-all text-lg font-bold">{vendor.slug}</p>
-            <p className="mt-4 text-sm font-bold text-muted">Vendor PIN</p>
+            <p className="mt-4 text-sm font-bold text-muted">Temporary shop PIN</p>
             <p className="text-3xl font-bold tracking-widest">{vendor.pin}</p>
-            <p className="mt-3 text-sm">
-              The PIN is shown only once. Copy it now. It can&rsquo;t be viewed again.
+          </div>
+
+          <div className="rounded-ui border border-line p-5">
+            <p className="text-lg font-bold">Give this ONLY to the manager</p>
+            <p className="mt-4 text-sm font-bold text-muted">Manager code</p>
+            <p className="text-3xl font-bold tracking-widest">{vendor.managerCode}</p>
+            <p className="mt-3 text-sm text-muted">
+              Shown once. The manager will choose their own code and a new shop PIN the first time they sign in as manager.
             </p>
           </div>
 

@@ -27,7 +27,7 @@ export default function Terminal() {
       const raw = localStorage.getItem(STORE_KEY);
       const saved = raw ? JSON.parse(raw) : null;
       if (typeof saved?.token === "string" && saved.token.trim()) {
-        router.replace("/profile");
+        router.replace(saved.role === "manager" ? "/profile" : "/staff");
         return;
       }
       localStorage.removeItem(STORE_KEY);
@@ -65,7 +65,7 @@ export default function Terminal() {
         name: data.name,
         plan: data.plan || "free",
         token: data.token,
-        mustChangePin: data.mustChangePin === true,
+        role: "staff",
       };
       try {
         const saved = JSON.stringify(vendor);
@@ -83,7 +83,7 @@ export default function Terminal() {
       }
 
       setPinInput("");
-      router.replace("/profile");
+      router.replace("/role");
     } catch {
       setLoginError("Could not reach the server. Check your connection.");
     } finally {

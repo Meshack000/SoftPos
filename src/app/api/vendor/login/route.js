@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createSession, getVendor } from "@/lib/store";
-import { validSlug, checkPin } from "@/lib/vendorAuth";
+import { clearFailures, createSession, getVendor, registerFailure } from "@/lib/store";
+import { validSlug, checkPin, lockMessage } from "@/lib/vendorAuth";
 import { safe } from "@/lib/http";
 
 export const POST = safe(async (request) => {
@@ -9,9 +9,14 @@ export const POST = safe(async (request) => {
   const pin = String(body?.pin || "").trim();
 
   const vendor = validSlug(slug) ? await getVendor(slug) : null;
+  if (vendor?.pinLockedUntil && vendor.pinLockedUntil > Date.now()) {
+    return NextResponse.json({ error: lockMessage(vendor.pinLockedUntil) }, { status: 429 });
+  }
   if (!vendor || !checkPin(pin, vendor.pinSalt, vendor.pinHash)) {
+    if (vendor) await registerFailure(vendor.slug, "pin");
     return NextResponse.json({ error: "Wrong vendor code or PIN." }, { status: 401 });
   }
+  await clearFailures(vendor.slug, "pin");
   const token = await createSession(vendor.slug);
   return NextResponse.json({
     ok: true,
@@ -19,6 +24,6 @@ export const POST = safe(async (request) => {
     name: vendor.name,
     plan: vendor.plan,
     token,
-    mustChangePin: vendor.pinMustChange,
+    role: "staff",
   });
 });
