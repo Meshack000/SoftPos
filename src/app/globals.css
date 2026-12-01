@@ -60,7 +60,7 @@ body {
   height: 144px;
   border-radius: 9999px;
   object-fit: cover;
-  animation: vendor-pay-mark-pulse 1.8s ease-in-out 650ms infinite;
+  animation: vendor-pay-mark-pulse 1.2s ease-in-out 2 alternate;
 }
 
 .vendor-pay-splash__logo {
