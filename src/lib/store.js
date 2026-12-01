@@ -22,6 +22,7 @@ function toVendor(row) {
     slug: row.slug,
     name: row.name,
     logo: row.logo || "",
+    username: row.username || "",
     plan: row.plan || "free",
     hasManager: !!row.manager_hash,
     managerSalt: row.manager_salt,
