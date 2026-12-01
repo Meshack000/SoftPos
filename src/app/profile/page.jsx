@@ -31,12 +31,6 @@ export default function ProfilePage() {
   const [logoError, setLogoError] = useState("");
   const [cardLink, setCardLink] = useState("");
   const [copied, setCopied] = useState(false);
-  const [setupError, setSetupError] = useState("");
-  const [setupBusy, setSetupBusy] = useState(false);
-  const [newCode, setNewCode] = useState("");
-  const [confirmCode, setConfirmCode] = useState("");
-  const [newPin, setNewPin] = useState("");
-  const [confirmPin, setConfirmPin] = useState("");
   const logoInput = useRef(null);
 
   useEffect(() => {
@@ -59,60 +53,6 @@ export default function ProfilePage() {
   if (!session.ready || !session.profile) return null;
   const profile = session.profile;
 
-  async function saveSetup(event) {
-    event.preventEvent?.();
-    event.preventDefault();
-    setSetupBusy(true);
-    setSetupError("");
-    try {
-      const res = await session.authFetch("/api/vendor/setup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ newCode, confirmCode, newPin, confirmPin }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setSetupError(data.error || "Could not secure your shop.");
-        return;
-      }
-      await session.refreshProfile();
-    } catch {
-      setSetupError("Could not reach the server. Check your connection.");
-    } finally {
-      setSetupBusy(false);
-    }
-  }
-
-  if (profile.mustSetup) {
-    return (
-      <main className="min-h-screen px-5 py-8">
-        <div className="mb-4 flex justify-end"><RoleSwitch /></div>
-        <section className="mx-auto max-w-md rounded-2xl border border-line p-5">
-          <h1 className="text-2xl font-bold">Secure your shop</h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            Choose your own manager code and a new shop PIN. The shop PIN is what your staff use to sign in, so tell them the new one.
-          </p>
-          <form onSubmit={saveSetup} className="mt-6 flex flex-col gap-4">
-            {[
-              ["New manager code", newCode, setNewCode],
-              ["Confirm manager code", confirmCode, setConfirmCode],
-              ["New shop PIN", newPin, setNewPin],
-              ["Confirm shop PIN", confirmPin, setConfirmPin],
-            ].map(([label, value, setValue]) => (
-              <label key={label} className="block">
-                <span className="font-bold">{label}</span>
-                <PasswordInput inputMode="numeric" maxLength={6} value={value} onChange={(event) => setValue(event.target.value)} />
-              </label>
-            ))}
-            {setupError && <p className="text-sm text-danger">{setupError}</p>}
-            <button type="submit" disabled={setupBusy} className="h-14 rounded-ui bg-brand font-bold text-white disabled:bg-line">
-              {setupBusy ? "Saving..." : "Save"}
-            </button>
-          </form>
-        </section>
-      </main>
-    );
-  }
 
   async function savePayout(event) {
     event.preventDefault();
