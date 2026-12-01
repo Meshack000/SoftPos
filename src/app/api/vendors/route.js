@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { saveVendor } from "@/lib/store";
+import { saveVendor, getVendorByUsername } from "@/lib/store";
 import { makeSlug, hashPin } from "@/lib/vendorAuth";
 import { normalizeUsername, validateUsername, validatePassword } from "@/lib/credentials";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
@@ -37,7 +37,7 @@ export const POST = safe(async (request) => {
   }
   const usernameError = validateUsername(username);
   if (usernameError) return NextResponse.json({ error: usernameError }, { status: 400 });
-  if (await import("@/lib/store").then(({ getVendorByUsername }) => getVendorByUsername(username))) {
+  if (await getVendorByUsername(username)) {
     return NextResponse.json({ error: "That username is taken." }, { status: 409 });
   }
   const passwordError = validatePassword(password, username);
@@ -81,26 +81,32 @@ export const POST = safe(async (request) => {
   const slug = makeSlug(name);
   const passwordAuth = hashPin(password);
 
-  await saveVendor({
-    slug,
-    name,
-    username,
-    pinSalt: passwordAuth.salt,
-    pinHash: passwordAuth.hash,
-    payoutPhone: phone,
-    payoutNetwork: network,
-    recoveryType: recoveryContact ? "phone" : null,
-    recoveryContact,
-    subaccountCode: sub.code,
-  });
+  try {
+    await saveVendor({
+      slug,
+      name,
+      username,
+      pinSalt: passwordAuth.salt,
+      pinHash: passwordAuth.hash,
+      payoutPhone: phone,
+      payoutNetwork: network,
+      recoveryType: recoveryContact ? "phone" : null,
+      recoveryContact,
+      subaccountCode: sub.code,
+    });
+  } catch (error) {
+    if (error.message === "USERNAME_TAKEN") {
+      return NextResponse.json({ error: "That username is taken." }, { status: 409 });
+    }
+    throw error;
+  }
 
   // The PIN is returned once, here. We only store a hash of it.
   return NextResponse.json({
     ok: true,
     slug,
     name,
-    pin,
-    managerCode,
+    username,
     payoutName: sub.accountName,
   });
 });
