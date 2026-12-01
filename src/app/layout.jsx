@@ -1,11 +1,4 @@
-import { Atkinson_Hyperlegible } from "next/font/google";
 import "./globals.css";
-
-const body = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-body",
-});
 
 export const metadata = {
   title: "Vendor Pay",
@@ -18,7 +11,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={body.variable}>
+    <html lang="en">
       <body className="min-h-screen">{children}</body>
     </html>
   );

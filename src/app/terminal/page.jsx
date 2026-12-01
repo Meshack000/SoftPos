@@ -148,7 +148,7 @@ export default function Terminal() {
         description="Use your username and password to access your shop."
       />
 
-      <section className="mt-10 text-center text-white xl:hidden">
+      <section className="terminal-welcome mt-10 text-center text-white xl:hidden">
         <h1 className="text-4xl font-bold leading-tight tracking-tight">
           Welcome back
         </h1>
@@ -158,7 +158,7 @@ export default function Terminal() {
       </section>
 
       <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:items-start xl:gap-8">
-        <section className="mt-8 rounded-2xl border border-white/70 bg-white/95 p-5 xl:mt-0 xl:border-line xl:bg-white xl:p-8">
+        <section className="terminal-login-card mt-8 rounded-2xl border border-white/70 bg-white/95 p-5 xl:mt-0 xl:border-line xl:bg-white xl:p-8">
         <h1 className="text-2xl font-bold">Sign in</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Sign in to manage your shop.
@@ -221,7 +221,7 @@ export default function Terminal() {
         </form>
         </section>
 
-        <aside className="hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
+        <aside className="terminal-checklist hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
             Before you sign in
           </p>

@@ -9,7 +9,7 @@
   --color-brand-dark: #07522e;
   --color-gold: #c98a00;
   --color-danger: #b42318;
-  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --radius-ui: 8px;
 }
 
@@ -124,12 +124,144 @@ body {
   position: fixed;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(135deg, #18c942 0%, #20bda5 56%, #bddb37 100%);
+  background:
+    radial-gradient(circle at 82% 12%, rgba(0, 213, 70, 0.2), transparent 32%),
+    linear-gradient(135deg, #03170d 0%, #06291f 56%, #142713 100%);
   content: "";
+}
+
+.terminal-screen > header {
+  border-color: #244635;
+  background: rgba(5, 25, 16, 0.94);
+  color: #f2fff4;
+}
+
+.terminal-screen > header .text-muted {
+  color: #b7cabb;
+}
+
+.terminal-welcome p {
+  color: #78ee91;
+}
+
+.terminal-login-card {
+  border-color: rgba(126, 222, 151, 0.26);
+  background: rgba(5, 23, 15, 0.94);
+  color: #f2fff4;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+}
+
+.terminal-login-card .text-muted {
+  color: #b7cabb;
+}
+
+.terminal-login-card input {
+  border-color: #315440;
+  background: #0a281a;
+  color: #f5fff7;
+}
+
+.terminal-login-card input::placeholder {
+  color: #91a99a;
+}
+
+.terminal-login-card button[type="button"] {
+  border-color: #315440;
+  background: #0a281a;
+  color: #edfff1;
+}
+
+.terminal-login-card button[type="button"]:hover {
+  background: #123b25;
+}
+
+.terminal-login-card button[type="submit"]:not(:disabled) {
+  background: #16d747;
+  color: #06200f;
+}
+
+.terminal-login-card button[type="submit"]:hover:not(:disabled) {
+  background: #42eb69;
+}
+
+.terminal-login-card button[type="submit"]:disabled {
+  background: #284735;
+  color: #b1c2b5;
+}
+
+.terminal-login-card a {
+  color: #76ed91;
+}
+
+.terminal-login-card .text-danger {
+  color: #ff9a9a;
+}
+
+.terminal-screen :focus-visible {
+  outline-color: #74ef91;
+}
+
+.terminal-checklist {
+  border-color: #274836;
+  background: #071d13;
+  color: #f2fff4;
+}
+
+.terminal-checklist .text-muted {
+  color: #b7cabb;
+}
+
+.terminal-checklist .bg-soft {
+  background: #143b25;
+  color: #76ed91;
+}
+
+.terminal-screen > aside {
+  border-color: #1b3d2a;
+  background: #04170f;
+  color: #edf9f0;
+}
+
+.terminal-screen > aside > a .text-muted {
+  color: #b7cabb;
+}
+
+.terminal-screen > aside nav a:not(.bg-brand) {
+  color: #c5d7ca;
+}
+
+.terminal-screen > aside > div {
+  border-color: #274836;
+  background: #0a2417;
+}
+
+.terminal-screen > aside > div span {
+  background: #143b25;
+  color: #76ed91;
+}
+
+.terminal-screen > aside > div p:first-of-type {
+  color: #edf9f0;
+}
+
+.terminal-screen > aside > div p:last-of-type {
+  color: #b7cabb;
 }
 
 @media (min-width: 1280px) {
   .terminal-screen::before {
     display: none;
+  }
+
+  .terminal-screen > header h1 {
+    color: #f2fff4;
+  }
+
+  .terminal-screen > header p:first-child {
+    color: #76ed91;
+  }
+
+  .terminal-screen > header p:last-child {
+    color: #b7cabb;
   }
 }
