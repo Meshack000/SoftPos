@@ -121,7 +121,7 @@ export default function Program() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setResetError(data.error || "Could not load PIN reset requests.");
+        setResetError(data.error || "Could not load password reset requests.");
         return;
       }
       setResetRequests(data.requests || []);
@@ -143,7 +143,7 @@ export default function Program() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setResetError(data.error || "Could not issue a temporary PIN.");
+        setResetError(data.error || "Could not issue a temporary password.");
         return;
       }
       setIssuedPassword({ username: data.username, password: data.password });
@@ -168,7 +168,7 @@ export default function Program() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setManagerResetError(data.error || "Could not create a new manager code.");
+        setManagerResetError(data.error || "Could not reset manager access.");
         return;
       }
       setIssuedManagerReset({ name: data.name, username: data.username });
