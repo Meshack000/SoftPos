@@ -7,7 +7,10 @@ const REQUEST_TTL_MS = 5 * 60 * 1000;
 export const SESSION_MS = 2 * 60 * 60 * 1000;
 
 function check(error) {
-  if (error) throw new Error(`Database error: ${error.message}`);
+  if (error) {
+    if (error.code === "23505") throw new Error("USERNAME_TAKEN");
+    throw new Error(`Database error: ${error.message}`);
+  }
 }
 
 export function maskPhone(phone) {
@@ -82,6 +85,7 @@ export async function saveVendor(vendor) {
     .insert({
       slug: vendor.slug,
       name: vendor.name,
+      username: vendor.username || null,
       pin_salt: vendor.pinSalt,
       pin_hash: vendor.pinHash,
       pin_must_change: true,
