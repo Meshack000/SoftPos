@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
 import { authSession } from "@/lib/vendorAuth";
 import { checkPin, hashPin } from "@/lib/vendorAuth";
-import { setManagerAccess, deleteOtherSessions, setSessionRole, getVendorByUsername } from "@/lib/store";
+import { setManagerAccess, deleteOtherSessions, deletePasskeysForVendor, setSessionRole, getVendorByUsername } from "@/lib/store";
 import { normalizeUsername, validateUsername, validatePassword, validPin4, isEasyPin } from "@/lib/credentials";
 
 export const POST = safe(async (request) => {
@@ -51,6 +51,7 @@ export const POST = safe(async (request) => {
     passwordHash: passwordAuth.hash,
     username,
   });
+  await deletePasskeysForVendor(vendor.slug);
   const token = request.headers.get("x-vendor-token");
   await setSessionRole(token, "manager");
   await deleteOtherSessions(vendor.slug, token);

@@ -50,6 +50,7 @@ export default function StaffPage() {
         )}
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-bold">{profile.name}</h1>
+          {profile.username && <p className="text-sm text-muted">@{profile.username}</p>}
         </div>
         <span className="rounded-full border border-line px-2.5 py-1 text-xs font-bold text-muted">Staff</span>
       </header>
