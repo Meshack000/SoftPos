@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authManager, authSession, deny, checkPin, hashPin, isEasyCode } from "@/lib/vendorAuth";
-import { deleteOtherSessions, updateVendorPin } from "@/lib/store";
+import { authManager, authSession, deny, checkPin, hashPin, lockMessage } from "@/lib/vendorAuth";
+import { deleteOtherSessions, updateVendorPassword, registerFailure, clearFailures } from "@/lib/store";
+import { validatePassword } from "@/lib/credentials";
 
 export const PATCH = safe(async (request) => {
   const manager = await authManager(request);
@@ -12,40 +13,29 @@ export const PATCH = safe(async (request) => {
   const vendor = manager.vendor;
 
   const body = await request.json().catch(() => null);
-  const currentPin = String(body?.currentPin || "");
-  const newPin = String(body?.newPin || "");
-  const confirmPin = String(body?.confirmPin || "");
+  const managerPin = String(body?.managerPin || "");
+  const newPassword = String(body?.newPassword || "");
+  const confirmPassword = String(body?.confirmPassword || "");
 
-  if (!checkPin(currentPin, vendor.pinSalt, vendor.pinHash)) {
-    return NextResponse.json({ error: "Wrong current PIN." }, { status: 403 });
+  if (vendor.managerLockedUntil && vendor.managerLockedUntil > Date.now()) {
+    return NextResponse.json({ error: lockMessage(vendor.managerLockedUntil) }, { status: 429 });
   }
-  if (!/^\d{6}$/.test(newPin)) {
-    return NextResponse.json(
-      { error: "PIN must be exactly 6 digits." },
-      { status: 400 }
-    );
+  if (!checkPin(managerPin, vendor.managerSalt, vendor.managerHash)) {
+    await registerFailure(vendor.slug, "manager");
+    return NextResponse.json({ error: "Wrong manager PIN." }, { status: 403 });
   }
-  if (newPin !== confirmPin) {
-    return NextResponse.json(
-      { error: "The new PINs do not match." },
-      { status: 400 }
-    );
+  await clearFailures(vendor.slug, "manager");
+  const passwordError = validatePassword(newPassword, vendor.username);
+  if (passwordError) return NextResponse.json({ error: passwordError }, { status: 400 });
+  if (newPassword !== confirmPassword) {
+    return NextResponse.json({ error: "The new passwords do not match." }, { status: 400 });
   }
-  if (newPin === currentPin) {
-    return NextResponse.json(
-      { error: "Choose a different PIN." },
-      { status: 400 }
-    );
-  }
-  if (isEasyCode(newPin)) {
-    return NextResponse.json(
-      { error: "That PIN is too easy to guess." },
-      { status: 400 }
-    );
+  if (checkPin(newPassword, vendor.pinSalt, vendor.pinHash)) {
+    return NextResponse.json({ error: "Choose a new password, different from the current password." }, { status: 400 });
   }
 
-  const { salt, hash } = hashPin(newPin);
-  await updateVendorPin(vendor.slug, { pinSalt: salt, pinHash: hash, mustChange: false });
+  const { salt, hash } = hashPin(newPassword);
+  await updateVendorPassword(vendor.slug, { salt, hash });
   await deleteOtherSessions(vendor.slug, request.headers.get("x-vendor-token"));
   return NextResponse.json({ ok: true });
 });
