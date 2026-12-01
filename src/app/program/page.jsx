@@ -266,7 +266,7 @@ export default function Program() {
             />
           </label>
           <label className="block">
-            <span className="text-sm font-bold">Vendor business name</span>
+            <span className="text-sm font-bold">Shop name</span>
             <input
               className={inputClass}
               value={name}
@@ -274,6 +274,16 @@ export default function Program() {
               placeholder="Kumasi Mart"
               autoComplete="off"
             />
+          </label>
+          <label className="block">
+            <span className="text-sm font-bold">Username</span>
+            <span className="mt-1 block text-sm text-muted">Letters, numbers, dot and underscore. Staff use this to sign in.</span>
+            <input className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="kumasi-mart" autoCapitalize="none" autoCorrect="off" autoComplete="username" />
+          </label>
+          <label className="block">
+            <span className="text-sm font-bold">Temporary password</span>
+            <span className="mt-1 block text-sm text-muted">The manager will replace this the first time they open manager access.</span>
+            <PasswordInput className="!px-3 !py-2 !text-base" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           </label>
           <label className="block">
             <span className="text-sm font-bold">Vendor&rsquo;s MoMo number (where they get paid)</span>
