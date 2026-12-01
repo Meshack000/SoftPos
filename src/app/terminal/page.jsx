@@ -15,8 +15,8 @@ const inputClass =
 export default function Terminal() {
   const router = useRouter();
   const [checked, setChecked] = useState(false);
-  const [slugInput, setSlugInput] = useState("");
-  const [pinInput, setPinInput] = useState("");
+  const [usernameInput, setUsernameInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
   const [loginError, setLoginError] = useState("");
   const [busy, setBusy] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
@@ -47,7 +47,7 @@ export default function Terminal() {
       const res = await fetch("/api/vendor/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: slugInput, pin: pinInput }),
+        body: JSON.stringify({ username: usernameInput, password: passwordInput }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -63,6 +63,7 @@ export default function Terminal() {
       const vendor = {
         slug: data.slug,
         name: data.name,
+        username: data.username,
         plan: data.plan || "free",
         token: data.token,
         role: "staff",
@@ -82,7 +83,7 @@ export default function Terminal() {
         return;
       }
 
-      setPinInput("");
+      setPasswordInput("");
       router.replace("/role");
     } catch {
       setLoginError("Could not reach the server. Check your connection.");
@@ -106,8 +107,8 @@ export default function Terminal() {
 
       <DesktopPageIntro
         eyebrow="Vendor access"
-        title="Sign in to your shop"
-        description="Use your vendor code and PIN to see today's sales, your card link and your payout details."
+        title="Sign in"
+        description="Use your username and password to access your shop."
       />
 
       <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)] xl:items-start xl:gap-8">
@@ -123,28 +124,29 @@ export default function Terminal() {
         )}
         <form onSubmit={login} className="mt-6 flex flex-col gap-4">
           <label className="block">
-            <span className="font-bold">Vendor code</span>
+            <span className="font-bold">Username</span>
             <input
               className={inputClass}
-              value={slugInput}
-              onChange={(event) => setSlugInput(event.target.value)}
-              placeholder="kumasi-mart-7f3a"
+              value={usernameInput}
+              onChange={(event) => setUsernameInput(event.target.value)}
+              placeholder="kumasi-mart"
               autoCapitalize="none"
-              autoComplete="off"
+              autoCorrect="off"
+              autoComplete="username"
             />
           </label>
           <label className="block">
-            <span className="font-bold">PIN</span>
+            <span className="font-bold">Password</span>
             <PasswordInput
               inputMode="numeric"
-              value={pinInput}
-              onChange={(event) => setPinInput(event.target.value)}
-              autoComplete="off"
+              value={passwordInput}
+              onChange={(event) => setPasswordInput(event.target.value)}
+              autoComplete="current-password"
             />
           </label>
           <div className="-mt-2 flex justify-end">
             <Link href="/forgot" className="text-sm font-bold text-brand">
-              Forgot PIN?
+              Forgot password?
             </Link>
           </div>
           {loginError && (
@@ -155,7 +157,7 @@ export default function Terminal() {
           )}
           <button
             type="submit"
-            disabled={busy || !slugInput.trim() || !pinInput.trim()}
+            disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
             className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted"
           >
             {busy ? "Signing in..." : "Sign in"}
