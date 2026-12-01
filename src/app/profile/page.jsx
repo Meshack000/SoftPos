@@ -12,6 +12,7 @@ import {
   ShieldIcon, UsersIcon, WalletIcon, CheckIcon,
 } from "@/components/Icons";
 import useVendorSession from "@/lib/useVendorSession";
+import RoleSwitch from "@/components/RoleSwitch";
 import { NETWORKS } from "@/lib/phone";
 
 export default function ProfilePage() {
@@ -85,6 +86,7 @@ export default function ProfilePage() {
   if (profile.mustSetup) {
     return (
       <main className="min-h-screen px-5 py-8">
+        <div className="mb-4 flex justify-end"><RoleSwitch /></div>
         <section className="mx-auto max-w-md rounded-2xl border border-line p-5">
           <h1 className="text-2xl font-bold">Secure your shop</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -166,6 +168,7 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen px-5 pb-24 pt-5 xl:ml-[264px] xl:px-12 xl:pb-12 xl:pt-10">
+      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
       <DesktopSidebar active={active} items={[
         { id: "home", label: "Home", Icon: HomeIcon, onClick: () => setActive("home") },
         { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => setActive("transactions") },

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PasswordInput from "@/components/PasswordInput";
 import useVendorSession from "@/lib/useVendorSession";
+import RoleSwitch from "@/components/RoleSwitch";
 
 export default function RecoveryPage() {
   const session = useVendorSession("manager");
@@ -48,6 +49,7 @@ export default function RecoveryPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
       <section className="rounded-2xl border border-line p-5">
         <h1 className="text-2xl font-bold">Recovery contact</h1>
         <p className="mt-2 text-sm text-muted">Used to confirm it is you.</p>

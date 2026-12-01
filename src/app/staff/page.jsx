@@ -6,6 +6,7 @@ import useVendorSession from "@/lib/useVendorSession";
 import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
 import { BackIcon, ClockIcon, HelpCircleIcon, LogoutIcon, ShieldIcon } from "@/components/Icons";
+import RoleSwitch from "@/components/RoleSwitch";
 
 export default function StaffPage() {
   const session = useVendorSession("staff");
@@ -38,6 +39,7 @@ export default function StaffPage() {
   const profile = session.profile;
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-6">
+      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
       <header className="flex items-center gap-3">
         {profile.logo ? (
           <img src={profile.logo} alt="" className="h-14 w-14 rounded-full object-cover" />

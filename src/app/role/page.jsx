@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import PasswordInput from "@/components/PasswordInput";
 import { ChevronRightIcon, ShieldIcon, UserIcon, BackIcon } from "@/components/Icons";
 import useVendorSession from "@/lib/useVendorSession";
+import RoleSwitch from "@/components/RoleSwitch";
 
 export default function RolePage() {
   const session = useVendorSession("staff");
@@ -48,6 +49,7 @@ export default function RolePage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
       {step === "choose" ? (
         <>
           <h1 className="text-2xl font-bold">Who is signing in?</h1>
