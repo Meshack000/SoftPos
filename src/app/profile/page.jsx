@@ -7,7 +7,7 @@ import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
 import { DesktopSidebar } from "@/components/Desktop";
 import {
-  CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, HelpCircleIcon,
+  CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, HelpCircleIcon, UserIcon,
   HomeIcon, KeyIcon, LogoutIcon, MailIcon, ReceiptIcon, SettingsIcon,
   ShieldIcon, UsersIcon, WalletIcon, CheckIcon,
 } from "@/components/Icons";
@@ -123,6 +123,7 @@ export default function ProfilePage() {
         <input ref={logoInput} type="file" accept="image/*" onChange={uploadLogo} className="hidden" />
         <div>
           <h1 className="text-lg font-bold">{profile.name}</h1>
+          {profile.username && <p className="text-sm text-muted">@{profile.username}</p>}
           <span className="mt-1 inline-block rounded-full border border-line px-2 py-0.5 text-xs font-bold">{profile.plan === "premium" ? "Premium" : "Free"}</span>
         </div>
       </header>
@@ -187,7 +188,7 @@ export default function ProfilePage() {
                 <select className="rounded-2xl border border-line px-4 py-3" value={network} onChange={(e) => setNetwork(e.target.value)}>
                   {Object.entries(NETWORKS).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
                 </select>
-                <PasswordInput inputMode="numeric" maxLength={6} placeholder="Shop PIN" value={shopPin} onChange={(e) => setShopPin(e.target.value)} />
+                <PasswordInput inputMode="numeric" maxLength={4} placeholder="Manager PIN" value={shopPin} onChange={(e) => setShopPin(e.target.value)} />
                 {formError && <p className="text-sm text-danger">{formError}</p>}
                 <button type="submit" className="h-12 rounded-ui bg-brand font-bold text-white">Save</button>
               </form>
@@ -197,6 +198,11 @@ export default function ProfilePage() {
               <p className="text-sm text-muted">Logo</p>
               <button type="button" onClick={() => logoInput.current?.click()} className="mt-2 font-bold text-brand">Change logo</button>
             </div>
+            <Link href="/profile/identity" className="mt-4 flex items-center gap-3 rounded-2xl border border-line p-4">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-soft text-brand"><UserIcon className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-bold">Shop name and username</span><span className="block text-sm text-muted">Change how your shop appears and how staff sign in</span></span>
+              <ChevronRightIcon className="h-5 w-5" />
+            </Link>
           </section>
 
           <section className="rounded-2xl border border-line p-5">
@@ -226,8 +232,8 @@ export default function ProfilePage() {
           <section className="rounded-2xl border border-line p-5">
             <h2 className="text-lg font-bold">Security</h2>
             {[
-              ["/profile/pin", ShieldIcon, "Change shop PIN", "Staff sign in with this PIN"],
-              ["/profile/manager-code", KeyIcon, "Change manager code", "Only you should know it"],
+              ["/profile/pin", ShieldIcon, "Change password", "Staff sign in with this password"],
+              ["/profile/manager-code", KeyIcon, "Change manager PIN", "Only you should know it"],
               ["/profile/recovery", MailIcon, "Recovery contact", "Used to confirm it is you"],
             ].map(([href, Icon, title, subtitle]) => (
               <Link key={href} href={href} className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
