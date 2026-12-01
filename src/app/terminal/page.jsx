@@ -191,7 +191,6 @@ export default function Terminal() {
           <label className="block">
             <span className="font-bold">Password</span>
             <PasswordInput
-              inputMode="numeric"
               value={passwordInput}
               onChange={(event) => setPasswordInput(event.target.value)}
               autoComplete="current-password"
