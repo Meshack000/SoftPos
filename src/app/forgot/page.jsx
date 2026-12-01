@@ -8,8 +8,8 @@ import { BackIcon, CheckIcon, MailIcon } from "@/components/Icons";
 const inputClass =
   "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 xl:py-4";
 
-export default function ForgotPinPage() {
-  const [slug, setSlug] = useState("");
+export default function ForgotPasswordPage() {
+  const [username, setUsername] = useState("");
   const [contact, setContact] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -23,7 +23,7 @@ export default function ForgotPinPage() {
       const res = await fetch("/api/vendor/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, contact }),
+        body: JSON.stringify({ username, contact }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -51,15 +51,15 @@ export default function ForgotPinPage() {
 
       <DesktopPageIntro
         eyebrow="Account recovery"
-        title="Forgot your PIN?"
-        description="Tell us your vendor code and the recovery contact you saved. We will verify your identity before issuing a new PIN."
+        title="Forgot your password?"
+        description="Tell us your username and the recovery contact you saved. We will verify your identity before issuing a new password."
       />
 
       <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] xl:items-start xl:gap-8">
         <section className="mt-10 rounded-2xl border border-line p-5 xl:mt-0 xl:p-8">
-        <h1 className="text-2xl font-bold">Forgot your PIN?</h1>
+        <h1 className="text-2xl font-bold">Forgot your password?</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Enter your vendor code and the email or phone number you saved as your
+          Enter your username and the email or phone number you saved as your
           recovery contact. Our team will contact you to confirm it is you.
         </p>
 
@@ -76,11 +76,11 @@ export default function ForgotPinPage() {
         ) : (
           <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
             <label className="block">
-              <span className="font-bold">Vendor code</span>
+              <span className="font-bold">Username</span>
               <input
                 className={inputClass}
-                value={slug}
-                onChange={(event) => setSlug(event.target.value)}
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
                 autoCapitalize="none"
                 autoComplete="off"
               />
@@ -97,7 +97,7 @@ export default function ForgotPinPage() {
             {error && <p className="text-sm text-danger">{error}</p>}
             <button
               type="submit"
-              disabled={busy || !slug.trim() || !contact.trim()}
+              disabled={busy || !username.trim() || !contact.trim()}
               className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-white disabled:bg-line disabled:text-muted"
             >
               {busy ? "Sending..." : "Send request"}
@@ -113,9 +113,9 @@ export default function ForgotPinPage() {
           <h2 className="mt-3 text-2xl font-bold">We keep your shop safe</h2>
           <ol className="mt-7 flex flex-col gap-5">
             {[
-              "You send your vendor code and recovery contact",
+              "You send your username and recovery contact",
               "Our team checks the details with you",
-              "A temporary PIN is issued for you to change",
+              "A temporary password is issued for you to change",
             ].map((item, index) => (
               <li key={item} className="flex items-start gap-3 text-muted">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-soft text-sm font-bold text-brand">
@@ -128,7 +128,7 @@ export default function ForgotPinPage() {
           <div className="mt-8 flex items-start gap-3 rounded-xl bg-soft p-4">
             <MailIcon className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
             <p className="text-sm leading-relaxed text-muted">
-              Never share your PIN with anyone, including our support team.
+              Never share your password with anyone, including our support team.
             </p>
           </div>
           <p className="mt-6 flex items-center gap-2 text-sm font-bold text-brand">

@@ -63,8 +63,8 @@ export default function RecoveryPage() {
             <input className="mt-1 w-full rounded-2xl border border-line px-4 py-3" value={contact} onChange={(event) => setContact(event.target.value)} />
           </label>
           <label className="block">
-            <span className="font-bold">Your PIN</span>
-            <PasswordInput inputMode="numeric" maxLength={6} value={pin} onChange={(event) => setPin(event.target.value)} />
+            <span className="font-bold">Manager PIN</span>
+            <PasswordInput inputMode="numeric" maxLength={4} value={pin} onChange={(event) => setPin(event.target.value)} />
           </label>
           {error && <p className="text-sm text-danger">{error}</p>}
           {success && <p className="text-sm font-bold text-brand">{success}</p>}
