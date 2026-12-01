@@ -368,20 +368,14 @@ export default function Program() {
       {vendor && (
         <div className="mt-6 flex flex-col gap-4 xl:mt-0">
           <div className="rounded-ui border border-gold bg-soft p-5">
-            <p className="text-sm font-bold uppercase tracking-wide text-gold">Give these to everyone at the shop</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-gold">Give these to the manager</p>
             <p className="mt-2 text-xl font-bold">{vendor.name}</p>
-            <p className="mt-4 text-sm font-bold text-muted">Vendor code</p>
-            <p className="break-all text-lg font-bold">{vendor.slug}</p>
-            <p className="mt-4 text-sm font-bold text-muted">Temporary shop PIN</p>
-            <p className="text-3xl font-bold tracking-widest">{vendor.pin}</p>
-          </div>
-
-          <div className="rounded-ui border border-line p-5">
-            <p className="text-lg font-bold">Give this ONLY to the manager</p>
-            <p className="mt-4 text-sm font-bold text-muted">Manager code</p>
-            <p className="text-3xl font-bold tracking-widest">{vendor.managerCode}</p>
+            <p className="mt-4 text-sm font-bold text-muted">Username</p>
+            <p className="break-all text-lg font-bold">@{vendor.username}</p>
+            <p className="mt-4 text-sm font-bold text-muted">Temporary password</p>
+            <p className="text-xl font-bold">{vendor.temporaryPassword}</p>
             <p className="mt-3 text-sm text-muted">
-              Shown once. The manager will choose their own code and a new shop PIN the first time they sign in as manager.
+              The manager must sign in first, choose Manager, and set their own manager PIN and a new password before the password is shared with staff.
             </p>
           </div>
 
