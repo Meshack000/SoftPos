@@ -18,6 +18,8 @@ function resetRequestDate(value) {
 export default function Program() {
   const [passcode, setPasscode] = useState("");
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [confirmPhone, setConfirmPhone] = useState("");
   const [network, setNetwork] = useState("");
@@ -34,11 +36,11 @@ export default function Program() {
   const [resetLoading, setResetLoading] = useState(false);
   const [resetError, setResetError] = useState("");
   const [issuingResetId, setIssuingResetId] = useState("");
-  const [issuedPin, setIssuedPin] = useState(null);
-  const [managerResetSlug, setManagerResetSlug] = useState("");
+  const [issuedPassword, setIssuedPassword] = useState(null);
+  const [managerResetUsername, setManagerResetUsername] = useState("");
   const [managerResetBusy, setManagerResetBusy] = useState(false);
   const [managerResetError, setManagerResetError] = useState("");
-  const [issuedManagerCode, setIssuedManagerCode] = useState(null);
+  const [issuedManagerReset, setIssuedManagerReset] = useState(null);
   const controller = useRef(null);
 
   const isLocal = vendor && /localhost|127\.0\.0\.1/.test(vendor.url);
@@ -60,7 +62,7 @@ export default function Program() {
       const res = await fetch("/api/vendors", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-passcode": passcode },
-        body: JSON.stringify({ name, phone, confirmPhone, network, contact }),
+        body: JSON.stringify({ name, username, password, phone, confirmPhone, network, contact }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -70,8 +72,8 @@ export default function Program() {
       setVendor({
         slug: data.slug,
         name: data.name,
-        pin: data.pin,
-        managerCode: data.managerCode,
+        username: data.username,
+        temporaryPassword: password,
         payoutName: data.payoutName,
         url: `${window.location.origin}/v/${data.slug}`,
       });
@@ -144,7 +146,7 @@ export default function Program() {
         setResetError(data.error || "Could not issue a temporary PIN.");
         return;
       }
-      setIssuedPin({ slug: data.slug, pin: data.pin });
+      setIssuedPassword({ username: data.username, password: data.password });
       setResetRequests((current) => current.filter((item) => item.id !== reset.id));
     } catch {
       setResetError("Could not reach the server. Check your connection.");
