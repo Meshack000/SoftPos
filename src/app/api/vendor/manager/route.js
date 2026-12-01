@@ -33,6 +33,5 @@ export const POST = safe(async (request) => {
   return NextResponse.json({
     ok: true,
     role: "manager",
-    mustSetup: vendor.pinMustChange,
   });
 });

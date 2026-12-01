@@ -222,6 +222,8 @@ export default function Program() {
   function another() {
     setVendor(null);
     setName("");
+    setUsername("");
+    setPassword("");
     setPhone("");
     setConfirmPhone("");
     setNetwork("");
