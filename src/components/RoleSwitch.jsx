@@ -22,7 +22,7 @@ export default function RoleSwitch({ className = "" }) {
     return () => window.removeEventListener("storage", readRole);
   }, []);
 
-  if (!role) return null;
+  if (role !== "manager") return null;
 
   async function switchToStaff() {
     try {
