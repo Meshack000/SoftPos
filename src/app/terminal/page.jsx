@@ -229,17 +229,15 @@ export default function Terminal() {
             </button>
           </form>
 
-          {passkeyAvailable && (
-            <button
-              type="button"
-              onClick={biometricLogin}
-              disabled={biometricBusy}
-              className="vendor-login-passkey"
-            >
-              <FingerprintIcon />
-              {biometricBusy ? "Checking..." : "Use Face ID Instead?"}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={biometricLogin}
+            disabled={biometricBusy || !passkeyAvailable}
+            className="vendor-login-passkey"
+          >
+            <FingerprintIcon />
+            {biometricBusy ? "Checking..." : "Use Face ID Instead?"}
+          </button>
 
           <Link href="/forgot" className="vendor-login-profile">
             <span aria-hidden="true">↑</span>
