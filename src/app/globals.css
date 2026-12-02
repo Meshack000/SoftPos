@@ -224,11 +224,11 @@ body {
 }
 
 .vendor-pay-splash__ripple--one {
-  animation-delay: 700ms;
+  animation-delay: 900ms;
 }
 
 .vendor-pay-splash__ripple--two {
-  animation-delay: 1200ms;
+  animation-delay: 1450ms;
 }
 
 .vendor-pay-splash__mark {
@@ -247,7 +247,7 @@ body {
   height: auto;
   border-radius: 0.8rem;
   filter: brightness(0) invert(1);
-  animation: vendor-pay-logo-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms both;
+  animation: vendor-pay-logo-in 820ms cubic-bezier(0.16, 1, 0.3, 1) 420ms both;
 }
 
 .vendor-pay-splash__tagline {
@@ -260,7 +260,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  animation: vendor-pay-logo-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 460ms both;
+  animation: vendor-pay-logo-in 820ms cubic-bezier(0.16, 1, 0.3, 1) 580ms both;
 }
 
 .vendor-pay-splash__tagline::before,
@@ -295,7 +295,7 @@ body {
   border-radius: inherit;
   background: linear-gradient(90deg, #74ef91, #bddb37);
   transform-origin: left center;
-  animation: vendor-pay-progress 1250ms cubic-bezier(0.65, 0, 0.35, 1) 250ms both;
+  animation: vendor-pay-progress 2400ms cubic-bezier(0.65, 0, 0.35, 1) 320ms both;
 }
 
 @keyframes vendor-pay-splash-in {
