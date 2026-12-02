@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
+import VendorPaySplash from "@/components/VendorPaySplash";
 
 const font = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -27,7 +28,9 @@ const themeScript = `(function () {
     }
   } catch (error) {}
   try {
-    if (!sessionStorage.getItem("vendorpay_splash_seen")) {
+    var path = window.location.pathname || "";
+    var isCustomerPage = path.indexOf("/v/") === 0;
+    if (!isCustomerPage && !sessionStorage.getItem("vendorpay_splash_seen")) {
       sessionStorage.setItem("vendorpay_splash_seen", "1");
       document.documentElement.classList.add("splash-first");
       window.setTimeout(function () {
@@ -44,6 +47,7 @@ export default function RootLayout({ children }) {
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
+        <VendorPaySplash />
         {children}
       </body>
     </html>

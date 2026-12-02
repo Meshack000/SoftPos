@@ -8,8 +8,7 @@ export default function VendorPaySplash() {
     if (!root.classList.contains("splash-first")) return;
 
     // The splash is shown once per app launch by the inline script in the root
-    // layout. Remove the marker so navigating back to the home page does not
-    // replay it.
+    // layout. Remove the marker so later navigations do not replay it.
     const timer = window.setTimeout(() => root.classList.remove("splash-first"), 2000);
     return () => window.clearTimeout(timer);
   }, []);
@@ -31,6 +30,7 @@ export default function VendorPaySplash() {
           height="86"
           className="vendor-pay-splash__logo"
         />
+        <p className="vendor-pay-splash__tagline">Payments, made simple</p>
       </div>
     </div>
   );

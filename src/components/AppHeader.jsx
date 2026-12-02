@@ -17,7 +17,7 @@ export default function AppHeader({ children, backHref }) {
           />
         )}
         <Link
-          href="/"
+          href="/terminal"
           className="group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-offset-4"
         >
           <span className="min-w-0">
