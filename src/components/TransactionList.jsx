@@ -6,16 +6,19 @@ const STATUS = {
     title: "Payment received",
     label: "Successful",
     pill: "bg-brand/10 text-brand",
+    icon: "bg-brand/10 text-brand",
   },
   pending: {
     title: "Awaiting approval",
     label: "Pending",
     pill: "bg-gold/10 text-gold",
+    icon: "bg-gold/10 text-gold",
   },
   failed: {
     title: "Payment failed",
     label: "Failed",
     pill: "bg-danger/10 text-danger",
+    icon: "bg-danger/10 text-danger",
   },
 };
 
@@ -79,7 +82,7 @@ export default function TransactionList({ items = [], emptyLabel }) {
                   key={transaction.id}
                   className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-soft/60"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${status.icon}`}>
                     <ArrowDownIcon className="h-5 w-5" />
                   </span>
 

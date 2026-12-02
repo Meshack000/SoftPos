@@ -21,7 +21,6 @@ import { NETWORKS } from "@/lib/phone";
 const FILTERS = [
   { id: "all", label: "All" },
   { id: "success", label: "Successful" },
-  { id: "pending", label: "Pending" },
   { id: "failed", label: "Failed" },
 ];
 
@@ -100,9 +99,6 @@ export default function ProfilePage() {
   const profile = session.profile;
   const isPremium = (plan || profile.plan) === "premium";
   const networkLabel = NETWORKS[profile.payoutNetwork]?.label || profile.payoutNetwork || "Mobile money";
-
-  const greeting =
-    new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
 
   const filteredItems =
     filter === "all" ? items : items.filter((item) => item.status === filter);
@@ -223,8 +219,8 @@ export default function ProfilePage() {
             <input ref={logoInput} type="file" accept="image/*" onChange={uploadLogo} className="hidden" />
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-                {greeting}
+              <p className="truncate text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                @{profile.username || profile.slug}
               </p>
               <h1 className="truncate text-2xl font-bold tracking-tight xl:text-3xl">
                 {profile.name}
@@ -341,7 +337,7 @@ export default function ProfilePage() {
               </div>
               <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted">
                 <ArrowDownIcon className="h-3.5 w-3.5 text-brand" />
-                {counts.success} successful
+                {items.length} transactions
               </div>
             </div>
 

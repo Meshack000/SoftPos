@@ -2,13 +2,19 @@ import { NextResponse } from "next/server";
 import { generateRegistrationOptions } from "@simplewebauthn/server";
 import { safe } from "@/lib/http";
 import { authSession } from "@/lib/vendorAuth";
-import { saveChallenge } from "@/lib/store";
+import { countPasskeys, saveChallenge } from "@/lib/store";
 import { getRp } from "@/lib/passkeys";
 
 export const POST = safe(async (request) => {
   const session = await authSession(request);
   if (!session) {
     return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  }
+  if ((await countPasskeys(session.vendor.slug)) > 0) {
+    return NextResponse.json(
+      { error: "A biometric is already set. Remove it before adding another." },
+      { status: 409 }
+    );
   }
   const rp = getRp(request);
   const options = await generateRegistrationOptions({

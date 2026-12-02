@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyRegistrationResponse } from "@simplewebauthn/server";
 import { safe } from "@/lib/http";
 import { authSession } from "@/lib/vendorAuth";
-import { savePasskey, takeChallenge } from "@/lib/store";
+import { countPasskeys, savePasskey, takeChallenge } from "@/lib/store";
 import { getRp, uint8ArrayToBase64url } from "@/lib/passkeys";
 
 export const POST = safe(async (request) => {
