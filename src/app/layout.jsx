@@ -35,9 +35,6 @@ const themeScript = `(function () {
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduced) {
         document.documentElement.classList.add("splash-first");
-        window.setTimeout(function () {
-          document.documentElement.classList.remove("splash-first");
-        }, 1720);
       }
     }
   } catch (error) {}

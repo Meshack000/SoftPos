@@ -1,4 +1,30 @@
+"use client";
+
+import { useEffect } from "react";
+
 export default function VendorPaySplash() {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (!root.classList.contains("splash-first")) return;
+
+    const splash = document.querySelector(".vendor-pay-splash");
+    if (!splash) return;
+
+    const finish = (event) => {
+      if (event && event.target !== splash) return;
+      if (event && event.animationName !== "vendor-pay-splash-out") return;
+      root.classList.remove("splash-first");
+    };
+
+    splash.addEventListener("animationend", finish);
+    const fallback = window.setTimeout(finish, 4000);
+
+    return () => {
+      splash.removeEventListener("animationend", finish);
+      window.clearTimeout(fallback);
+    };
+  }, []);
+
   return (
     <div className="vendor-pay-splash" aria-hidden="true">
       <div className="vendor-pay-splash__aurora" />
