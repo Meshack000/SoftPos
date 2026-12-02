@@ -9,7 +9,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { DesktopSidebar } from "@/components/Desktop";
 import { SettingsGroup, SettingsRow } from "@/components/SettingsList";
 import {
-  FingerprintIcon,
+  FaceIdIcon,
   HelpCircleIcon,
   HomeIcon,
   LogoutIcon,
@@ -144,9 +144,9 @@ export default function StaffPage() {
 
               <SettingsGroup title="Security">
                 <SettingsRow
-                  Icon={FingerprintIcon}
-                  title="Fingerprint and Face ID"
-                  subtitle="Manage biometric sign-in"
+                  Icon={FaceIdIcon}
+                  title="Face ID sign-in"
+                  subtitle="Sign in with your face on this phone"
                   href="/biometrics"
                 />
               </SettingsGroup>

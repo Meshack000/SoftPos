@@ -10,7 +10,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { DesktopSidebar } from "@/components/Desktop";
 import { SettingsGroup, SettingsRow } from "@/components/SettingsList";
 import {
-  ArrowDownIcon, CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, FingerprintIcon,
+  ArrowDownIcon, CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, FaceIdIcon,
   HelpCircleIcon, HomeIcon, KeyIcon, LogoutIcon, MailIcon, ReceiptIcon, SettingsIcon,
   ShieldIcon, SunIcon, UserIcon, UsersIcon, WalletIcon,
 } from "@/components/Icons";
@@ -507,7 +507,7 @@ export default function ProfilePage() {
                 <SettingsRow Icon={ShieldIcon} title="Change password" subtitle="Staff sign in with this password" href="/profile/pin" />
                 <SettingsRow Icon={KeyIcon} title="Change manager PIN" subtitle="Only you should know it" href="/profile/manager-code" />
                 <SettingsRow Icon={MailIcon} title="Recovery contact" subtitle="Used to confirm it is you" href="/profile/recovery" />
-                <SettingsRow Icon={FingerprintIcon} title="Fingerprint and Face ID" subtitle="Sign in faster on this phone" href="/biometrics" />
+                <SettingsRow Icon={FaceIdIcon} title="Face ID sign-in" subtitle="Sign in with your face on this phone" href="/biometrics" />
               </SettingsGroup>
 
               <SettingsGroup title="Support">
