@@ -14,7 +14,7 @@ const LAST_ACTIVE_KEY = "softpos_last_active";
 
 export default function Terminal() {
   const router = useRouter();
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState(true);
   const [usernameInput, setUsernameInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
   const [selectedRole, setSelectedRole] = useState("staff");
