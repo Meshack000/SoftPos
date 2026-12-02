@@ -69,6 +69,10 @@ export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
           Take a payment in seconds. No card machine needed.
         </p>
       </div>
+
+      <div className="mt-4 flex justify-center">
+        <ThemeToggle />
+      </div>
     </aside>
   );
 }
