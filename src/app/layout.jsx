@@ -32,11 +32,13 @@ const themeScript = `(function () {
     var isCustomerPage = path.indexOf("/v/") === 0;
     if (!isCustomerPage && !sessionStorage.getItem("vendorpay_splash_seen")) {
       sessionStorage.setItem("vendorpay_splash_seen", "1");
-      document.documentElement.classList.add("splash-first");
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.setTimeout(function () {
-        document.documentElement.classList.remove("splash-first");
-      }, reduced ? 300 : 2450);
+      if (!reduced) {
+        document.documentElement.classList.add("splash-first");
+        window.setTimeout(function () {
+          document.documentElement.classList.remove("splash-first");
+        }, 2180);
+      }
     }
   } catch (error) {}
 })();`;
