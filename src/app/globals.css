@@ -100,11 +100,15 @@ body {
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: grid;
+  display: none;
   place-items: center;
   overflow: hidden;
   background: linear-gradient(135deg, #18c942 0%, #20bda5 56%, #bddb37 100%);
   animation: vendor-pay-splash-exit 520ms ease 1250ms forwards;
+}
+
+.splash-first .vendor-pay-splash {
+  display: grid;
 }
 
 .vendor-pay-splash__content {

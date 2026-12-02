@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthField from "@/components/AuthField";
+import BackButton from "@/components/BackButton";
 import BrandLogo from "@/components/BrandLogo";
 import ModeToggle from "@/components/ModeToggle";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -140,7 +141,10 @@ export default function Terminal() {
     <main className="min-h-dvh bg-page">
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8 sm:py-12">
         <header className="flex items-center justify-between gap-3">
-          <BrandLogo className="w-36" />
+          <div className="flex min-w-0 items-center gap-2">
+            <BackButton variant="icon" fallbackHref="/" label="Back to overview" />
+            <BrandLogo className="w-36" />
+          </div>
           <ThemeToggle />
         </header>
 

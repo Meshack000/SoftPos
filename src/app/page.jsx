@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
+import VendorPaySplash from "@/components/VendorPaySplash";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import {
   BackIcon,
@@ -26,29 +27,6 @@ const STEPS = [
     text: "The payment lands in the vendor's MoMo account with a clear record.",
   },
 ];
-
-function VendorPaySplash() {
-  return (
-    <div className="vendor-pay-splash" role="status" aria-label="Vendor Pay">
-      <div className="vendor-pay-splash__content">
-        <img
-          src="/vendor-pay-mark.png"
-          alt=""
-          width="180"
-          height="180"
-          className="vendor-pay-splash__mark"
-        />
-        <img
-          src="/vendor-pay-logo.png"
-          alt="Vendor Pay"
-          width="382"
-          height="86"
-          className="vendor-pay-splash__logo"
-        />
-      </div>
-    </div>
-  );
-}
 
 export default function Home() {
   return (

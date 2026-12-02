@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BackIcon } from "@/components/Icons";
+import BackButton from "@/components/BackButton";
 import BrandLogo from "@/components/BrandLogo";
 import ThemeToggle from "@/components/ThemeToggle";
 
@@ -8,13 +8,13 @@ export default function AppHeader({ children, backHref }) {
     <header className="flex min-h-[4.5rem] items-center justify-between gap-3 rounded-2xl border border-line/80 bg-surface px-3 py-2 shadow-[0_8px_24px_rgba(31,35,40,0.06)] sm:px-4 xl:hidden">
       <div className="flex min-w-0 items-center gap-2.5">
         {backHref && (
-          <Link
-            href={backHref}
-            aria-label="Back"
-            className="group grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-surface text-muted transition hover:border-brand/30 hover:bg-soft hover:text-brand"
-          >
-            <BackIcon className="h-5 w-5 transition-transform group-hover:-translate-x-0.5" />
-          </Link>
+          <BackButton
+            variant="icon"
+            fallbackHref={backHref}
+            label="Back"
+            className="h-10 w-10 rounded-xl border border-line bg-surface text-muted transition hover:border-brand/30 hover:bg-soft hover:text-brand"
+            iconClassName="h-5 w-5"
+          />
         )}
         <Link
           href="/"

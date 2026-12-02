@@ -26,6 +26,15 @@ const themeScript = `(function () {
       document.documentElement.style.colorScheme = "dark";
     }
   } catch (error) {}
+  try {
+    if (!sessionStorage.getItem("vendorpay_splash_seen")) {
+      sessionStorage.setItem("vendorpay_splash_seen", "1");
+      document.documentElement.classList.add("splash-first");
+      window.setTimeout(function () {
+        document.documentElement.classList.remove("splash-first");
+      }, 2100);
+    }
+  } catch (error) {}
 })();`;
 
 export default function RootLayout({ children }) {
