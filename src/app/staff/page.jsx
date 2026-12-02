@@ -9,8 +9,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 import { DesktopSidebar } from "@/components/Desktop";
 import { SettingsGroup, SettingsRow } from "@/components/SettingsList";
 import {
-  FaceIdIcon,
   HelpCircleIcon,
+  KeyIcon,
   HomeIcon,
   LogoutIcon,
   ReceiptIcon,
@@ -144,9 +144,9 @@ export default function StaffPage() {
 
               <SettingsGroup title="Security">
                 <SettingsRow
-                  Icon={FaceIdIcon}
-                  title="Face ID sign-in"
-                  subtitle="Sign in with your face on this phone"
+                  Icon={KeyIcon}
+                  title="Passkey sign-in"
+                  subtitle="Face ID, Windows Hello or a security key"
                   href="/biometrics"
                 />
               </SettingsGroup>

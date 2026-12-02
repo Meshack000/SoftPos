@@ -66,7 +66,7 @@ export default function Terminal() {
     };
   }, [router]);
 
-  // Warm up the Face ID path so tapping the button opens the prompt immediately.
+  // Warm up the passkey path so tapping the button opens the prompt immediately.
   useEffect(() => {
     if (!passkeyAvailable) return;
     import("@simplewebauthn/browser").catch(() => {});
@@ -84,7 +84,7 @@ export default function Terminal() {
     const promise = (async () => {
       const res = await fetch("/api/passkey/login/options", { method: "POST" });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error("Biometric sign-in is unavailable.");
+      if (!res.ok) throw new Error("Passkey sign-in is unavailable.");
       optionsRef.current = data;
       optionsAtRef.current = Date.now();
       return data;
@@ -183,9 +183,9 @@ export default function Terminal() {
       router.replace(selectedRole === "manager" ? "/role?manager=1" : "/staff");
     } catch (caught) {
       if (caught?.name === "NotAllowedError") {
-        setLoginError("Face ID was cancelled or not found. Use your password, or set it up in Settings.");
+        setLoginError("Passkey sign-in was cancelled or no passkey was found. Use your password, or add one in Settings.");
       } else {
-        setLoginError("Face ID sign-in failed. Use your password.");
+        setLoginError("Passkey sign-in failed. Use your password.");
       }
       primeOptions().catch(() => {});
     } finally {
@@ -277,12 +277,15 @@ export default function Terminal() {
               className="flex h-12 w-full items-center justify-center gap-2 rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FaceIdIcon className="h-5 w-5 text-brand" />
-              {biometricBusy ? "Checking…" : "Use Face ID"}
+              {biometricBusy ? "Checking…" : "Use passkey"}
             </button>
+            <p className="mt-2 text-center text-[11px] text-muted">
+              Face ID on phones · Windows Hello or a security key on laptops
+            </p>
           </section>
         ) : (
           <p className="mt-5 text-center text-xs text-muted">
-            Turn on Face ID in Settings to sign in faster.
+            Add a passkey in Settings to sign in faster.
           </p>
         )}
 

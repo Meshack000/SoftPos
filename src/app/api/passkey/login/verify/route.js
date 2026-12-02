@@ -4,7 +4,7 @@ import { safe } from "@/lib/http";
 import { createSession, getPasskey, getVendor, takeChallenge, updatePasskeyCounter } from "@/lib/store";
 import { base64urlToUint8Array, getRp } from "@/lib/passkeys";
 
-const failed = () => NextResponse.json({ error: "Biometric sign-in failed." }, { status: 401 });
+const failed = () => NextResponse.json({ error: "Passkey sign-in failed." }, { status: 401 });
 
 export const POST = safe(async (request) => {
   try {

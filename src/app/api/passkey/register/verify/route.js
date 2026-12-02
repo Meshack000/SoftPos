@@ -13,7 +13,7 @@ export const POST = safe(async (request) => {
   const body = await request.json().catch(() => null);
   try {
     if ((await countPasskeys(session.vendor.slug)) > 0) {
-      throw new Error("A biometric is already set. Remove it before adding another.");
+      throw new Error("A passkey is already set. Remove it before adding another.");
     }
     const challenge = await takeChallenge(String(body?.challengeId || ""));
     if (!challenge || challenge.slug !== session.vendor.slug || !body?.response) {
@@ -45,7 +45,7 @@ export const POST = safe(async (request) => {
       console.error("Passkey registration verification failed.", error);
     }
     return NextResponse.json(
-      { error: "Could not turn on biometrics. Try again." },
+      { error: "Could not add the passkey. Try again." },
       { status: 400 }
     );
   }

@@ -3,10 +3,11 @@ export function getRp(request) {
   if (!hostHeader) throw new Error("Missing host header.");
   const hostname = new URL(`http://${hostHeader}`).hostname.replace(/^\[|\]$/g, "");
   const originHost = hostHeader.toLowerCase();
+  const localHost = hostname === "localhost" || hostname === "127.0.0.1";
   return {
     rpName: "Vendor Pay",
     rpID: hostname,
-    expectedOrigin: `${hostname === "localhost" ? "http" : "https"}://${originHost}`,
+    expectedOrigin: `${localHost ? "http" : "https"}://${originHost}`,
   };
 }
 

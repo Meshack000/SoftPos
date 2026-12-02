@@ -12,7 +12,7 @@ export const POST = safe(async (request) => {
   }
   if ((await countPasskeys(session.vendor.slug)) > 0) {
     return NextResponse.json(
-      { error: "A biometric is already set. Remove it before adding another." },
+      { error: "A passkey is already set. Remove it before adding another." },
       { status: 409 }
     );
   }
