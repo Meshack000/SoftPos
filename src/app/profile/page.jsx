@@ -63,6 +63,7 @@ export default function ProfilePage() {
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
   const [logoError, setLogoError] = useState("");
+  const [transactionsError, setTransactionsError] = useState("");
   const [cardLink, setCardLink] = useState("");
   const [copied, setCopied] = useState(false);
   const logoInput = useRef(null);
@@ -71,12 +72,20 @@ export default function ProfilePage() {
     if (!session.ready) return;
     let activeLoad = true;
     async function load() {
-      const res = await session.authFetch("/api/vendor/transactions", { cache: "no-store" });
-      const data = await res.json().catch(() => ({}));
-      if (activeLoad && res.ok) {
-        setItems(data.items || []);
-        setToday(data.today || { count: 0, total: 0 });
-        setPlan(data.plan || "");
+      try {
+        const res = await session.authFetch("/api/vendor/transactions", { cache: "no-store" });
+        if (!res.ok) throw new Error("Transaction request failed.");
+        const data = await res.json().catch(() => ({}));
+        if (activeLoad) {
+          setItems(data.items || []);
+          setToday(data.today || { count: 0, total: 0 });
+          setPlan(data.plan || "");
+          setTransactionsError("");
+        }
+      } catch {
+        if (activeLoad) {
+          setTransactionsError("Couldn't load transactions. Check your connection and try again.");
+        }
       }
     }
     load();
@@ -230,6 +239,11 @@ export default function ProfilePage() {
         </header>
 
         {logoError && <p className="mt-4 text-sm text-danger">{logoError}</p>}
+        {transactionsError && (
+          <p role="alert" className="mt-4 text-sm text-danger">
+            {transactionsError}
+          </p>
+        )}
 
         {active === "home" && (
           <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)] xl:items-start">
