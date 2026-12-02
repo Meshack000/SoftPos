@@ -79,9 +79,26 @@ body {
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-brand);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* Text fields use their own soft focus treatment instead of the browser
+     outline, which otherwise draws a hard rectangle inside rounded fields. */
+  input,
+  select,
+  textarea {
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--color-brand);
+  }
 }
 
 @media (min-width: 1280px) {

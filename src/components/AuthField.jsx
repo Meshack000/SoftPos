@@ -23,7 +23,7 @@ export default function AuthField({
         </label>
       )}
       {hint && <p className="text-xs leading-relaxed text-muted">{hint}</p>}
-      <div className="flex h-12 items-center gap-2.5 rounded-ui border border-line bg-surface px-3.5 transition focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+      <div className="flex h-12 items-center gap-2.5 rounded-ui border border-line bg-surface px-3.5 transition focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/15">
         {Icon && <Icon className="h-5 w-5 shrink-0 text-muted" />}
         <input
           id={id}
