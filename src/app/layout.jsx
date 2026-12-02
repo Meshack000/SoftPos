@@ -35,7 +35,7 @@ const themeScript = `(function () {
       document.documentElement.classList.add("splash-first");
       window.setTimeout(function () {
         document.documentElement.classList.remove("splash-first");
-      }, 3100);
+      }, 5000);
     }
   } catch (error) {}
 })();`;
