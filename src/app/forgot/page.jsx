@@ -25,7 +25,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/vendor/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, contact }),
+        body: JSON.stringify({ identifier: username, contact }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -51,15 +51,15 @@ export default function ForgotPasswordPage() {
       <DesktopPageIntro
         eyebrow="Account recovery"
         title="Forgot your password?"
-        description="Tell us your username and the recovery contact you saved. We will verify your identity before issuing a new password."
+        description="Tell us your username, email or phone, plus either recovery contact you saved. We will verify your identity before issuing a new password."
       />
 
       <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,560px)_minmax(0,1fr)] xl:items-start xl:gap-8">
         <section className="mt-10 rounded-2xl border border-line p-5 xl:mt-0 xl:p-8">
         <h1 className="text-2xl font-bold">Forgot your password?</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Enter your username and the email or phone number you saved as your
-          recovery contact. Our team will contact you to confirm it is you.
+          Enter your username, email or phone, plus either recovery contact you
+          saved. Our team will contact you to confirm it is you.
         </p>
 
         {message ? (
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
             <label className="block">
-              <span className="font-bold">Username</span>
+              <span className="font-bold">Username, email or phone</span>
               <input
                 className={inputClass}
                 value={username}
@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
               />
             </label>
             <label className="block">
-              <span className="font-bold">Email or phone number</span>
+              <span className="font-bold">Recovery email or phone</span>
               <input
                 className={inputClass}
                 value={contact}
@@ -112,7 +112,7 @@ export default function ForgotPasswordPage() {
           <h2 className="mt-3 text-2xl font-bold">We keep your shop safe</h2>
           <ol className="mt-7 flex flex-col gap-5">
             {[
-              "You send your username and recovery contact",
+              "You send your username, email or phone and a recovery contact",
               "Our team checks the details with you",
               "A temporary password is issued for you to change",
             ].map((item, index) => (

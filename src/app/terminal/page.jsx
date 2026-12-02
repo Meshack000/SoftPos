@@ -103,7 +103,7 @@ export default function Terminal() {
       const res = await fetch("/api/vendor/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: usernameInput, password: passwordInput }),
+        body: JSON.stringify({ identifier: usernameInput, password: passwordInput }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -216,7 +216,7 @@ export default function Terminal() {
             </div>
 
             <AuthField
-              label="Username"
+              label="Username, email or phone"
               value={usernameInput}
               onChange={(event) => setUsernameInput(event.target.value)}
               autoCapitalize="none"

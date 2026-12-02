@@ -506,7 +506,7 @@ export default function ProfilePage() {
               <SettingsGroup title="Security">
                 <SettingsRow Icon={ShieldIcon} title="Change password" subtitle="Staff sign in with this password" href="/profile/pin" />
                 <SettingsRow Icon={KeyIcon} title="Change manager PIN" subtitle="Only you should know it" href="/profile/manager-code" />
-                <SettingsRow Icon={MailIcon} title="Recovery contact" subtitle="Used to confirm it is you" href="/profile/recovery" />
+                <SettingsRow Icon={MailIcon} title="Recovery email and phone" subtitle="Use either to sign in or reset your password" href="/profile/recovery" />
                 <SettingsRow Icon={KeyIcon} title="Passkey sign-in" subtitle="Face ID, Windows Hello or a security key" href="/biometrics" />
               </SettingsGroup>
 

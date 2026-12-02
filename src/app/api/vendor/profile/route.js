@@ -3,6 +3,7 @@ import { safe } from "@/lib/http";
 import { authSession, authManager, deny, checkPin, lockMessage } from "@/lib/vendorAuth";
 import { maskPhone, updateVendorPayout, registerFailure, clearFailures } from "@/lib/store";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
+import { maskRecovery, parseRecovery } from "@/lib/contact";
 import { createSubaccount, updateSubaccount } from "@/lib/paystack";
 
 function toProfile(vendor) {
@@ -20,11 +21,9 @@ function toProfile(vendor) {
 }
 
 function toMaskedRecovery(vendor) {
-  if (!vendor.recoveryContact || !vendor.recoveryType) return null;
-  const contact = String(vendor.recoveryContact);
-  if (vendor.recoveryType === "phone") return `${contact.slice(0, 3)}****${contact.slice(-3)}`;
-  const at = contact.indexOf("@");
-  return at > 1 ? `${contact.slice(0, 2)}***${contact.slice(at - 1)}` : "***";
+  const parsed = parseRecovery(vendor.recoveryType, vendor.recoveryContact);
+  if (!parsed.email && !parsed.phone) return null;
+  return maskRecovery(parsed);
 }
 
 export const GET = safe(async (request) => {

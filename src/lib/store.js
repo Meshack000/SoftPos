@@ -2,6 +2,7 @@
 // Every function here is async, so always call it with await.
 import { createHash, randomBytes, randomUUID } from "crypto";
 import { db } from "@/lib/db";
+import { normalizeContact, parseRecovery } from "@/lib/contact";
 
 const REQUEST_TTL_MS = 5 * 60 * 1000;
 export const SESSION_MS = 2 * 60 * 60 * 1000;
@@ -21,6 +22,7 @@ export function maskPhone(phone) {
 
 function toVendor(row) {
   if (!row) return null;
+  const recovery = parseRecovery(row.recovery_type, row.recovery_contact);
   return {
     slug: row.slug,
     name: row.name,
@@ -37,6 +39,8 @@ function toVendor(row) {
     managerLockedUntil: row.manager_locked_until ? new Date(row.manager_locked_until).getTime() : 0,
     recoveryType: row.recovery_type || "",
     recoveryContact: row.recovery_contact || "",
+    recoveryEmail: recovery.email,
+    recoveryPhone: recovery.phone,
     payoutPhone: row.payout_phone,
     payoutNetwork: row.payout_network,
     subaccountCode: row.subaccount_code,
@@ -315,6 +319,7 @@ export async function listPendingResets() {
 
   return requests.map((request) => {
     const vendor = vendorsBySlug.get(request.slug);
+    const recovery = parseRecovery(vendor?.recovery_type, vendor?.recovery_contact);
     return {
       id: request.id,
       slug: request.slug,
@@ -322,6 +327,8 @@ export async function listPendingResets() {
       username: vendor?.username || "",
       recoveryType: vendor?.recovery_type || "",
       recoveryContact: vendor?.recovery_contact || "",
+      recoveryEmail: recovery.email,
+      recoveryPhone: recovery.phone,
       createdAt: new Date(request.created_at).getTime(),
     };
   });
@@ -385,7 +392,9 @@ export async function getVendorByUsername(username) {
 export async function getVendorByLogin(identifier) {
   const value = String(identifier || "").trim().toLowerCase();
   let vendor = await getVendorByUsername(value);
-  if (!vendor && /^[a-z0-9-]{3,60}$/.test(value)) {
+  if (vendor) return vendor;
+
+  if (/^[a-z0-9-]{3,60}$/.test(value)) {
     const { data, error } = await db()
       .from("vendors")
       .select("*")
@@ -394,8 +403,28 @@ export async function getVendorByLogin(identifier) {
       .maybeSingle();
     check(error);
     vendor = toVendor(data);
+    if (vendor) return vendor;
   }
-  return vendor;
+
+  // Recovery email or phone can also be used as the login identifier.
+  const contact = normalizeContact(value);
+  if (!contact) return null;
+
+  const { data, error } = await db()
+    .from("vendors")
+    .select("*")
+    .like("recovery_contact", `%${contact.value}%`)
+    .limit(20);
+  check(error);
+
+  const matches = (data || [])
+    .map(toVendor)
+    .filter((item) =>
+      contact.type === "email"
+        ? item.recoveryEmail === contact.value
+        : item.recoveryPhone === contact.value
+    );
+  return matches.length === 1 ? matches[0] : null;
 }
 
 export async function updateVendorPassword(slug, { salt, hash }) {

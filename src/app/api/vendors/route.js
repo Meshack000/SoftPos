@@ -3,6 +3,7 @@ import { saveVendor, getVendorByUsername } from "@/lib/store";
 import { makeSlug, hashPin } from "@/lib/vendorAuth";
 import { normalizeUsername, validateUsername, validatePassword } from "@/lib/credentials";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
+import { normalizeEmail, serializeRecovery } from "@/lib/contact";
 import { createSubaccount } from "@/lib/paystack";
 import { safe } from "@/lib/http";
 
@@ -25,8 +26,10 @@ export const POST = safe(async (request) => {
   const password = String(body?.password || "");
   const phone = normalizePhone(body?.phone);
   const confirmPhone = normalizePhone(body?.confirmPhone);
-  const contactInput = String(body?.contact || "").trim();
-  const recoveryContact = contactInput ? normalizePhone(contactInput) : null;
+  const recoveryEmailInput = String(body?.recoveryEmail || "").trim();
+  const recoveryPhoneInput = String(body?.recoveryPhone ?? body?.contact ?? "").trim();
+  const recoveryEmail = recoveryEmailInput ? normalizeEmail(recoveryEmailInput) : "";
+  const recoveryPhone = recoveryPhoneInput ? normalizePhone(recoveryPhoneInput) : null;
   const network = String(body?.network || "");
 
   if (!name || name.length < 2 || name.length > 40) {
@@ -54,9 +57,15 @@ export const POST = safe(async (request) => {
       { status: 400 }
     );
   }
-  if (contactInput && !recoveryContact) {
+  if (recoveryEmailInput && !recoveryEmail) {
     return NextResponse.json(
-      { error: "Enter a valid personal phone number, like 0241234567." },
+      { error: "Enter a valid recovery email address." },
+      { status: 400 }
+    );
+  }
+  if (recoveryPhoneInput && !recoveryPhone) {
+    return NextResponse.json(
+      { error: "Enter a valid recovery phone number, like 0241234567." },
       { status: 400 }
     );
   }
@@ -80,6 +89,7 @@ export const POST = safe(async (request) => {
 
   const slug = makeSlug(name);
   const passwordAuth = hashPin(password);
+  const recovery = serializeRecovery({ email: recoveryEmail, phone: recoveryPhone });
 
   try {
     await saveVendor({
@@ -90,8 +100,8 @@ export const POST = safe(async (request) => {
       pinHash: passwordAuth.hash,
       payoutPhone: phone,
       payoutNetwork: network,
-      recoveryType: recoveryContact ? "phone" : null,
-      recoveryContact,
+      recoveryType: recovery.type,
+      recoveryContact: recovery.contact,
       subaccountCode: sub.code,
     });
   } catch (error) {

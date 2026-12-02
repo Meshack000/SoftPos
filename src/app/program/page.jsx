@@ -23,6 +23,7 @@ export default function Program() {
   const [phone, setPhone] = useState("");
   const [confirmPhone, setConfirmPhone] = useState("");
   const [network, setNetwork] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
   const [contact, setContact] = useState("");
   const [vendor, setVendor] = useState(null); // { slug, name, pin, managerCode, payoutName, url }
   const [busy, setBusy] = useState(false);
@@ -62,7 +63,16 @@ export default function Program() {
       const res = await fetch("/api/vendors", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-admin-passcode": passcode },
-        body: JSON.stringify({ name, username, password, phone, confirmPhone, network, contact }),
+        body: JSON.stringify({
+          name,
+          username,
+          password,
+          phone,
+          confirmPhone,
+          network,
+          recoveryEmail,
+          recoveryPhone: contact,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -227,6 +237,7 @@ export default function Program() {
     setPhone("");
     setConfirmPhone("");
     setNetwork("");
+    setRecoveryEmail("");
     setContact("");
     setStep("idle");
     setError("");
@@ -344,8 +355,17 @@ export default function Program() {
                 </div>
 
                 <AuthField
-                  label="Personal phone (optional)"
-                  hint="Used to confirm identity if they forget their password."
+                  label="Recovery email (optional)"
+                  hint="Can be used to sign in or reset the password."
+                  value={recoveryEmail}
+                  onChange={(event) => setRecoveryEmail(event.target.value)}
+                  inputMode="email"
+                  autoComplete="off"
+                />
+
+                <AuthField
+                  label="Recovery phone (optional)"
+                  hint="Can also be used to sign in or reset the password."
                   value={contact}
                   onChange={(event) => setContact(event.target.value)}
                   inputMode="tel"
@@ -577,12 +597,16 @@ export default function Program() {
                     <p className="mt-1 text-xs text-muted">
                       @{reset.username || "Not set"}
                     </p>
-                    <p className="mt-2 text-xs text-ink">
-                      Recovery: {reset.recoveryType || "Not set"}
-                    </p>
-                    <p className="break-all text-xs text-ink">
-                      {reset.recoveryContact || "Not set"}
-                    </p>
+                    <p className="mt-2 text-xs text-ink">Recovery contacts</p>
+                    {reset.recoveryEmail && (
+                      <p className="break-all text-xs text-ink">Email: {reset.recoveryEmail}</p>
+                    )}
+                    {reset.recoveryPhone && (
+                      <p className="break-all text-xs text-ink">Phone: {reset.recoveryPhone}</p>
+                    )}
+                    {!reset.recoveryEmail && !reset.recoveryPhone && (
+                      <p className="text-xs text-ink">Not set</p>
+                    )}
                     <p className="mt-2 text-xs text-muted">
                       Requested {resetRequestDate(reset.createdAt)}
                     </p>
@@ -608,7 +632,7 @@ export default function Program() {
               </p>
               <form onSubmit={resetManagerCode} className="mt-4 flex flex-col gap-3">
                 <AuthField
-                  label="Username"
+                  label="Username, email or phone"
                   value={managerResetUsername}
                   onChange={(event) => setManagerResetUsername(event.target.value)}
                   autoComplete="off"

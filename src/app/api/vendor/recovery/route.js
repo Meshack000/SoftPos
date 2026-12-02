@@ -2,14 +2,24 @@ import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
 import { authManager, authSession, deny, checkPin, lockMessage } from "@/lib/vendorAuth";
 import { registerFailure, clearFailures } from "@/lib/store";
-import { maskContact, normalizeContact } from "@/lib/contact";
+import {
+  maskRecovery,
+  normalizeEmail,
+  parseRecovery,
+  serializeRecovery,
+} from "@/lib/contact";
+import { normalizePhone } from "@/lib/phone";
 import { setRecovery } from "@/lib/store";
 
 function toRecovery(vendor) {
-  if (!vendor.recoveryType || !vendor.recoveryContact) return null;
+  const parsed = parseRecovery(vendor.recoveryType, vendor.recoveryContact);
+  if (!parsed.email && !parsed.phone) return null;
+  const masked = maskRecovery(parsed);
   return {
-    type: vendor.recoveryType,
-    masked: maskContact(vendor.recoveryType, vendor.recoveryContact),
+    email: parsed.email,
+    phone: parsed.phone,
+    maskedEmail: masked.email,
+    maskedPhone: masked.phone,
   };
 }
 
@@ -41,17 +51,27 @@ export const PATCH = safe(async (request) => {
   }
   await clearFailures(vendor.slug, "manager");
 
-  const recovery = normalizeContact(body?.contact);
-  if (!recovery) {
+  const emailInput = String(body?.email ?? "").trim();
+  const phoneInput = String(body?.phone ?? "").trim();
+  const email = emailInput ? normalizeEmail(emailInput) : "";
+  const phone = phoneInput ? normalizePhone(phoneInput) : "";
+
+  if (emailInput && !email) {
+    return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+  }
+  if (phoneInput && !phone) {
     return NextResponse.json(
-      { error: "Enter a valid email or Ghana phone number." },
+      { error: "Enter a valid Ghana phone number, like 0241234567." },
+      { status: 400 }
+    );
+  }
+  if (!email && !phone) {
+    return NextResponse.json(
+      { error: "Add a recovery email or phone number." },
       { status: 400 }
     );
   }
 
-  const updatedVendor = await setRecovery(vendor.slug, {
-    type: recovery.type,
-    contact: recovery.value,
-  });
+  const updatedVendor = await setRecovery(vendor.slug, serializeRecovery({ email, phone }));
   return NextResponse.json({ ok: true, recovery: toRecovery(updatedVendor) });
 });
