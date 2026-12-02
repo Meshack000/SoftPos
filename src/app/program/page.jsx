@@ -376,71 +376,87 @@ export default function Program() {
       )}
 
       {vendor && (
-        <div className="mt-6 flex flex-col gap-4 xl:mt-0">
-          <div className="rounded-ui border border-gold bg-soft p-5">
-            <p className="text-sm font-bold uppercase tracking-wide text-gold">Give these to the manager</p>
-            <p className="mt-2 text-xl font-bold">{vendor.name}</p>
-            <p className="mt-4 text-sm font-bold text-muted">Username</p>
-            <p className="break-all text-lg font-bold">@{vendor.username}</p>
-            <p className="mt-4 text-sm font-bold text-muted">Temporary password</p>
-            <p className="text-xl font-bold">{vendor.temporaryPassword}</p>
-            <p className="mt-3 text-sm text-muted">
-              The manager must sign in first, choose Manager, and set their own manager PIN and a new password before the password is shared with staff.
+        <div className="flex flex-col gap-4">
+          <div className="text-center">
+            <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-brand/10 text-brand">
+              <CheckIcon className="h-6 w-6" />
+            </span>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight">Vendor created</h1>
+            <p className="mt-1 text-sm text-muted">{vendor.name}</p>
+          </div>
+
+          <div className="rounded-ui border border-gold/60 bg-soft p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gold">
+              Sign in details
+            </p>
+            <div className="mt-3 flex flex-col gap-3">
+              <div>
+                <p className="text-xs font-medium text-muted">Username</p>
+                <p className="break-all text-base font-bold">@{vendor.username}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted">Temporary password</p>
+                <p className="break-all text-base font-bold">{vendor.temporaryPassword}</p>
+              </div>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-muted">
+              The manager signs in first, chooses Manager, and sets their own PIN and password
+              before sharing it with staff.
             </p>
           </div>
 
-          <div className="rounded-ui border border-line p-5">
-            <p className="text-lg font-bold">Payout account</p>
-            {vendor.payoutName ? (
-              <>
-                <p className="mt-1 text-lg">{vendor.payoutName}</p>
-                <p className="mt-1 text-sm text-muted">
-                  This is the name Paystack found for that number. Check that it matches the
-                  vendor. If it doesn&rsquo;t, the number is wrong.
+          <div className="divide-y divide-line overflow-hidden rounded-ui border border-line">
+            <section className="p-4">
+              <p className="text-sm font-semibold">Payout account</p>
+              {vendor.payoutName ? (
+                <>
+                  <p className="mt-1 text-sm text-ink">{vendor.payoutName}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    Paystack found this name for the number. Check that it matches the vendor.
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Paystack did not return a name, so confirm the number with the vendor.
                 </p>
-              </>
-            ) : (
-              <p className="mt-1 text-sm text-muted">
-                Paystack did not return an account name, so the number could not be
-                checked. Confirm it with the vendor.
-              </p>
-            )}
-          </div>
+              )}
+            </section>
 
-          <div className="rounded-ui border border-line p-5">
-            <p className="text-lg font-bold">Plan</p>
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => updatePlan("free")}
-                disabled={planBusy}
-                className="h-10 rounded-ui border border-line px-4 font-bold hover:bg-soft disabled:text-muted"
-              >
-                Set Free
-              </button>
-              <button
-                type="button"
-                onClick={() => updatePlan("premium")}
-                disabled={planBusy}
-                className="h-10 rounded-ui border border-line px-4 font-bold hover:bg-soft disabled:text-muted"
-              >
-                Set Premium
-              </button>
-            </div>
-            {planMessage && (
-              <p className={`mt-2 text-sm ${planError ? "text-danger" : "text-muted"}`}>
-                {planMessage}
-              </p>
-            )}
-          </div>
+            <section className="p-4">
+              <p className="text-sm font-semibold">Plan</p>
+              <div className="mt-2.5 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => updatePlan("free")}
+                  disabled={planBusy}
+                  className="h-10 rounded-ui border border-line px-4 text-sm font-semibold transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Set Free
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updatePlan("premium")}
+                  disabled={planBusy}
+                  className="h-10 rounded-ui border border-line px-4 text-sm font-semibold transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Set Premium
+                </button>
+              </div>
+              {planMessage && (
+                <p className={`mt-2 text-xs ${planError ? "text-danger" : "text-muted"}`}>
+                  {planMessage}
+                </p>
+              )}
+            </section>
 
-          <div className="rounded-ui border border-line p-5">
-            <p className="text-lg font-bold">Link for the card</p>
-            <p className="mt-1 break-all text-muted">{vendor.url}</p>
+            <section className="p-4">
+              <p className="text-sm font-semibold">Card link</p>
+              <p className="mt-1 break-all text-xs text-muted">{vendor.url}</p>
+            </section>
           </div>
 
           {isLocal && (
-            <p className="rounded-ui border border-gold p-4 text-sm">
+            <p className="rounded-ui border border-gold/60 bg-soft p-4 text-xs leading-relaxed text-ink">
               This link points to your computer (localhost), so a card written now won&rsquo;t
               work on anyone else&rsquo;s phone. Write real cards from the deployed website.
             </p>
@@ -450,7 +466,7 @@ export default function Program() {
             <button
               type="button"
               onClick={write}
-              className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-on-brand hover:bg-brand-dark"
+              className="h-12 w-full rounded-ui bg-brand font-semibold text-on-brand transition hover:bg-brand-dark"
             >
               Write to a card
             </button>
@@ -458,13 +474,13 @@ export default function Program() {
 
           {(step === "writing" || step === "locking") && (
             <div className="flex flex-col gap-2">
-              <p className="rounded-ui border border-line bg-soft p-4">
+              <p className="rounded-ui border border-line bg-soft p-4 text-sm text-ink">
                 Hold the card against the back of this phone.
               </p>
               <button
                 type="button"
                 onClick={cancel}
-                className="h-12 rounded-ui border border-line px-5 font-bold hover:bg-soft"
+                className="h-12 w-full rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft"
               >
                 Cancel
               </button>
@@ -473,18 +489,18 @@ export default function Program() {
 
           {step === "written" && (
             <div className="flex flex-col gap-3">
-              <p className="flex items-center gap-2 rounded-ui border border-brand bg-soft p-4 font-bold text-brand">
+              <p className="flex items-center gap-2 rounded-ui border border-brand/30 bg-brand/5 p-4 text-sm font-semibold text-brand">
                 <CheckIcon className="h-5 w-5 shrink-0" />
                 Link written to the card.
               </p>
               <button
                 type="button"
                 onClick={lock}
-                className="h-14 rounded-ui border border-line px-5 font-bold hover:bg-soft"
+                className="h-12 w-full rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft"
               >
                 Lock the card (cannot be undone)
               </button>
-              <p className="text-sm text-muted">
+              <p className="text-xs leading-relaxed text-muted">
                 Locking stops anyone from overwriting the card. Test that the link opens
                 correctly before you lock.
               </p>
@@ -492,15 +508,18 @@ export default function Program() {
           )}
 
           {step === "locked" && (
-            <p className="flex items-center gap-2 rounded-ui border border-brand bg-soft p-4 font-bold text-brand">
+            <p className="flex items-center gap-2 rounded-ui border border-brand/30 bg-brand/5 p-4 text-sm font-semibold text-brand">
               <CheckIcon className="h-5 w-5 shrink-0" />
               Card locked. It can no longer be changed.
             </p>
           )}
 
           {error && (
-            <p className="flex items-start gap-2 text-danger">
-              <AlertCircleIcon className="mt-0.5 h-5 w-5 shrink-0" />
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-ui border border-danger/20 bg-danger/5 px-3 py-2.5 text-sm font-medium text-danger"
+            >
+              <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
               {error}
             </p>
           )}
@@ -508,7 +527,7 @@ export default function Program() {
           <button
             type="button"
             onClick={another}
-            className="h-14 rounded-ui border border-line px-5 font-bold hover:bg-soft"
+            className="h-12 w-full rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft"
           >
             Set up another vendor
           </button>
