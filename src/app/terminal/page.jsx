@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthField from "@/components/AuthField";
@@ -23,13 +23,30 @@ export default function Terminal() {
   const [timedOut, setTimedOut] = useState(false);
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [biometricBusy, setBiometricBusy] = useState(false);
+  const optionsRef = useRef(null);
+  const optionsAtRef = useRef(0);
+  const optionsPendingRef = useRef(null);
 
   useEffect(() => {
     setTimedOut(new URLSearchParams(window.location.search).get("reason") === "timeout");
-    setPasskeyAvailable(
-      "PublicKeyCredential" in window &&
-        localStorage.getItem("softpos_passkey") === "1"
-    );
+    let activeFlag = false;
+    try {
+      activeFlag = localStorage.getItem("softpos_passkey") === "1";
+    } catch {
+      activeFlag = false;
+    }
+    let cancelled = false;
+    (async () => {
+      let supported = false;
+      try {
+        supported =
+          "PublicKeyCredential" in window &&
+          (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.());
+      } catch {
+        supported = false;
+      }
+      if (!cancelled) setPasskeyAvailable(Boolean(supported || activeFlag));
+    })();
     try {
       const raw = localStorage.getItem(STORE_KEY);
       const saved = raw ? JSON.parse(raw) : null;
@@ -44,7 +61,39 @@ export default function Terminal() {
       // Show the sign-in form if browser storage is unavailable or invalid.
     }
     setChecked(true);
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
+
+  // Warm up the Face ID path so tapping the button opens the prompt immediately.
+  useEffect(() => {
+    if (!passkeyAvailable) return;
+    import("@simplewebauthn/browser").catch(() => {});
+    let activeFlag = false;
+    try {
+      activeFlag = localStorage.getItem("softpos_passkey") === "1";
+    } catch {
+      activeFlag = false;
+    }
+    if (activeFlag) primeOptions().catch(() => {});
+  }, [passkeyAvailable]);
+
+  async function primeOptions() {
+    if (optionsPendingRef.current) return optionsPendingRef.current;
+    const promise = (async () => {
+      const res = await fetch("/api/passkey/login/options", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error("Biometric sign-in is unavailable.");
+      optionsRef.current = data;
+      optionsAtRef.current = Date.now();
+      return data;
+    })().finally(() => {
+      optionsPendingRef.current = null;
+    });
+    optionsPendingRef.current = promise;
+    return promise;
+  }
 
   async function login(event) {
     event.preventDefault();
@@ -104,9 +153,14 @@ export default function Terminal() {
     setLoginError("");
     try {
       const { startAuthentication } = await import("@simplewebauthn/browser");
-      const optionsRes = await fetch("/api/passkey/login/options", { method: "POST" });
-      const optionsData = await optionsRes.json().catch(() => ({}));
-      if (!optionsRes.ok) throw new Error("Biometric sign-in failed.");
+
+      let optionsData = optionsRef.current;
+      optionsRef.current = null;
+      if (!optionsData || Date.now() - optionsAtRef.current > 120000) {
+        optionsData = await primeOptions();
+        optionsRef.current = null;
+      }
+
       const response = await startAuthentication({ optionsJSON: optionsData.options });
       const verifyRes = await fetch("/api/passkey/login/verify", {
         method: "POST",
@@ -127,8 +181,13 @@ export default function Terminal() {
       localStorage.setItem(STORE_KEY, JSON.stringify(vendor));
       localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
       router.replace(selectedRole === "manager" ? "/role?manager=1" : "/staff");
-    } catch {
-      setLoginError("Biometric sign-in failed. Use your password.");
+    } catch (caught) {
+      if (caught?.name === "NotAllowedError") {
+        setLoginError("Face ID was cancelled or not found. Use your password, or set it up in Settings.");
+      } else {
+        setLoginError("Face ID sign-in failed. Use your password.");
+      }
+      primeOptions().catch(() => {});
     } finally {
       setBiometricBusy(false);
     }
@@ -212,6 +271,8 @@ export default function Terminal() {
             <button
               type="button"
               onClick={biometricLogin}
+              onPointerEnter={() => primeOptions().catch(() => {})}
+              onFocus={() => primeOptions().catch(() => {})}
               disabled={biometricBusy}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -221,7 +282,7 @@ export default function Terminal() {
           </section>
         ) : (
           <p className="mt-5 text-center text-xs text-muted">
-            Turn on Face ID in your profile to sign in faster.
+            Turn on Face ID in Settings to sign in faster.
           </p>
         )}
 
