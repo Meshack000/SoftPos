@@ -134,123 +134,121 @@ export default function Terminal() {
   if (!checked) return null;
 
   return (
-    <main className="vendor-login-screen">
-      <header className="vendor-login-topbar">
-        <div className="vendor-login-product">
-          <span className="vendor-login-product__mark">S</span>
-          <span>
-            <strong>SoftPOS</strong>
-            <small>Payments, made simple</small>
-          </span>
-        </div>
-        <div className="vendor-login-role-wrap">
-          <span>Switch User?</span>
-          <div className="vendor-login-role" aria-label="Choose account role">
-            <button
-              type="button"
-              aria-pressed={selectedRole === "manager"}
-              onClick={() => setSelectedRole("manager")}
-              className={selectedRole === "manager" ? "active" : ""}
-            >
-              <ShieldIcon />
-              Manager
-            </button>
-            <button
-              type="button"
-              aria-pressed={selectedRole === "staff"}
-              onClick={() => setSelectedRole("staff")}
-              className={selectedRole === "staff" ? "active" : ""}
-            >
-              <UserIcon />
-              Staff
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="vendor-login-content">
-        <div className="vendor-login-brand" aria-label="Vendor Pay">
-          <img src="/vendor-pay-mark.png" alt="" />
+    <main className="vp-bg-auth overflow-x-hidden">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 pt-4">
+        <div className="flex justify-end">
+          <ModeToggle value={selectedRole} onChange={setSelectedRole} />
         </div>
 
-        <section className="vendor-login-card" aria-labelledby="vendor-login-title">
-          <div className="vendor-login-heading">
-            <h1 id="vendor-login-title">welcome back</h1>
-            <p>sign in to continue</p>
+        <div className="mt-4 flex flex-col items-center text-center">
+          <img
+            src="/vendor-pay-mark.png"
+            alt=""
+            width="88"
+            height="88"
+            className="h-[88px] w-[88px]"
+          />
+          <h1 className="mt-4 text-[32px] font-extrabold leading-tight text-[#00391F]">
+            welcome back
+          </h1>
+          <p className="mt-1 text-sm font-semibold text-[#0B2A1A]">
+            Sign in to continue
+          </p>
+        </div>
+
+        <form onSubmit={login} className="vp-panel mt-6 flex flex-col gap-3">
+          <AuthField
+            icon={UserIcon}
+            value={usernameInput}
+            onChange={(event) => setUsernameInput(event.target.value)}
+            placeholder={selectedRole === "manager" ? "Username" : "Staff username"}
+            autoCapitalize="none"
+            autoCorrect="off"
+            autoComplete="username"
+          />
+          <AuthField
+            password
+            value={passwordInput}
+            onChange={(event) => setPasswordInput(event.target.value)}
+            placeholder="Password"
+            autoComplete="current-password"
+          />
+
+          <div className="flex justify-end">
+            <Link href="/forgot" className="text-sm font-bold text-[#00391F]">
+              Forgot password?
+            </Link>
           </div>
 
           {timedOut && (
-            <p className="vendor-login-message">You were signed out after 2 hours of inactivity.</p>
+            <p className="rounded-2xl bg-white p-3 text-sm font-semibold text-[#00391F]">
+              You were signed out after 2 hours of inactivity.
+            </p>
           )}
 
-          <form onSubmit={login} className="vendor-login-form">
-            <label>
-              <span className="sr-only">{selectedRole === "manager" ? "Manager name" : "Staff user name"}</span>
-              <div className="vendor-login-field">
-                <UserIcon />
-                <input
-                  value={usernameInput}
-                  onChange={(event) => setUsernameInput(event.target.value)}
-                  placeholder={selectedRole === "manager" ? "Manager Name" : "Staff User Name"}
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  autoComplete="username"
-                />
-              </div>
-            </label>
-            <label>
-              <span className="sr-only">Password</span>
-              <PasswordInput
-                value={passwordInput}
-                onChange={(event) => setPasswordInput(event.target.value)}
-                placeholder="Password"
-                autoComplete="current-password"
-                className="vendor-login-password"
-              />
-            </label>
+          {loginError && (
+            <p className="flex items-start gap-2 rounded-2xl bg-white p-3 font-semibold text-danger">
+              <AlertCircleIcon className="h-5 w-5 shrink-0" />
+              {loginError}
+            </p>
+          )}
 
-            <div className="vendor-login-forgot">
-              <Link href="/forgot">Forgot password?</Link>
-            </div>
+          <button
+            type="submit"
+            disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
+            className="vp-btn-primary"
+          >
+            <span>{busy ? "Signing in..." : "Login"}</span>
+            <span className="vp-orb absolute right-2">
+              <ArrowRightIcon />
+            </span>
+          </button>
+        </form>
 
-            {loginError && (
-              <p className="vendor-login-error">
-                <AlertCircleIcon />
-                {loginError}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
-              className="vendor-login-submit"
-            >
-              <span>{busy ? "Signing in..." : "Login"}</span>
-              <span className="vendor-login-submit__arrow" aria-hidden="true">→</span>
-            </button>
-          </form>
-
+        <div className="mt-4 flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={biometricLogin}
             disabled={biometricBusy || !passkeyAvailable}
-            className="vendor-login-passkey"
+            className="vp-pill"
           >
-            <FingerprintIcon />
-            {biometricBusy ? "Checking..." : "Use Face ID Instead?"}
+            <FaceIdIcon className="h-[22px] w-[22px] text-brand" />
+            {biometricBusy ? "Checking..." : "Use Face ID instead"}
           </button>
 
-          <Link href="/forgot" className="vendor-login-profile">
-            <span aria-hidden="true">↑</span>
-            Create a Staff Profile
-          </Link>
+          {!passkeyAvailable && (
+            <p className="w-full rounded-2xl bg-white p-3 text-center text-sm text-[#00391F]">
+              Turn on Face ID in your profile to sign in faster.
+            </p>
+          )}
 
-          <Link href="/help" className="vendor-login-help">Help?</Link>
-
-          <div className="vendor-login-wordmark" aria-label="Vendor Pay">
-            vendor Pay
+          <div className="flex w-full items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-[#00391F]/25" />
+            <span className="text-xs font-semibold text-[#00391F]">or</span>
+            <span className="h-px flex-1 bg-[#00391F]/25" />
           </div>
-        </section>
+
+          <Link href="/program" className="vp-btn-light">
+            <span className="vp-orb">
+              <ArrowUpIcon />
+            </span>
+            <span className="flex-1 text-center">Create a vendor profile</span>
+          </Link>
+        </div>
+
+        <Link href="/help" className="mt-4 text-center text-sm font-bold text-[#00391F]">
+          Help?
+        </Link>
+
+        <div className="mt-auto pt-6 text-center">
+          <img
+            src="/brand/wordmark-light.png"
+            alt="vendor Pay"
+            width="130"
+            style={{ width: "130px" }}
+            className="mx-auto"
+          />
+        </div>
       </div>
     </main>
   );
