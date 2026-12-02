@@ -129,7 +129,7 @@ body {
     linear-gradient(158deg, #07482a 0%, #043a22 48%, #021f12 100%);
   animation:
     vendor-pay-splash-in 180ms ease both,
-    vendor-pay-splash-out 600ms ease 230ms forwards;
+    vendor-pay-splash-out 600ms ease 2400ms forwards;
 }
 
 .splash-first .vendor-pay-splash {
