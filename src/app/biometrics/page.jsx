@@ -5,6 +5,7 @@ import Link from "next/link";
 import useVendorSession from "@/lib/useVendorSession";
 import { startRegistration } from "@simplewebauthn/browser";
 import { BackIcon, FingerprintIcon } from "@/components/Icons";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function BiometricsPage() {
   const session = useVendorSession("staff");
@@ -83,9 +84,12 @@ export default function BiometricsPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8">
-      <Link href={backHref} className="inline-flex items-center gap-1 text-sm font-bold text-muted">
-        <BackIcon className="h-5 w-5" /> Back
-      </Link>
+      <div className="flex items-center justify-between">
+        <Link href={backHref} className="inline-flex items-center gap-1 text-sm font-bold text-muted">
+          <BackIcon className="h-5 w-5" /> Back
+        </Link>
+        <ThemeToggle />
+      </div>
       <h1 className="mt-8 text-2xl font-bold">Fingerprint and Face ID</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Sign in faster on this phone. Your fingerprint or face is checked by your phone and never sent to us.

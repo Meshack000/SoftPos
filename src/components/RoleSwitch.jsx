@@ -44,7 +44,7 @@ export default function RoleSwitch({ className = "" }) {
   }
 
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex max-w-full flex-wrap items-center justify-end gap-2 ${className}`}>
       <ThemeToggle />
       {role === "manager" && (
         <nav

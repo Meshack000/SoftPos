@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PasswordInput from "@/components/PasswordInput";
+import ThemeToggle from "@/components/ThemeToggle";
 import useVendorSession from "@/lib/useVendorSession";
 import { AlertCircleIcon } from "@/components/Icons";
 import { useRouter } from "next/navigation";
@@ -47,6 +48,9 @@ export default function ManagerSetupPage() {
 
   return (
     <main className="vp-bg-auth mx-auto min-h-screen max-w-md px-5 py-8">
+      <div className="mb-4 flex justify-end">
+        <ThemeToggle />
+      </div>
       <section className="vp-panel">
         <h1 className="text-2xl font-bold">Set up manager access</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
+import ThemeToggle from "@/components/ThemeToggle";
 import { BackIcon, CheckIcon, MailIcon } from "@/components/Icons";
 
 const inputClass =
@@ -41,13 +42,16 @@ export default function ForgotPasswordPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
       <DesktopSidebar active="terminal" />
-      <Link
-        href="/terminal"
-        className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted xl:hidden"
-      >
-        <BackIcon className="h-5 w-5" />
-        Back
-      </Link>
+      <div className="flex items-center justify-between xl:hidden">
+        <Link
+          href="/terminal"
+          className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted"
+        >
+          <BackIcon className="h-5 w-5" />
+          Back
+        </Link>
+        <ThemeToggle />
+      </div>
 
       <DesktopPageIntro
         eyebrow="Account recovery"
