@@ -33,6 +33,10 @@
   --color-danger: #ff8f85;
 }
 
+html {
+  color-scheme: light;
+}
+
 html,
 body {
   background: var(--color-page);
