@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import useVendorSession from "@/lib/useVendorSession";
 import { startRegistration } from "@simplewebauthn/browser";
 import BackButton from "@/components/BackButton";
-import { FingerprintIcon } from "@/components/Icons";
+import { CheckCircleIcon, FaceIdIcon, TrashIcon } from "@/components/Icons";
 
 export default function BiometricsPage() {
   const session = useVendorSession("staff");
@@ -18,7 +18,7 @@ export default function BiometricsPage() {
     const res = await session.authFetch("/api/passkey/status", { cache: "no-store" });
     const data = await res.json().catch(() => ({}));
     if (res.ok) setCount(data.count);
-    else setError(data.error || "Could not load biometric status.");
+    else setError(data.error || "Could not load Face ID status.");
   }
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export default function BiometricsPage() {
     try {
       const optionsRes = await session.authFetch("/api/passkey/register/options", { method: "POST" });
       const optionsData = await optionsRes.json().catch(() => ({}));
-      if (!optionsRes.ok) throw new Error(optionsData.error || "Could not start biometric setup.");
+      if (!optionsRes.ok) throw new Error(optionsData.error || "Could not start Face ID setup.");
       const response = await startRegistration({ optionsJSON: optionsData.options });
       const verifyRes = await session.authFetch("/api/passkey/register/verify", {
         method: "POST",
@@ -48,15 +48,18 @@ export default function BiometricsPage() {
         body: JSON.stringify({ challengeId: optionsData.challengeId, response }),
       });
       const verifyData = await verifyRes.json().catch(() => ({}));
-      if (!verifyRes.ok) throw new Error(verifyData.error || "Could not turn on biometrics. Try again.");
+      if (!verifyRes.ok) throw new Error(verifyData.error || "Could not turn on Face ID. Try again.");
       localStorage.setItem("softpos_passkey", "1");
-      setMessage("Biometrics turned on for this phone");
+      setMessage("Face ID is on. You can now sign in with your face.");
       await loadStatus();
     } catch (caught) {
       if (caught?.name === "NotAllowedError") {
         setMessage("Cancelled.");
+      } else if (caught?.name === "InvalidStateError") {
+        setError("This device already has a saved Face ID. Remove it first.");
+        await loadStatus();
       } else {
-        setError(caught?.message || "Could not turn on biometrics. Try again.");
+        setError(caught?.message || "Could not turn on Face ID. Try again.");
         await loadStatus();
       }
     } finally {
@@ -64,8 +67,8 @@ export default function BiometricsPage() {
     }
   }
 
-  async function removeAll() {
-    if (!window.confirm("Remove the current biometric? You can add a new one afterwards.")) return;
+  async function remove() {
+    if (!window.confirm("Remove the saved Face ID? You can add a new one afterwards.")) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -73,12 +76,12 @@ export default function BiometricsPage() {
       const res = await session.authFetch("/api/passkey/status", { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Could not remove the biometric.");
+        setError(data.error || "Could not remove Face ID.");
         return;
       }
       localStorage.removeItem("softpos_passkey");
       setCount(0);
-      setMessage("Biometric removed. You can set up a new one now.");
+      setMessage("Face ID removed. You can set up a new one now.");
     } catch {
       setError("Could not reach the server. Check your connection.");
     } finally {
@@ -91,31 +94,64 @@ export default function BiometricsPage() {
       <div>
         <BackButton fallbackHref={backHref} />
       </div>
-      <h1 className="mt-8 text-2xl font-bold">Fingerprint and Face ID</h1>
+
+      <span className="mt-8 grid h-16 w-16 place-items-center rounded-2xl bg-brand/10 text-brand">
+        <FaceIdIcon className="h-8 w-8" />
+      </span>
+      <h1 className="mt-4 text-2xl font-bold tracking-tight">Face ID sign-in</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Sign in faster on this phone. Your fingerprint or face is checked by your phone and never sent to us.
+        Sign in faster on this phone. Your face is checked by your phone and never sent to us.
       </p>
+
       {!supported ? (
-        <div className="mt-6 rounded-2xl border border-line p-5 text-sm text-muted">
-          This browser does not support fingerprint or Face ID. Try Chrome or Safari, not an app&apos;s built-in browser.
+        <div className="mt-6 rounded-2xl border border-line bg-surface p-5 text-sm text-muted">
+          This browser does not support Face ID. Use Safari or Chrome, not an app&apos;s
+          built-in browser.
         </div>
       ) : (
         <>
-          <div className="mt-6 rounded-2xl border border-line p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Biometric status</p>
-            <p className="mt-2 font-semibold">
-              {count === null
-                ? "Loading..."
-                : hasBiometric
-                  ? "One biometric is set up"
-                  : "No biometric set up"}
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              {hasBiometric
-                ? "Delete the current biometric before adding another one."
-                : "You can add one fingerprint or Face ID."}
-            </p>
-          </div>
+          <section className="mt-6 rounded-2xl border border-line bg-surface">
+            <div className="flex items-center gap-3 px-4 py-4">
+              <span
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+                  hasBiometric ? "bg-brand/10 text-brand" : "bg-soft text-muted"
+                }`}
+              >
+                {hasBiometric ? <CheckCircleIcon className="h-5 w-5" /> : <FaceIdIcon className="h-5 w-5" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">
+                  {count === null
+                    ? "Checking…"
+                    : hasBiometric
+                      ? "Face ID is on"
+                      : "Face ID is off"}
+                </p>
+                <p className="text-xs text-muted">
+                  {hasBiometric
+                    ? "One Face ID can be saved at a time."
+                    : "Add your face to skip typing your password."}
+                </p>
+              </div>
+            </div>
+
+            {hasBiometric && (
+              <div className="border-t border-line/70 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={remove}
+                  disabled={busy}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-danger/30 font-bold text-danger transition hover:bg-danger/10 disabled:opacity-50"
+                >
+                  <TrashIcon className="h-4 w-4" />
+                  {busy ? "Removing…" : "Remove saved Face ID"}
+                </button>
+                <p className="mt-2 text-center text-[11px] text-muted">
+                  Remove it to add a new one on another phone.
+                </p>
+              </div>
+            )}
+          </section>
 
           {!hasBiometric && (
             <button
@@ -124,25 +160,15 @@ export default function BiometricsPage() {
               disabled={busy || count === null}
               className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-50"
             >
-              <FingerprintIcon className="h-6 w-6" />
-              {busy ? "Setting up..." : "Turn on Face ID or Touch ID"}
-            </button>
-          )}
-
-          {hasBiometric && (
-            <button
-              type="button"
-              onClick={removeAll}
-              disabled={busy}
-              className="mt-4 h-12 w-full rounded-2xl border border-danger/30 font-bold text-danger disabled:opacity-50"
-            >
-              {busy ? "Removing..." : "Delete biometric"}
+              <FaceIdIcon className="h-6 w-6" />
+              {busy ? "Setting up…" : "Turn on Face ID"}
             </button>
           )}
         </>
       )}
+
       {error && <p className="mt-4 text-sm text-danger">{error}</p>}
-      {message && <p className="mt-4 text-sm text-muted">{message}</p>}
+      {message && <p className="mt-4 text-sm text-brand">{message}</p>}
     </main>
   );
 }

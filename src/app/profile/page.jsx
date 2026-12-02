@@ -192,13 +192,13 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => logoInput.current?.click()}
-              className="group relative h-16 w-16 shrink-0 rounded-2xl"
+              className="group relative h-16 w-16 shrink-0 rounded-full"
               aria-label="Change shop logo"
             >
               {profile.logo ? (
-                <img src={profile.logo} alt="" className="h-16 w-16 rounded-2xl object-cover" />
+                <img src={profile.logo} alt="" className="h-16 w-16 rounded-full object-cover ring-1 ring-line" />
               ) : (
-                <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand text-2xl font-bold text-on-brand">
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-brand text-2xl font-bold text-on-brand">
                   {profile.name?.charAt(0).toUpperCase() || "V"}
                 </span>
               )}

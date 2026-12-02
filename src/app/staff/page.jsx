@@ -72,32 +72,34 @@ export default function StaffPage() {
       <DesktopSidebar active={active} items={navItems} showTheme={false} />
 
       <div className="mx-auto w-full max-w-6xl px-5 pt-5 sm:px-8 xl:px-12 xl:pt-10">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
-            {profile.logo ? (
-              <img
-                src={profile.logo}
-                alt=""
-                className="h-14 w-14 shrink-0 rounded-2xl object-cover sm:h-16 sm:w-16"
-              />
-            ) : (
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand text-xl font-bold text-on-brand sm:h-16 sm:w-16 sm:text-2xl">
-                {profile.name?.charAt(0).toUpperCase() || "V"}
-              </span>
-            )}
+        {active === "home" && (
+          <header className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              {profile.logo ? (
+                <img
+                  src={profile.logo}
+                  alt=""
+                  className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-line"
+                />
+              ) : (
+                <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand text-2xl font-bold text-on-brand">
+                  {(profile.username || profile.name || "V").charAt(0).toUpperCase()}
+                </span>
+              )}
 
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold uppercase tracking-[0.16em] text-brand">
-                @{profile.username || profile.slug}
-              </p>
-              <h1 className="mt-1 truncate text-2xl font-bold tracking-tight xl:text-3xl">
-                {profile.name}
-              </h1>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                  {profile.name}
+                </p>
+                <h1 className="mt-1 truncate text-2xl font-bold tracking-tight xl:text-3xl">
+                  @{profile.username || profile.slug}
+                </h1>
+              </div>
             </div>
-          </div>
 
-          {isManager && <RoleSwitch />}
-        </header>
+            {isManager && <RoleSwitch />}
+          </header>
+        )}
 
         {active === "home" && (
           <div className="mt-8 max-w-3xl">
@@ -106,7 +108,7 @@ export default function StaffPage() {
         )}
 
         {active === "transactions" && (
-          <div className="mt-8">
+          <div className="mt-2">
             <h2 className="text-2xl font-bold tracking-tight">Transactions</h2>
             <p className="mt-1 text-sm text-muted">
               Every payment taken with your card, in one place.
@@ -118,7 +120,7 @@ export default function StaffPage() {
         )}
 
         {active === "settings" && (
-          <div className="mx-auto mt-8 w-full max-w-3xl">
+          <div className="mx-auto mt-2 w-full max-w-3xl">
             <h2 className="text-2xl font-bold tracking-tight">Settings</h2>
             <p className="mt-1 text-sm text-muted">
               Manage your preferences, security and access.
