@@ -123,21 +123,48 @@ body {
   pointer-events: none;
   isolation: isolate;
   background:
-    radial-gradient(120% 85% at 16% 4%, #128b52 0%, transparent 58%),
-    radial-gradient(90% 70% at 90% 10%, #1ebd74 0%, transparent 52%),
-    radial-gradient(120% 110% at 50% 118%, #032a18 0%, transparent 62%),
-    linear-gradient(158deg, #07482a 0%, #043a22 48%, #021f12 100%);
+    radial-gradient(80% 65% at 18% 0%, rgba(30, 189, 116, 0.24) 0%, transparent 58%),
+    radial-gradient(72% 60% at 98% 6%, rgba(63, 213, 132, 0.18) 0%, transparent 56%),
+    radial-gradient(90% 80% at 50% 112%, rgba(189, 219, 55, 0.09) 0%, transparent 62%),
+    linear-gradient(155deg, #06170e 0%, #03100a 48%, #010604 100%);
   animation:
-    vendor-pay-splash-in 180ms ease both,
-    vendor-pay-splash-out 600ms ease 4300ms forwards;
+    vendor-pay-splash-in 200ms ease both,
+    vendor-pay-splash-out 520ms cubic-bezier(0.4, 0, 0.2, 1) 1900ms forwards;
+}
+
+.vendor-pay-splash::before,
+.vendor-pay-splash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.vendor-pay-splash::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.24) 0.6px, transparent 0.7px);
+  background-size: 22px 22px;
+  opacity: 0.1;
+  -webkit-mask-image: radial-gradient(circle at 50% 43%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 43%, #000 0%, transparent 72%);
+}
+
+.vendor-pay-splash::after {
+  background: radial-gradient(circle at 50% 43%, transparent 26%, rgba(0, 0, 0, 0.5) 100%);
 }
 
 .splash-first .vendor-pay-splash {
   display: grid;
 }
 
+.app-content {
+  transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .splash-first .app-content {
   visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 .vendor-pay-splash__aurora {

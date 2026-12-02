@@ -33,9 +33,10 @@ const themeScript = `(function () {
     if (!isCustomerPage && !sessionStorage.getItem("vendorpay_splash_seen")) {
       sessionStorage.setItem("vendorpay_splash_seen", "1");
       document.documentElement.classList.add("splash-first");
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.setTimeout(function () {
         document.documentElement.classList.remove("splash-first");
-      }, 5000);
+      }, reduced ? 300 : 2450);
     }
   } catch (error) {}
 })();`;
