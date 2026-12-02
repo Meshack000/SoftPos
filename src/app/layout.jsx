@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
+import VendorPaySplash from "@/components/VendorPaySplash";
 
 const font = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ export const metadata = {
   applicationName: "Vendor Pay",
   description: "Simple, secure mobile money payments for vendors.",
   icons: {
-    icon: "/vendor-pay-mark.png",
+    icon: "/vendor-pay-favicon.png",
   },
 };
 
@@ -26,6 +27,17 @@ const themeScript = `(function () {
       document.documentElement.style.colorScheme = "dark";
     }
   } catch (error) {}
+  try {
+    var path = window.location.pathname || "";
+    var isCustomerPage = path.indexOf("/v/") === 0;
+    if (!isCustomerPage && !sessionStorage.getItem("vendorpay_splash_seen")) {
+      sessionStorage.setItem("vendorpay_splash_seen", "1");
+      document.documentElement.classList.add("splash-first");
+      window.setTimeout(function () {
+        document.documentElement.classList.remove("splash-first");
+      }, 650);
+    }
+  } catch (error) {}
 })();`;
 
 export default function RootLayout({ children }) {
@@ -35,6 +47,7 @@ export default function RootLayout({ children }) {
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
+        <VendorPaySplash />
         {children}
       </body>
     </html>
