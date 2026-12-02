@@ -12,6 +12,9 @@ export const POST = safe(async (request) => {
   }
   const body = await request.json().catch(() => null);
   try {
+    if ((await countPasskeys(session.vendor.slug)) > 0) {
+      throw new Error("A biometric is already set. Remove it before adding another.");
+    }
     const challenge = await takeChallenge(String(body?.challengeId || ""));
     if (!challenge || challenge.slug !== session.vendor.slug || !body?.response) {
       throw new Error("Invalid passkey registration challenge.");

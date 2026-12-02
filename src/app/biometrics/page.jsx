@@ -5,7 +5,6 @@ import useVendorSession from "@/lib/useVendorSession";
 import { startRegistration } from "@simplewebauthn/browser";
 import BackButton from "@/components/BackButton";
 import { FingerprintIcon } from "@/components/Icons";
-import ThemeToggle from "@/components/ThemeToggle";
 
 export default function BiometricsPage() {
   const session = useVendorSession("staff");
@@ -32,6 +31,8 @@ export default function BiometricsPage() {
 
   if (!session.ready) return null;
   const backHref = session.role === "manager" ? "/profile" : "/staff";
+  const hasBiometric = Number(count) > 0;
+  const canManage = session.role === "manager";
 
   async function enable() {
     setBusy(true);
@@ -57,6 +58,7 @@ export default function BiometricsPage() {
         setMessage("Cancelled.");
       } else {
         setError(caught?.message || "Could not turn on biometrics. Try again.");
+        await loadStatus();
       }
     } finally {
       setBusy(false);
@@ -64,29 +66,31 @@ export default function BiometricsPage() {
   }
 
   async function removeAll() {
-    if (!window.confirm("Remove passkeys from all phones?")) return;
+    if (!window.confirm("Remove the current biometric? You can add a new one afterwards.")) return;
+    setBusy(true);
     setError("");
     setMessage("");
     try {
       const res = await session.authFetch("/api/passkey/status", { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "Could not remove passkeys.");
+        setError(data.error || "Could not remove the biometric.");
         return;
       }
       localStorage.removeItem("softpos_passkey");
       setCount(0);
-      setMessage("Passkeys removed from all phones.");
+      setMessage("Biometric removed. You can set up a new one now.");
     } catch {
       setError("Could not reach the server. Check your connection.");
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8">
-      <div className="flex items-center justify-between">
+      <div>
         <BackButton fallbackHref={backHref} />
-        <ThemeToggle />
       </div>
       <h1 className="mt-8 text-2xl font-bold">Fingerprint and Face ID</h1>
       <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -99,16 +103,48 @@ export default function BiometricsPage() {
       ) : (
         <>
           <div className="mt-6 rounded-2xl border border-line p-5">
-            Phones with biometrics turned on: {count === null ? "Loading..." : count}
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Biometric status</p>
+            <p className="mt-2 font-semibold">
+              {count === null
+                ? "Loading..."
+                : hasBiometric
+                  ? "One biometric is set up"
+                  : "No biometric set up"}
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              {hasBiometric
+                ? "Delete the current biometric before adding another one."
+                : "You can add one fingerprint or Face ID."}
+            </p>
           </div>
-          <button type="button" onClick={enable} disabled={busy} className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-50">
-            <FingerprintIcon className="h-6 w-6" />
-            {busy ? "Setting up..." : "Turn on for this phone"}
-          </button>
-          {session.role === "manager" && (
-            <button type="button" onClick={removeAll} className="mt-3 h-12 w-full rounded-2xl border border-line font-bold">
-              Remove all phones
+
+          {!hasBiometric && (
+            <button
+              type="button"
+              onClick={enable}
+              disabled={busy || count === null}
+              className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-50"
+            >
+              <FingerprintIcon className="h-6 w-6" />
+              {busy ? "Setting up..." : "Turn on Face ID or Touch ID"}
             </button>
+          )}
+
+          {hasBiometric && canManage && (
+            <button
+              type="button"
+              onClick={removeAll}
+              disabled={busy}
+              className="mt-4 h-12 w-full rounded-2xl border border-danger/30 font-bold text-danger disabled:opacity-50"
+            >
+              {busy ? "Removing..." : "Delete biometric"}
+            </button>
+          )}
+
+          {hasBiometric && !canManage && (
+            <p className="mt-4 text-center text-xs text-muted">
+              Ask a manager to delete this biometric before replacing it.
+            </p>
           )}
         </>
       )}

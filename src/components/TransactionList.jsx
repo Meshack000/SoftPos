@@ -6,7 +6,7 @@ const STATUS = {
     title: "Payment received",
     label: "Successful",
     pill: "bg-brand/10 text-brand",
-    icon: "bg-brand/10 text-brand",
+    icon: "bg-brand text-on-brand",
   },
   pending: {
     title: "Awaiting approval",
@@ -18,7 +18,7 @@ const STATUS = {
     title: "Payment failed",
     label: "Failed",
     pill: "bg-danger/10 text-danger",
-    icon: "bg-danger/10 text-danger",
+    icon: "bg-danger text-white",
   },
 };
 

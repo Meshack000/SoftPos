@@ -490,6 +490,7 @@ export async function getNameChangeStatus(slug, kind) {
 }
 
 export async function savePasskey({ credentialId, slug, publicKey, counter, transports }) {
+  await deletePasskeysForVendor(slug);
   const { error } = await db().from("passkeys").insert({
     credential_id: credentialId,
     slug,

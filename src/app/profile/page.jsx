@@ -18,12 +18,6 @@ import useVendorSession from "@/lib/useVendorSession";
 import RoleSwitch from "@/components/RoleSwitch";
 import { NETWORKS } from "@/lib/phone";
 
-const FILTERS = [
-  { id: "all", label: "All" },
-  { id: "success", label: "Successful" },
-  { id: "failed", label: "Failed" },
-];
-
 function QuickAction({ label, hint, Icon, href, onClick }) {
   const className =
     "group flex items-center gap-3 rounded-2xl border border-line/70 bg-page/60 p-3.5 text-left transition hover:border-brand/30 hover:bg-soft";
@@ -61,7 +55,6 @@ export default function ProfilePage() {
   const [items, setItems] = useState([]);
   const [today, setToday] = useState({ count: 0, total: 0 });
   const [plan, setPlan] = useState("");
-  const [filter, setFilter] = useState("all");
   const [editing, setEditing] = useState(false);
   const [phone, setPhone] = useState("");
   const [confirmPhone, setConfirmPhone] = useState("");
@@ -99,9 +92,6 @@ export default function ProfilePage() {
   const profile = session.profile;
   const isPremium = (plan || profile.plan) === "premium";
   const networkLabel = NETWORKS[profile.payoutNetwork]?.label || profile.payoutNetwork || "Mobile money";
-
-  const filteredItems =
-    filter === "all" ? items : items.filter((item) => item.status === filter);
 
   const counts = items.reduce(
     (result, item) => {
@@ -226,7 +216,6 @@ export default function ProfilePage() {
                 {profile.name}
               </h1>
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-                {profile.username && <span className="truncate">@{profile.username}</span>}
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
                     isPremium ? "bg-gold/10 text-gold" : "bg-soft text-muted"
@@ -337,40 +326,12 @@ export default function ProfilePage() {
               </div>
               <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted">
                 <ArrowDownIcon className="h-3.5 w-3.5 text-brand" />
-                {items.length} transactions
+                {counts.success} successful
               </div>
             </div>
 
-            <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
-              {FILTERS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setFilter(option.id)}
-                  aria-pressed={filter === option.id}
-                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-                    filter === option.id
-                      ? "bg-brand text-on-brand"
-                      : "border border-line bg-surface text-muted hover:text-ink"
-                  }`}
-                >
-                  {option.label}
-                  {option.id !== "all" && (
-                    <span className="ml-1.5 text-xs opacity-70">{counts[option.id] || 0}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-
             <div className="mt-5">
-              <TransactionList
-                items={filteredItems}
-                emptyLabel={
-                  filter === "all"
-                    ? "Payments taken with your card will show up here."
-                    : `No ${FILTERS.find((option) => option.id === filter)?.label.toLowerCase()} payments yet.`
-                }
-              />
+              <TransactionList items={items} />
             </div>
           </div>
         )}
