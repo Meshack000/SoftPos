@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import PasswordInput from "@/components/PasswordInput";
-import { AlertCircleIcon, FingerprintIcon, ShieldIcon, UserIcon } from "@/components/Icons";
+import AuthField from "@/components/AuthField";
+import ModeToggle from "@/components/ModeToggle";
+import { AlertCircleIcon, ArrowRightIcon, ArrowUpIcon, FaceIdIcon, UserIcon } from "@/components/Icons";
 import { startAuthentication } from "@simplewebauthn/browser";
 
 const STORE_KEY = "softpos_vendor";
