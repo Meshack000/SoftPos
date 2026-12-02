@@ -48,7 +48,7 @@ export default function RootLayout({ children }) {
           {themeScript}
         </Script>
         <VendorPaySplash />
-        {children}
+        <div className="app-content">{children}</div>
       </body>
     </html>
   );

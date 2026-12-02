@@ -136,6 +136,10 @@ body {
   display: grid;
 }
 
+.splash-first .app-content {
+  visibility: hidden;
+}
+
 .vendor-pay-splash__aurora {
   position: absolute;
   inset: -20%;
