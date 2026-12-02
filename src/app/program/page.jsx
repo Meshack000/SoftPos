@@ -533,94 +533,112 @@ export default function Program() {
           </button>
         </div>
       )}
-        </div>
+        </section>
 
-        <section className="mt-6 rounded-2xl border border-line p-5 xl:mt-0 xl:p-7">
-          <h2 className="text-lg font-bold">Password reset requests</h2>
-        <button
-          type="button"
-          onClick={loadPinResets}
-          disabled={resetLoading || !passcode.trim()}
-          className="mt-4 h-12 w-full rounded-ui bg-brand px-4 font-bold text-on-brand disabled:bg-line disabled:text-muted"
-        >
-          {resetLoading ? "Loading..." : "Load requests"}
-        </button>
-        {resetError && <p className="mt-3 text-sm text-danger">{resetError}</p>}
+        <details className="mt-6 overflow-hidden rounded-2xl border border-line bg-surface">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <span>Password reset requests</span>
+            <span className="text-xs font-medium text-muted">Staff tools</span>
+          </summary>
 
-        {issuedPassword && (
-          <div className="mt-4 rounded-2xl border border-line p-4">
-            <p className="font-bold">Temporary password for @{issuedPassword.username}</p>
-            <p className="mt-2 text-xl font-bold">{issuedPassword.password}</p>
-            <p className="mt-3 text-sm text-muted">
-              Give this temporary password only after confirming the manager or shop owner's identity.
-            </p>
-          </div>
-        )}
-
-        {resetRequestsLoaded && resetRequests.length === 0 && (
-          <p className="mt-4 text-sm text-muted">No pending password reset requests.</p>
-        )}
-        {resetRequests.length > 0 && (
-          <div className="mt-4 flex flex-col gap-3">
-            {resetRequests.map((reset) => (
-              <article
-                key={reset.id}
-                className="rounded-2xl border border-line p-4"
-              >
-                <p className="font-bold">{reset.name}</p>
-                <p className="mt-1 text-sm text-muted">Username: @{reset.username || "Not set"}</p>
-                <p className="mt-2 text-sm">
-                  Recovery type: {reset.recoveryType || "Not set"}
-                </p>
-                <p className="break-all text-sm">
-                  Recovery contact: {reset.recoveryContact || "Not set"}
-                </p>
-                <p className="mt-2 text-sm text-muted">
-                  Requested: {resetRequestDate(reset.createdAt)}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => issueTemporaryPin(reset)}
-                  disabled={Boolean(issuingResetId)}
-                  className="mt-4 h-12 w-full rounded-ui border border-line px-4 font-bold disabled:text-muted"
-                >
-                  {issuingResetId === reset.id ? "Issuing..." : "Issue temporary password"}
-                </button>
-              </article>
-            ))}
-          </div>
-        )}
-        <section className="mt-6 border-t border-line pt-6">
-          <h2 className="text-lg font-bold">Reset manager access</h2>
-          <form onSubmit={resetManagerCode} className="mt-4 flex flex-col gap-3">
-            <label className="block">
-              <span className="text-sm font-bold">Username</span>
-              <input
-                className={inputClass}
-                value={managerResetUsername}
-                onChange={(event) => setManagerResetUsername(event.target.value)}
-                autoComplete="off"
-              />
-            </label>
-            {managerResetError && <p className="text-sm text-danger">{managerResetError}</p>}
+          <div className="border-t border-line p-5">
             <button
-              type="submit"
-              disabled={managerResetBusy || !passcode.trim() || !managerResetUsername.trim()}
-              className="h-12 rounded-ui bg-brand px-4 font-bold text-on-brand disabled:bg-line disabled:text-muted"
+              type="button"
+              onClick={loadPinResets}
+              disabled={resetLoading || !passcode.trim()}
+              className="h-12 w-full rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {managerResetBusy ? "Resetting..." : "Reset manager access"}
+              {resetLoading ? "Loading…" : "Load requests"}
             </button>
-          </form>
-          {issuedManagerReset && (
-            <div className="mt-4 rounded-2xl border border-line p-4">
-              <p className="font-bold">Manager access reset for @{issuedManagerReset.username}</p>
-              <p className="mt-3 text-sm text-muted">
-                Done. The next person to choose Manager will set a new manager PIN, so do this only with the real manager present.
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Uses the staff passcode from the form.
+            </p>
+            {resetError && <p className="mt-3 text-sm text-danger">{resetError}</p>}
+
+            {issuedPassword && (
+              <div className="mt-4 rounded-ui border border-line bg-soft p-4">
+                <p className="text-sm font-semibold">
+                  Temporary password for @{issuedPassword.username}
+                </p>
+                <p className="mt-2 break-all text-lg font-bold">{issuedPassword.password}</p>
+                <p className="mt-3 text-xs leading-relaxed text-muted">
+                  Only give this after confirming the manager or shop owner&rsquo;s identity.
+                </p>
+              </div>
+            )}
+
+            {resetRequestsLoaded && resetRequests.length === 0 && (
+              <p className="mt-4 text-sm text-muted">No pending password reset requests.</p>
+            )}
+
+            {resetRequests.length > 0 && (
+              <div className="mt-4 flex flex-col gap-3">
+                {resetRequests.map((reset) => (
+                  <article key={reset.id} className="rounded-ui border border-line p-4">
+                    <p className="text-sm font-semibold">{reset.name}</p>
+                    <p className="mt-1 text-xs text-muted">
+                      @{reset.username || "Not set"}
+                    </p>
+                    <p className="mt-2 text-xs text-ink">
+                      Recovery: {reset.recoveryType || "Not set"}
+                    </p>
+                    <p className="break-all text-xs text-ink">
+                      {reset.recoveryContact || "Not set"}
+                    </p>
+                    <p className="mt-2 text-xs text-muted">
+                      Requested {resetRequestDate(reset.createdAt)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => issueTemporaryPin(reset)}
+                      disabled={Boolean(issuingResetId)}
+                      className="mt-3 h-10 w-full rounded-ui border border-line px-4 text-sm font-semibold transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {issuingResetId === reset.id
+                        ? "Issuing…"
+                        : "Issue temporary password"}
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-6 border-t border-line pt-6">
+              <p className="text-sm font-semibold">Reset manager access</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                The next person to choose Manager will set a new manager PIN.
               </p>
+              <form onSubmit={resetManagerCode} className="mt-4 flex flex-col gap-3">
+                <AuthField
+                  label="Username"
+                  value={managerResetUsername}
+                  onChange={(event) => setManagerResetUsername(event.target.value)}
+                  autoComplete="off"
+                />
+                {managerResetError && (
+                  <p className="text-sm text-danger">{managerResetError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={managerResetBusy || !passcode.trim() || !managerResetUsername.trim()}
+                  className="h-12 w-full rounded-ui bg-brand font-semibold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {managerResetBusy ? "Resetting…" : "Reset manager access"}
+                </button>
+              </form>
+              {issuedManagerReset && (
+                <div className="mt-4 rounded-ui border border-line bg-soft p-4">
+                  <p className="text-sm font-semibold">
+                    Manager access reset for @{issuedManagerReset.username}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
+                    Do this only with the real manager present.
+                  </p>
+                </div>
+              )}
             </div>
-          )}
-        </section>
-        </section>
+          </div>
+        </details>
       </div>
     </main>
   );
