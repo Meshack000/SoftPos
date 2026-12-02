@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BackButton from "@/components/BackButton";
 import PasswordInput from "@/components/PasswordInput";
 import RoleSwitch from "@/components/RoleSwitch";
 import useVendorSession from "@/lib/useVendorSession";
@@ -84,7 +85,10 @@ export default function IdentityPage() {
   const status = editing === "name" ? nameStatus : usernameStatus;
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8">
-      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <BackButton fallbackHref="/profile" />
+        <RoleSwitch />
+      </div>
       <h1 className="text-2xl font-bold">Shop name and username</h1>
       <div className="mt-6 flex flex-col gap-4">
         {[

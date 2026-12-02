@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Keypad from "@/components/Keypad";
+import BackButton from "@/components/BackButton";
 import { NETWORKS, normalizePhone, detectNetwork } from "@/lib/phone";
 import {
   AlertCircleIcon,
@@ -228,16 +229,28 @@ export default function BuyerPage() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:max-w-6xl xl:px-12 xl:py-10">
-      <header className="mb-8 flex items-center justify-between border-b border-line pb-4 xl:hidden">
-        <BrandLogo className="w-28" />
+      <header className="mb-8 flex items-center justify-between gap-3 border-b border-line pb-4 xl:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <BackButton variant="icon" fallbackHref="" label="Go back" />
+          <BrandLogo className="w-28" />
+        </div>
         <span className="flex items-center gap-1.5 text-sm text-muted">
           <LockIcon className="h-4 w-4" />
           Secure payment
         </span>
       </header>
 
-      <header className="hidden xl:flex xl:items-center xl:justify-between xl:border-b xl:border-line xl:pb-8">
-        <BrandLogo className="w-36" />
+      <header className="hidden xl:flex xl:items-center xl:justify-between xl:gap-3 xl:border-b xl:border-line xl:pb-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <BackButton
+            variant="icon"
+            fallbackHref=""
+            label="Go back"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition hover:bg-soft hover:text-ink"
+            iconClassName="h-5 w-5"
+          />
+          <BrandLogo className="w-36" />
+        </div>
         <span className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-muted">
           <LockIcon className="h-4 w-4 text-brand" />
           Secure payment

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BackButton from "@/components/BackButton";
 import PasswordInput from "@/components/PasswordInput";
 import useVendorSession from "@/lib/useVendorSession";
 import RoleSwitch from "@/components/RoleSwitch";
@@ -31,7 +32,10 @@ export default function ChangePasswordPage() {
 
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-8">
-      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <BackButton fallbackHref="/profile" />
+        <RoleSwitch />
+      </div>
       <section className="rounded-2xl border border-line p-5">
         <h1 className="text-2xl font-bold">Change password</h1>
         {saved ? (
