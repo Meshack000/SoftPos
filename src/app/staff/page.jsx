@@ -6,8 +6,9 @@ import useVendorSession from "@/lib/useVendorSession";
 import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
 import BackButton from "@/components/BackButton";
-import { BackIcon, ClockIcon, FingerprintIcon, HelpCircleIcon, LogoutIcon, ShieldIcon, ChevronRightIcon } from "@/components/Icons";
+import { BackIcon, ClockIcon, FingerprintIcon, HelpCircleIcon, LogoutIcon, ShieldIcon, SunIcon, ChevronRightIcon } from "@/components/Icons";
 import RoleSwitch from "@/components/RoleSwitch";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function StaffPage() {
   const session = useVendorSession("staff");
@@ -68,6 +69,20 @@ export default function StaffPage() {
         <section>
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><ClockIcon className="h-5 w-5 text-brand" />Recent transactions</h2>
           <TransactionList items={items} />
+        </section>
+        <section className="rounded-2xl border border-line bg-surface">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                <SunIcon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-bold">Appearance</p>
+                <p className="text-sm text-muted">Choose light or dark mode</p>
+              </div>
+            </div>
+            <ThemeToggle labels />
+          </div>
         </section>
         <section className="mt-2 border-t border-line pt-4 text-muted">
           <Link href="/biometrics" className="mb-3 flex items-center gap-3 rounded-2xl border border-line p-4">

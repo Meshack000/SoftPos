@@ -18,7 +18,7 @@ const DEFAULT_NAV = [
   { id: "help", label: "Help", href: "/help", Icon: HelpCircleIcon },
 ];
 
-export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
+export function DesktopSidebar({ items = DEFAULT_NAV, active, showTheme = true }) {
   return (
     <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-20 xl:flex xl:w-[264px] xl:flex-col xl:border-r xl:border-line xl:bg-surface xl:px-6 xl:py-8">
       <Link
@@ -70,9 +70,11 @@ export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
         </p>
       </div>
 
-      <div className="mt-4 flex justify-center">
-        <ThemeToggle />
-      </div>
+      {showTheme && (
+        <div className="mt-4 flex justify-center">
+          <ThemeToggle />
+        </div>
+      )}
     </aside>
   );
 }

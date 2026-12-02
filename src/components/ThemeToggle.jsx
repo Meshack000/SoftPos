@@ -5,7 +5,7 @@ import { MoonIcon, SunIcon } from "@/components/Icons";
 
 export const THEME_KEY = "softpos_theme";
 
-export default function ThemeToggle({ className = "" }) {
+export default function ThemeToggle({ className = "", labels = false }) {
   const [theme, setTheme] = useState("light");
 
   useEffect(() => {
@@ -25,8 +25,14 @@ export default function ThemeToggle({ className = "" }) {
     }
   }
 
-  const buttonClass =
-    "grid h-8 w-8 place-items-center rounded-full transition-colors";
+  const buttonClass = labels
+    ? "flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold transition-colors"
+    : "grid h-8 w-8 place-items-center rounded-full transition-colors";
+
+  const options = [
+    { id: "light", label: "Light", Icon: SunIcon },
+    { id: "dark", label: "Dark", Icon: MoonIcon },
+  ];
 
   return (
     <div
@@ -34,34 +40,27 @@ export default function ThemeToggle({ className = "" }) {
       aria-label="Colour theme"
       className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface p-1 ${className}`}
     >
-      <button
-        type="button"
-        aria-label="Light mode"
-        aria-pressed={theme === "light"}
-        title="Light mode"
-        onClick={() => select("light")}
-        className={`${buttonClass} ${
-          theme === "light"
-            ? "bg-soft text-ink"
-            : "text-muted hover:text-ink"
-        }`}
-      >
-        <SunIcon className="h-4 w-4" />
-      </button>
-      <button
-        type="button"
-        aria-label="Dark mode"
-        aria-pressed={theme === "dark"}
-        title="Dark mode"
-        onClick={() => select("dark")}
-        className={`${buttonClass} ${
-          theme === "dark"
-            ? "bg-soft text-brand"
-            : "text-muted hover:text-ink"
-        }`}
-      >
-        <MoonIcon className="h-4 w-4" />
-      </button>
+      {options.map(({ id, label, Icon }) => {
+        const active = theme === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-label={`${label} mode`}
+            aria-pressed={active}
+            title={`${label} mode`}
+            onClick={() => select(id)}
+            className={`${buttonClass} ${
+              active
+                ? "bg-soft text-brand"
+                : "text-muted hover:text-ink"
+            }`}
+          >
+            <Icon className="h-4 w-4" />
+            {labels && label}
+          </button>
+        );
+      })}
     </div>
   );
 }

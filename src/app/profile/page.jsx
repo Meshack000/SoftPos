@@ -6,15 +6,107 @@ import PasswordInput from "@/components/PasswordInput";
 import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
 import BackButton from "@/components/BackButton";
+import ThemeToggle from "@/components/ThemeToggle";
 import { DesktopSidebar } from "@/components/Desktop";
 import {
-  CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, HelpCircleIcon, UserIcon,
-  HomeIcon, KeyIcon, LogoutIcon, MailIcon, ReceiptIcon, SettingsIcon,
-  ShieldIcon, UsersIcon, WalletIcon, CheckIcon, FingerprintIcon,
+  ArrowDownIcon, CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, FingerprintIcon,
+  HelpCircleIcon, HomeIcon, KeyIcon, LogoutIcon, MailIcon, ReceiptIcon, SettingsIcon,
+  ShieldIcon, SunIcon, UserIcon, UsersIcon, WalletIcon,
 } from "@/components/Icons";
 import useVendorSession from "@/lib/useVendorSession";
 import RoleSwitch from "@/components/RoleSwitch";
 import { NETWORKS } from "@/lib/phone";
+
+const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "success", label: "Successful" },
+  { id: "pending", label: "Pending" },
+  { id: "failed", label: "Failed" },
+];
+
+function SettingsGroup({ title, children }) {
+  return (
+    <section>
+      <h2 className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-muted">{title}</h2>
+      <div className="mt-2 divide-y divide-line/70 overflow-hidden rounded-2xl border border-line bg-surface">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function SettingsRow({ href, onClick, Icon, title, subtitle, danger = false, right }) {
+  const content = (
+    <>
+      <span
+        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
+          danger ? "bg-danger/10 text-danger" : "bg-soft text-brand"
+        }`}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block text-sm font-semibold ${danger ? "text-danger" : ""}`}>
+          {title}
+        </span>
+        {subtitle && <span className="mt-0.5 block text-xs text-muted">{subtitle}</span>}
+      </span>
+      {right ?? <ChevronRightIcon className="h-5 w-5 shrink-0 text-muted" />}
+    </>
+  );
+
+  const className =
+    "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-soft/60";
+
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {content}
+      </Link>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={className}>
+        {content}
+      </button>
+    );
+  }
+
+  return <div className="flex w-full items-center gap-3 px-4 py-3.5 text-left">{content}</div>;
+}
+
+function QuickAction({ label, hint, Icon, href, onClick }) {
+  const className =
+    "group flex items-center gap-3 rounded-2xl border border-line/70 bg-page/60 p-3.5 text-left transition hover:border-brand/30 hover:bg-soft";
+
+  const content = (
+    <>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft text-brand transition group-hover:bg-brand group-hover:text-on-brand">
+        <Icon className="h-5 w-5" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-sm font-semibold">{label}</span>
+        <span className="block text-xs text-muted">{hint}</span>
+      </span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" onClick={onClick} className={className}>
+      {content}
+    </button>
+  );
+}
 
 export default function ProfilePage() {
   const session = useVendorSession("manager");
@@ -22,6 +114,7 @@ export default function ProfilePage() {
   const [items, setItems] = useState([]);
   const [today, setToday] = useState({ count: 0, total: 0 });
   const [plan, setPlan] = useState("");
+  const [filter, setFilter] = useState("all");
   const [editing, setEditing] = useState(false);
   const [phone, setPhone] = useState("");
   const [confirmPhone, setConfirmPhone] = useState("");
@@ -51,9 +144,34 @@ export default function ProfilePage() {
     return () => { activeLoad = false; clearInterval(interval); };
   }, [session.ready]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [active]);
+
   if (!session.ready || !session.profile) return null;
   const profile = session.profile;
+  const isPremium = (plan || profile.plan) === "premium";
+  const networkLabel = NETWORKS[profile.payoutNetwork]?.label || profile.payoutNetwork || "Mobile money";
 
+  const greeting =
+    new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
+
+  const filteredItems =
+    filter === "all" ? items : items.filter((item) => item.status === filter);
+
+  const counts = items.reduce(
+    (result, item) => {
+      result[item.status] = (result[item.status] || 0) + 1;
+      return result;
+    },
+    { success: 0, pending: 0, failed: 0 }
+  );
+
+  const navItems = [
+    { id: "home", label: "Home", Icon: HomeIcon, onClick: () => setActive("home") },
+    { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => setActive("transactions") },
+    { id: "settings", label: "Settings", Icon: SettingsIcon, onClick: () => setActive("settings") },
+  ];
 
   async function savePayout(event) {
     event.preventDefault();
@@ -105,170 +223,431 @@ export default function ProfilePage() {
     setEditing(true);
   }
 
-  const networkLabel = NETWORKS[profile.payoutNetwork]?.label || profile.payoutNetwork;
+  function openSettings() {
+    setEditing(false);
+    setActive("settings");
+  }
+
+  function generateCardLink() {
+    setCardLink(`${window.location.origin}/v/${profile.slug}`);
+  }
+
+  async function copyCardLink() {
+    await navigator.clipboard.writeText(cardLink).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
 
   return (
-    <main className="min-h-screen px-5 pb-24 pt-5 xl:ml-[264px] xl:px-12 xl:pb-12 xl:pt-10">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <BackButton fallbackHref="/" />
-        <RoleSwitch />
-      </div>
-      <DesktopSidebar active={active} items={[
-        { id: "home", label: "Home", Icon: HomeIcon, onClick: () => setActive("home") },
-        { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => setActive("transactions") },
-        { id: "settings", label: "Settings", Icon: SettingsIcon, onClick: () => setActive("settings") },
-      ]} />
-      <header className="flex items-center gap-3">
-        <button type="button" onClick={() => logoInput.current?.click()} className="relative h-14 w-14 rounded-full" aria-label="Change shop logo">
-          {profile.logo ? <img src={profile.logo} alt="" className="h-14 w-14 rounded-full object-cover" /> :
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-on-brand">{profile.name?.charAt(0).toUpperCase()}</span>}
-          <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand"><CameraIcon className="h-4 w-4" /></span>
-        </button>
-        <input ref={logoInput} type="file" accept="image/*" onChange={uploadLogo} className="hidden" />
-        <div>
-          <h1 className="text-lg font-bold">{profile.name}</h1>
-          {profile.username && <p className="text-sm text-muted">@{profile.username}</p>}
-          <span className="mt-1 inline-block rounded-full border border-line px-2 py-0.5 text-xs font-bold">{profile.plan === "premium" ? "Premium" : "Free"}</span>
-        </div>
-      </header>
-      {logoError && <p className="mt-4 text-sm text-danger">{logoError}</p>}
+    <main className="min-h-screen bg-page pb-28 xl:ml-[264px] xl:pb-0">
+      <DesktopSidebar active={active} items={navItems} showTheme={false} />
 
-      {active === "home" && (
-        <div className="mt-6 flex flex-col gap-6">
-          <section className="rounded-2xl bg-brand p-5 text-on-brand">
-            <p className="text-sm text-on-brand/80">Payout number</p>
-            <p className="mt-2 text-2xl font-bold">{profile.payoutMasked}</p>
-            <span className="mt-2 inline-block rounded-full bg-white/20 px-2 py-0.5 text-xs">{networkLabel}</span>
-          </section>
-          <SalesCard today={today} items={items} />
-          <section>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Recent transactions</h2>
-              <button type="button" onClick={() => setActive("transactions")} className="rounded-full bg-soft px-3 py-1 text-sm font-bold text-brand">See all</button>
-            </div>
-            <TransactionList items={items} />
-          </section>
-          <section>
-            <h2 className="mb-3 text-lg font-bold">Quick actions</h2>
-            <div className="grid grid-cols-4 gap-3">
-              {[
-                ["Staff page", "/staff", UsersIcon],
-                ["History", null, ReceiptIcon],
-                ["Payout", null, WalletIcon],
-                ["Premium", "/premium", CrownIcon],
-              ].map(([label, href, Icon]) => href ? (
-                <Link key={label} href={href} className="flex flex-col items-center gap-2 text-center">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand"><Icon className="h-6 w-6" /></span>
-                  <span className="text-xs">{label}</span>
-                </Link>
+      <div className="mx-auto w-full max-w-6xl px-5 pt-5 sm:px-8 xl:px-12 xl:pt-10">
+        <div className="flex items-center justify-between gap-3">
+          <BackButton fallbackHref="/terminal" label="Back" variant="icon" />
+          <RoleSwitch />
+        </div>
+
+        <header className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <button
+              type="button"
+              onClick={() => logoInput.current?.click()}
+              className="group relative h-16 w-16 shrink-0 rounded-2xl"
+              aria-label="Change shop logo"
+            >
+              {profile.logo ? (
+                <img src={profile.logo} alt="" className="h-16 w-16 rounded-2xl object-cover" />
               ) : (
-                <button key={label} type="button" onClick={label === "Payout" ? openPayout : () => setActive("transactions")} className="flex flex-col items-center gap-2 text-center">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-soft text-brand"><Icon className="h-6 w-6" /></span>
-                  <span className="text-xs">{label}</span>
+                <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand text-2xl font-bold text-on-brand">
+                  {profile.name?.charAt(0).toUpperCase() || "V"}
+                </span>
+              )}
+              <span className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand shadow-sm transition group-hover:border-brand/40">
+                <CameraIcon className="h-3.5 w-3.5" />
+              </span>
+            </button>
+            <input ref={logoInput} type="file" accept="image/*" onChange={uploadLogo} className="hidden" />
+
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+                {greeting}
+              </p>
+              <h1 className="truncate text-2xl font-bold tracking-tight xl:text-3xl">
+                {profile.name}
+              </h1>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                {profile.username && <span className="truncate">@{profile.username}</span>}
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    isPremium ? "bg-gold/10 text-gold" : "bg-soft text-muted"
+                  }`}
+                >
+                  {isPremium && <CrownIcon className="h-3 w-3" />}
+                  {isPremium ? "Premium" : "Free plan"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {logoError && <p className="mt-4 text-sm text-danger">{logoError}</p>}
+
+        {active === "home" && (
+          <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)] xl:items-start">
+            <div className="xl:col-start-1 xl:row-start-1">
+              <SalesCard today={today} items={items} />
+            </div>
+
+            <section className="rounded-3xl border border-line bg-surface p-5 xl:col-start-2 xl:row-start-1">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold">Quick actions</h2>
+                <span className="text-xs font-semibold text-muted">Shortcuts</span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <QuickAction label="Staff page" hint="Manage access" Icon={UsersIcon} href="/staff" />
+                <QuickAction label="History" hint="All payments" Icon={ReceiptIcon} onClick={() => setActive("transactions")} />
+                <QuickAction label="Payout" hint="Edit number" Icon={WalletIcon} onClick={openPayout} />
+                <QuickAction label="Plans" hint={isPremium ? "Manage plan" : "Upgrade"} Icon={CrownIcon} href="/premium" />
+              </div>
+            </section>
+
+            <section className="xl:col-start-1 xl:row-start-2">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold">Recent activity</h2>
+                <button
+                  type="button"
+                  onClick={() => setActive("transactions")}
+                  className="text-sm font-semibold text-brand hover:underline"
+                >
+                  See all
+                </button>
+              </div>
+              <TransactionList items={items.slice(0, 6)} />
+            </section>
+
+            <section className="rounded-3xl border border-line bg-surface p-5 xl:col-start-2 xl:row-start-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">
+                    Payout number
+                  </p>
+                  <p className="mt-2 truncate text-xl font-bold tracking-tight">
+                    {profile.payoutMasked || "Not set"}
+                  </p>
+                  <span className="mt-2 inline-flex rounded-full bg-soft px-2.5 py-1 text-xs font-semibold text-brand">
+                    {networkLabel}
+                  </span>
+                </div>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft text-brand">
+                  <WalletIcon className="h-5 w-5" />
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={openPayout}
+                className="mt-4 flex w-full items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-semibold transition hover:bg-soft"
+              >
+                Edit payout details
+                <ChevronRightIcon className="h-4 w-4 text-muted" />
+              </button>
+            </section>
+
+            <section className="rounded-3xl border border-line bg-surface p-5 xl:col-start-2 xl:row-start-3">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gold/10 text-gold">
+                  <CrownIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold">
+                    Vendor Pay {isPremium ? "Premium" : "Free"}
+                  </p>
+                  <p className="text-xs text-muted">
+                    {isPremium ? "All tools are unlocked." : "Unlock more tools for your shop."}
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/premium"
+                className="mt-4 flex h-11 w-full items-center justify-center rounded-xl border border-line text-sm font-semibold transition hover:bg-soft"
+              >
+                {isPremium ? "Manage plan" : "See plans"}
+              </Link>
+            </section>
+          </div>
+        )}
+
+        {active === "transactions" && (
+          <div className="mx-auto mt-8 w-full max-w-4xl">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight">Transactions</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Every payment taken with your card, in one place.
+                </p>
+              </div>
+              <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted">
+                <ArrowDownIcon className="h-3.5 w-3.5 text-brand" />
+                {counts.success} successful
+              </div>
+            </div>
+
+            <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+              {FILTERS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setFilter(option.id)}
+                  aria-pressed={filter === option.id}
+                  className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    filter === option.id
+                      ? "bg-brand text-on-brand"
+                      : "border border-line bg-surface text-muted hover:text-ink"
+                  }`}
+                >
+                  {option.label}
+                  {option.id !== "all" && (
+                    <span className="ml-1.5 text-xs opacity-70">{counts[option.id] || 0}</span>
+                  )}
                 </button>
               ))}
             </div>
-          </section>
-        </div>
-      )}
 
-      {active === "transactions" && (
-        <section className="mt-6">
-          <h2 className="mb-4 text-xl font-bold">Transactions</h2>
-          <TransactionList items={items} />
-        </section>
-      )}
-
-      {active === "settings" && (
-        <div className="mt-6 flex flex-col gap-4">
-          <section className="rounded-2xl border border-line p-5">
-            <h2 className="text-lg font-bold">Shop</h2>
-            <p className="mt-3 text-sm text-muted">Payout number</p>
-            <p className="font-bold">{profile.payoutMasked}</p>
-            {editing ? (
-              <form onSubmit={savePayout} className="mt-4 flex flex-col gap-3">
-                <input className="rounded-2xl border border-line px-4 py-3" placeholder="New MoMo number" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                <input className="rounded-2xl border border-line px-4 py-3" placeholder="Type it again" value={confirmPhone} onChange={(e) => setConfirmPhone(e.target.value)} />
-                <select className="rounded-2xl border border-line px-4 py-3" value={network} onChange={(e) => setNetwork(e.target.value)}>
-                  {Object.entries(NETWORKS).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
-                </select>
-                <PasswordInput inputMode="numeric" maxLength={4} placeholder="Manager PIN" value={shopPin} onChange={(e) => setShopPin(e.target.value)} />
-                {formError && <p className="text-sm text-danger">{formError}</p>}
-                <button type="submit" className="h-12 rounded-ui bg-brand font-bold text-on-brand">Save</button>
-              </form>
-            ) : <button type="button" onClick={() => setEditing(true)} className="mt-3 text-sm font-bold text-brand">Edit payout number</button>}
-            {success && <p className="mt-3 text-sm text-brand">{success}</p>}
-            <div className="mt-5 border-t border-line pt-4">
-              <p className="text-sm text-muted">Logo</p>
-              <button type="button" onClick={() => logoInput.current?.click()} className="mt-2 font-bold text-brand">Change logo</button>
+            <div className="mt-5">
+              <TransactionList
+                items={filteredItems}
+                emptyLabel={
+                  filter === "all"
+                    ? "Payments taken with your card will show up here."
+                    : `No ${FILTERS.find((option) => option.id === filter)?.label.toLowerCase()} payments yet.`
+                }
+              />
             </div>
-            <Link href="/profile/identity" className="mt-4 flex items-center gap-3 rounded-2xl border border-line p-4">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-soft text-brand"><UserIcon className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1"><span className="block font-bold">Shop name and username</span><span className="block text-sm text-muted">Change how your shop appears and how staff sign in</span></span>
-              <ChevronRightIcon className="h-5 w-5" />
-            </Link>
-          </section>
+          </div>
+        )}
 
-          <section className="rounded-2xl border border-line p-5">
-            <h2 className="text-lg font-bold">Card</h2>
-            {!cardLink ? (
-              <button type="button" onClick={() => setCardLink(`${window.location.origin}/v/${profile.slug}`)} className="mt-4 h-12 w-full rounded-ui bg-brand font-bold text-on-brand">Generate link</button>
-            ) : (
-              <>
-                <div className="mt-4 flex items-center gap-2 rounded-2xl border border-line p-3">
-                  <p className="min-w-0 flex-1 break-all">{cardLink}</p>
-                  <button type="button" onClick={async () => { await navigator.clipboard.writeText(cardLink).catch(() => {}); setCopied(true); }} className="shrink-0 text-brand"><CopyIcon className="h-5 w-5" /></button>
+        {active === "settings" && (
+          <div className="mx-auto mt-8 w-full max-w-3xl">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">Settings</h2>
+              <p className="mt-1 text-sm text-muted">
+                Manage your shop, security and preferences.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-6">
+              <SettingsGroup title="Appearance">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                      <SunIcon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">Theme</p>
+                      <p className="text-xs text-muted">Choose light or dark mode</p>
+                    </div>
+                  </div>
+                  <ThemeToggle labels />
                 </div>
-                {copied && <p className="mt-2 text-sm text-brand">Copied</p>}
-                <p className="mt-3 text-sm text-muted">This link never changes. If you change your payout number, the same card keeps working.</p>
-              </>
-            )}
-          </section>
+              </SettingsGroup>
 
-          <section className="rounded-2xl border border-line p-5">
-            <h2 className="text-lg font-bold">Staff</h2>
-            <Link href="/staff" className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-soft text-brand"><UsersIcon className="h-5 w-5" /></span>
-              <span className="flex-1 font-bold">View staff page</span><ChevronRightIcon className="h-5 w-5" />
-            </Link>
-          </section>
+              <SettingsGroup title="Shop">
+                <SettingsRow
+                  Icon={WalletIcon}
+                  title="Payout number"
+                  subtitle={profile.payoutMasked ? `${profile.payoutMasked} · ${networkLabel}` : "Add where you get paid"}
+                  onClick={() => setEditing(true)}
+                />
+                <SettingsRow
+                  Icon={CameraIcon}
+                  title="Shop logo"
+                  subtitle={profile.logo ? "Tap to replace your logo" : "Add a logo to your profile"}
+                  onClick={() => logoInput.current?.click()}
+                />
+                <SettingsRow
+                  Icon={UserIcon}
+                  title="Shop name and username"
+                  subtitle="How your shop appears and how staff sign in"
+                  href="/profile/identity"
+                />
+              </SettingsGroup>
 
-          <section className="rounded-2xl border border-line p-5">
-            <h2 className="text-lg font-bold">Security</h2>
-            {[
-              ["/profile/pin", ShieldIcon, "Change password", "Staff sign in with this password"],
-              ["/profile/manager-code", KeyIcon, "Change manager PIN", "Only you should know it"],
-              ["/profile/recovery", MailIcon, "Recovery contact", "Used to confirm it is you"],
-              ["/biometrics", FingerprintIcon, "Fingerprint and Face ID", "Sign in faster on this phone"],
-            ].map(([href, Icon, title, subtitle]) => (
-              <Link key={href} href={href} className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-soft text-brand"><Icon className="h-5 w-5" /></span>
-                <span className="min-w-0 flex-1"><span className="block font-bold">{title}</span><span className="block text-sm text-muted">{subtitle}</span></span>
-                <ChevronRightIcon className="h-5 w-5" />
-              </Link>
-            ))}
-            <p className="mt-4 text-sm text-muted">You are signed out automatically after 2 hours of inactivity.</p>
-            <Link href="/help" className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-4">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-soft text-brand"><HelpCircleIcon className="h-5 w-5" /></span>
-              <span className="flex-1 font-bold">Help</span><ChevronRightIcon className="h-5 w-5" />
-            </Link>
-          </section>
+              {editing && (
+                <section className="rounded-2xl border border-line bg-surface">
+                  <div className="flex items-center justify-between gap-3 px-4 pt-4">
+                    <h2 className="text-sm font-bold">Payout details</h2>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(false)}
+                      className="text-sm font-semibold text-muted hover:text-ink"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                  <form onSubmit={savePayout} className="grid gap-3 p-4">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+                        New MoMo number
+                        <input
+                          inputMode="tel"
+                          className="h-11 w-full rounded-xl border border-line bg-page px-3.5 text-sm font-normal"
+                          placeholder="024 000 0000"
+                          value={phone}
+                          onChange={(event) => setPhone(event.target.value)}
+                        />
+                      </label>
+                      <label className="flex flex-col gap-1.5 text-sm font-semibold">
+                        Type it again
+                        <input
+                          inputMode="tel"
+                          className="h-11 w-full rounded-xl border border-line bg-page px-3.5 text-sm font-normal"
+                          placeholder="024 000 0000"
+                          value={confirmPhone}
+                          onChange={(event) => setConfirmPhone(event.target.value)}
+                        />
+                      </label>
+                    </div>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">
+                      Network
+                      <select
+                        className="h-11 w-full rounded-xl border border-line bg-page px-3.5 text-sm font-normal"
+                        value={network}
+                        onChange={(event) => setNetwork(event.target.value)}
+                      >
+                        {Object.entries(NETWORKS).map(([key, item]) => (
+                          <option key={key} value={key}>{item.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex flex-col gap-1.5 text-sm font-semibold">
+                      Manager PIN
+                      <PasswordInput
+                        inputMode="numeric"
+                        maxLength={4}
+                        placeholder="4-digit PIN"
+                        value={shopPin}
+                        onChange={(event) => setShopPin(event.target.value)}
+                      />
+                    </label>
+                    {formError && <p className="text-sm text-danger">{formError}</p>}
+                    {success && <p className="text-sm text-brand">{success}</p>}
+                    <button type="submit" className="h-11 rounded-xl bg-brand font-bold text-on-brand">
+                      Save payout details
+                    </button>
+                  </form>
+                </section>
+              )}
 
-          <section className="rounded-2xl border border-line p-5">
-            <h2 className="text-lg font-bold">Account</h2>
-            <button type="button" onClick={session.signOut} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-line font-bold">
-              <LogoutIcon className="h-5 w-5" /> Sign out
-            </button>
-          </section>
+              <SettingsGroup title="Card">
+                <div className="px-4 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft text-brand">
+                      <ReceiptIcon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">Payment card link</p>
+                      <p className="text-xs text-muted">
+                        Share this link with customers — it never changes.
+                      </p>
+                    </div>
+                  </div>
+
+                  {!cardLink ? (
+                    <button
+                      type="button"
+                      onClick={generateCardLink}
+                      className="mt-3 h-11 w-full rounded-xl bg-brand font-bold text-on-brand"
+                    >
+                      Generate card link
+                    </button>
+                  ) : (
+                    <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-page p-2 pl-3.5">
+                      <p className="min-w-0 flex-1 break-all text-sm">{cardLink}</p>
+                      <button
+                        type="button"
+                        onClick={copyCardLink}
+                        aria-label="Copy card link"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-brand transition hover:bg-soft"
+                      >
+                        <CopyIcon className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                  {copied && <p className="mt-2 text-xs font-semibold text-brand">Link copied</p>}
+                </div>
+              </SettingsGroup>
+
+              <SettingsGroup title="Team">
+                <SettingsRow
+                  Icon={UsersIcon}
+                  title="Staff page"
+                  subtitle="See what your staff can access"
+                  href="/staff"
+                />
+              </SettingsGroup>
+
+              <SettingsGroup title="Security">
+                <SettingsRow Icon={ShieldIcon} title="Change password" subtitle="Staff sign in with this password" href="/profile/pin" />
+                <SettingsRow Icon={KeyIcon} title="Change manager PIN" subtitle="Only you should know it" href="/profile/manager-code" />
+                <SettingsRow Icon={MailIcon} title="Recovery contact" subtitle="Used to confirm it is you" href="/profile/recovery" />
+                <SettingsRow Icon={FingerprintIcon} title="Fingerprint and Face ID" subtitle="Sign in faster on this phone" href="/biometrics" />
+              </SettingsGroup>
+
+              <SettingsGroup title="Support">
+                <SettingsRow Icon={HelpCircleIcon} title="Help centre" subtitle="Answers to common questions" href="/help" />
+              </SettingsGroup>
+
+              <section className="rounded-2xl border border-line bg-surface p-4">
+                <button
+                  type="button"
+                  onClick={session.signOut}
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-danger/30 font-bold text-danger transition hover:bg-danger/10"
+                >
+                  <LogoutIcon className="h-5 w-5" />
+                  Sign out
+                </button>
+                <p className="mt-3 text-center text-xs text-muted">
+                  You are signed out automatically after 2 hours of inactivity.
+                </p>
+              </section>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <nav
+        aria-label="Dashboard"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur xl:hidden"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+          {[
+            ["home", "Home", HomeIcon],
+            ["transactions", "Transactions", ReceiptIcon],
+            ["settings", "Settings", SettingsIcon],
+          ].map(([id, label, Icon]) => {
+            const selected = active === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => { setEditing(false); setActive(id); }}
+                aria-current={selected ? "page" : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold transition ${
+                  selected ? "text-brand" : "text-muted hover:text-ink"
+                }`}
+              >
+                <span
+                  className={`grid h-8 w-14 place-items-center rounded-full transition ${
+                    selected ? "bg-brand/10" : ""
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                {label}
+              </button>
+            );
+          })}
         </div>
-      )}
-
-      <nav className="fixed bottom-0 left-0 right-0 grid grid-cols-3 border-t border-line bg-surface p-2 xl:hidden">
-        {[["home", "Home", HomeIcon], ["transactions", "Transactions", ReceiptIcon], ["settings", "Settings", SettingsIcon]].map(([id, label, Icon]) => (
-          <button key={id} type="button" onClick={() => setActive(id)} className={`flex min-h-14 flex-col items-center justify-center rounded-2xl ${active === id ? "font-bold text-brand" : "text-muted"}`}>
-            <Icon className="h-5 w-5" /><span className="text-xs">{label}</span>
-          </button>
-        ))}
       </nav>
     </main>
   );

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldIcon, UserIcon } from "@/components/Icons";
-import ThemeToggle from "@/components/ThemeToggle";
 
 export default function RoleSwitch({ className = "" }) {
   const [role, setRole] = useState("");
@@ -45,7 +44,6 @@ export default function RoleSwitch({ className = "" }) {
 
   return (
     <div className={`flex max-w-full flex-wrap items-center justify-end gap-2 ${className}`}>
-      <ThemeToggle />
       {role === "manager" && (
         <nav
           aria-label="Switch signed-in role"
