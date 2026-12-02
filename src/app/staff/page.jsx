@@ -84,4 +84,10 @@ export default function StaffPage() {
             </Link>
           )}
           <button type="button" onClick={session.signOut} className="flex min-h-12 w-full items-center gap-3">
-            <LogoutIcon className="h-5 w-5" /><span className="font-bold">Sign out</sp
+            <LogoutIcon className="h-5 w-5" /><span className="font-bold">Sign out</span>
+          </button>
+        </section>
+      </div>
+    </main>
+  );
+}
