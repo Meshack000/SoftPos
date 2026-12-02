@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import BackButton from "@/components/BackButton";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import ThemeToggle from "@/components/ThemeToggle";
 import {
-  BackIcon,
   CheckIcon,
   MailIcon,
   PhoneIcon,
@@ -12,20 +11,11 @@ import {
 import { SUPPORT } from "@/lib/support";
 
 export default function HelpPage() {
-  const router = useRouter();
-
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
       <DesktopSidebar active="help" />
       <div className="flex items-center justify-between xl:hidden">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted"
-        >
-          <BackIcon className="h-5 w-5" />
-          Back
-        </button>
+        <BackButton fallbackHref="/" />
         <ThemeToggle />
       </div>
 

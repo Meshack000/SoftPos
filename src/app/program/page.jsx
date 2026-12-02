@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { nfcSupported, writeCardLink, lockCard } from "@/lib/nfc";
 import { NETWORKS, normalizePhone, detectNetwork } from "@/lib/phone";
 import AuthField from "@/components/AuthField";
+import BackButton from "@/components/BackButton";
 import BrandLogo from "@/components/BrandLogo";
 import { DesktopSidebar } from "@/components/Desktop";
 import ThemeToggle from "@/components/ThemeToggle";
-import { AlertCircleIcon, BackIcon, CheckIcon } from "@/components/Icons";
+import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
 
 function resetRequestDate(value) {
   const date = new Date(value);
@@ -240,13 +240,12 @@ export default function Program() {
 
       <header className="flex w-full items-center justify-between gap-3 xl:hidden">
         <div className="flex min-w-0 items-center gap-2">
-          <Link
-            href="/"
-            aria-label="Back to overview"
+          <BackButton
+            variant="icon"
+            fallbackHref="/"
+            label="Back to overview"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition hover:bg-soft hover:text-ink"
-          >
-            <BackIcon className="h-5 w-5" />
-          </Link>
+          />
           <BrandLogo className="w-32" />
         </div>
         <ThemeToggle />

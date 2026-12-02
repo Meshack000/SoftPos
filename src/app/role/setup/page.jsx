@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BackButton from "@/components/BackButton";
 import PasswordInput from "@/components/PasswordInput";
 import ThemeToggle from "@/components/ThemeToggle";
 import useVendorSession from "@/lib/useVendorSession";
@@ -48,7 +49,8 @@ export default function ManagerSetupPage() {
 
   return (
     <main className="vp-bg-auth mx-auto min-h-screen max-w-md px-5 py-8">
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <BackButton fallbackHref="/role" />
         <ThemeToggle />
       </div>
       <section className="vp-panel">

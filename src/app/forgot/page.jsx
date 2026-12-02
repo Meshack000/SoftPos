@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import BackButton from "@/components/BackButton";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import ThemeToggle from "@/components/ThemeToggle";
-import { BackIcon, CheckIcon, MailIcon } from "@/components/Icons";
+import { CheckIcon, MailIcon } from "@/components/Icons";
 
 const inputClass =
   "mt-1 w-full rounded-ui border border-line bg-surface px-4 py-3 xl:py-4";
@@ -43,13 +44,7 @@ export default function ForgotPasswordPage() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-5 py-6 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
       <DesktopSidebar active="terminal" />
       <div className="flex items-center justify-between xl:hidden">
-        <Link
-          href="/terminal"
-          className="inline-flex items-center gap-1 self-start text-sm font-bold text-muted"
-        >
-          <BackIcon className="h-5 w-5" />
-          Back
-        </Link>
+        <BackButton fallbackHref="/terminal" />
         <ThemeToggle />
       </div>
 

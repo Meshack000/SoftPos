@@ -5,6 +5,7 @@ import Link from "next/link";
 import useVendorSession from "@/lib/useVendorSession";
 import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
+import BackButton from "@/components/BackButton";
 import { BackIcon, ClockIcon, FingerprintIcon, HelpCircleIcon, LogoutIcon, ShieldIcon, ChevronRightIcon } from "@/components/Icons";
 import RoleSwitch from "@/components/RoleSwitch";
 
@@ -39,7 +40,10 @@ export default function StaffPage() {
   const profile = session.profile;
   return (
     <main className="mx-auto min-h-screen max-w-md px-5 py-6">
-      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <BackButton fallbackHref="/" />
+        <RoleSwitch />
+      </div>
       <header className="flex items-center gap-3">
         {profile.logo ? (
           <img src={profile.logo} alt="" className="h-14 w-14 rounded-full object-cover" />
@@ -80,10 +84,4 @@ export default function StaffPage() {
             </Link>
           )}
           <button type="button" onClick={session.signOut} className="flex min-h-12 w-full items-center gap-3">
-            <LogoutIcon className="h-5 w-5" /><span className="font-bold">Sign out</span>
-          </button>
-        </section>
-      </div>
-    </main>
-  );
-}
+            <LogoutIcon className="h-5 w-5" /><span className="font-bold">Sign out</sp

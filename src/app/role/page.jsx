@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BackButton from "@/components/BackButton";
 import PasswordInput from "@/components/PasswordInput";
 import { ChevronRightIcon, ShieldIcon, UserIcon, BackIcon } from "@/components/Icons";
 import useVendorSession from "@/lib/useVendorSession";
@@ -53,7 +54,10 @@ export default function RolePage() {
 
   return (
     <main className="vp-bg-auth mx-auto min-h-screen max-w-md px-5 py-8">
-      <div className="mb-4 flex justify-end"><RoleSwitch /></div>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <BackButton fallbackHref="/terminal" />
+        <RoleSwitch />
+      </div>
       {step === "choose" ? (
         <>
           <h1 className="text-2xl font-bold">Who is signing in?</h1>
