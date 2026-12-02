@@ -46,8 +46,8 @@ export default function ManagerSetupPage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
-      <section className="rounded-2xl border border-line p-5">
+    <main className="vp-bg-auth mx-auto min-h-screen max-w-md px-5 py-8">
+      <section className="vp-panel">
         <h1 className="text-2xl font-bold">Set up manager access</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           You are the first manager of this shop. Choose your own manager PIN and a new password. The password is what your staff use to sign in, so tell them the new one.

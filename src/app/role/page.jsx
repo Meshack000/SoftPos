@@ -52,7 +52,7 @@ export default function RolePage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-md px-5 py-8">
+    <main className="vp-bg-auth mx-auto min-h-screen max-w-md px-5 py-8">
       <div className="mb-4 flex justify-end"><RoleSwitch /></div>
       {step === "choose" ? (
         <>
