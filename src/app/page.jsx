@@ -45,7 +45,6 @@ function VendorPaySplash() {
           height="86"
           className="vendor-pay-splash__logo"
         />
-        <p className="vendor-pay-splash__tagline">Payments, made simple</p>
       </div>
     </div>
   );
