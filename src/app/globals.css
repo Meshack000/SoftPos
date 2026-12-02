@@ -129,7 +129,7 @@ body {
     linear-gradient(158deg, #07482a 0%, #043a22 48%, #021f12 100%);
   animation:
     vendor-pay-splash-in 180ms ease both,
-    vendor-pay-splash-out 420ms ease 230ms forwards;
+    vendor-pay-splash-out 600ms ease 230ms forwards;
 }
 
 .splash-first .vendor-pay-splash {
@@ -178,7 +178,7 @@ body {
   align-items: center;
   gap: 1.4rem;
   padding: 0 1.5rem;
-  animation: vendor-pay-content-out 420ms ease 230ms forwards;
+  animation: vendor-pay-content-out 600ms ease 230ms forwards;
 }
 
 .vendor-pay-splash__mark-wrap {
