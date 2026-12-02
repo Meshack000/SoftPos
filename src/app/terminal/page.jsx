@@ -134,102 +134,125 @@ export default function Terminal() {
 
   return (
     <main className="vendor-login-screen">
-      <div className="vendor-login-brand" aria-label="Vendor Pay">
-        <img src="/vendor-pay-mark.png" alt="" />
-        <img src="/vendor-pay-logo.png" alt="Vendor Pay" />
-      </div>
+      <header className="vendor-login-topbar">
+        <div className="vendor-login-product">
+          <span className="vendor-login-product__mark">S</span>
+          <span>
+            <strong>SoftPOS</strong>
+            <small>Payments, made simple</small>
+          </span>
+        </div>
+        <div className="vendor-login-role-wrap">
+          <span>Switch User?</span>
+          <div className="vendor-login-role" aria-label="Choose account role">
+            <button
+              type="button"
+              aria-pressed={selectedRole === "manager"}
+              onClick={() => setSelectedRole("manager")}
+              className={selectedRole === "manager" ? "active" : ""}
+            >
+              <ShieldIcon />
+              Manager
+            </button>
+            <button
+              type="button"
+              aria-pressed={selectedRole === "staff"}
+              onClick={() => setSelectedRole("staff")}
+              className={selectedRole === "staff" ? "active" : ""}
+            >
+              <UserIcon />
+              Staff
+            </button>
+          </div>
+        </div>
+      </header>
 
-      <section className="vendor-login-card" aria-labelledby="vendor-login-title">
-        <div className="vendor-login-heading">
-          <p>WELCOME BACK</p>
-          <h1 id="vendor-login-title">Sign in</h1>
+      <div className="vendor-login-content">
+        <div className="vendor-login-brand" aria-label="Vendor Pay">
+          <img src="/vendor-pay-mark.png" alt="" />
         </div>
 
-        <div className="vendor-login-role" aria-label="Choose account role">
-          <button
-            type="button"
-            aria-pressed={selectedRole === "staff"}
-            onClick={() => setSelectedRole("staff")}
-            className={selectedRole === "staff" ? "active" : ""}
-          >
-            <UserIcon />
-            Staff
-          </button>
-          <button
-            type="button"
-            aria-pressed={selectedRole === "manager"}
-            onClick={() => setSelectedRole("manager")}
-            className={selectedRole === "manager" ? "active" : ""}
-          >
-            <ShieldIcon />
-            Manager
-          </button>
-        </div>
-
-        {timedOut && (
-          <p className="vendor-login-message">You were signed out after 2 hours of inactivity.</p>
-        )}
-
-        <form onSubmit={login} className="vendor-login-form">
-          <label>
-            <span>{selectedRole === "manager" ? "Manager name" : "Staff user name"}</span>
-            <input
-              value={usernameInput}
-              onChange={(event) => setUsernameInput(event.target.value)}
-              placeholder={selectedRole === "manager" ? "Manager username" : "Username or email"}
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoComplete="username"
-            />
-          </label>
-          <label>
-            <span>Password</span>
-            <PasswordInput
-              value={passwordInput}
-              onChange={(event) => setPasswordInput(event.target.value)}
-              placeholder="Enter your password"
-              autoComplete="current-password"
-            />
-          </label>
-
-          <div className="vendor-login-forgot">
-            <Link href="/forgot">Forgot password?</Link>
+        <section className="vendor-login-card" aria-labelledby="vendor-login-title">
+          <div className="vendor-login-heading">
+            <h1 id="vendor-login-title">welcome back</h1>
+            <p>sign in to continue</p>
           </div>
 
-          {loginError && (
-            <p className="vendor-login-error">
-              <AlertCircleIcon />
-              {loginError}
-            </p>
+          {timedOut && (
+            <p className="vendor-login-message">You were signed out after 2 hours of inactivity.</p>
           )}
 
-          <button
-            type="submit"
-            disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
-            className="vendor-login-submit"
-          >
-            {busy ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
+          <form onSubmit={login} className="vendor-login-form">
+            <label>
+              <span className="sr-only">{selectedRole === "manager" ? "Manager name" : "Staff user name"}</span>
+              <div className="vendor-login-field">
+                <UserIcon />
+                <input
+                  value={usernameInput}
+                  onChange={(event) => setUsernameInput(event.target.value)}
+                  placeholder={selectedRole === "manager" ? "Manager Name" : "Staff User Name"}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  autoComplete="username"
+                />
+              </div>
+            </label>
+            <label>
+              <span className="sr-only">Password</span>
+              <PasswordInput
+                value={passwordInput}
+                onChange={(event) => setPasswordInput(event.target.value)}
+                placeholder="Password"
+                autoComplete="current-password"
+                className="vendor-login-password"
+              />
+            </label>
 
-        {passkeyAvailable && (
-          <button
-            type="button"
-            onClick={biometricLogin}
-            disabled={biometricBusy}
-            className="vendor-login-passkey"
-          >
-            <FingerprintIcon />
-            {biometricBusy ? "Checking..." : "Sign in with Face ID"}
-          </button>
-        )}
+            <div className="vendor-login-forgot">
+              <Link href="/forgot">Forgot password?</Link>
+            </div>
 
-        <div className="vendor-login-footer">
-          <Link href="/help">Help</Link>
-          <span aria-hidden="true">|</span>
-          <Link href="/forgot">Create a profile</Link>
-        </div>
-      </section>
+            {loginError && (
+              <p className="vendor-login-error">
+                <AlertCircleIcon />
+                {loginError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
+              className="vendor-login-submit"
+            >
+              <span>{busy ? "Signing in..." : "Login"}</span>
+              <span className="vendor-login-submit__arrow" aria-hidden="true">→</span>
+            </button>
+          </form>
+
+          {passkeyAvailable && (
+            <button
+              type="button"
+              onClick={biometricLogin}
+              disabled={biometricBusy}
+              className="vendor-login-passkey"
+            >
+              <FingerprintIcon />
+              {biometricBusy ? "Checking..." : "Use Face ID Instead?"}
+            </button>
+          )}
+
+          <Link href="/forgot" className="vendor-login-profile">
+            <span aria-hidden="true">↑</span>
+            Create a Staff Profile
+          </Link>
+
+          <Link href="/help" className="vendor-login-help">Help?</Link>
+
+          <div className="vendor-login-wordmark" aria-label="Vendor Pay">
+            vendor Pay
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
