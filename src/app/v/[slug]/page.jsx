@@ -246,7 +246,6 @@ export default function BuyerPage() {
             variant="icon"
             fallbackHref=""
             label="Go back"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition hover:bg-soft hover:text-ink"
             iconClassName="h-5 w-5"
           />
           <BrandLogo className="w-36" />

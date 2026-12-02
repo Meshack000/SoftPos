@@ -12,7 +12,7 @@ export default function AppHeader({ children, backHref }) {
             variant="icon"
             fallbackHref={backHref}
             label="Back"
-            className="h-10 w-10 rounded-xl border border-line bg-surface text-muted transition hover:border-brand/30 hover:bg-soft hover:text-brand"
+            className="hover:border-brand/30 hover:bg-soft hover:text-brand"
             iconClassName="h-5 w-5"
           />
         )}

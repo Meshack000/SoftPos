@@ -244,7 +244,6 @@ export default function Program() {
             variant="icon"
             fallbackHref="/"
             label="Back to overview"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition hover:bg-soft hover:text-ink"
           />
           <BrandLogo className="w-32" />
         </div>
