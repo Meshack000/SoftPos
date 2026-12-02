@@ -8,6 +8,7 @@ import TransactionList from "@/components/TransactionList";
 import BackButton from "@/components/BackButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { DesktopSidebar } from "@/components/Desktop";
+import { SettingsGroup, SettingsRow } from "@/components/SettingsList";
 import {
   ArrowDownIcon, CameraIcon, ChevronRightIcon, CopyIcon, CrownIcon, FingerprintIcon,
   HelpCircleIcon, HomeIcon, KeyIcon, LogoutIcon, MailIcon, ReceiptIcon, SettingsIcon,
@@ -23,59 +24,6 @@ const FILTERS = [
   { id: "pending", label: "Pending" },
   { id: "failed", label: "Failed" },
 ];
-
-function SettingsGroup({ title, children }) {
-  return (
-    <section>
-      <h2 className="px-1 text-xs font-bold uppercase tracking-[0.14em] text-muted">{title}</h2>
-      <div className="mt-2 divide-y divide-line/70 overflow-hidden rounded-2xl border border-line bg-surface">
-        {children}
-      </div>
-    </section>
-  );
-}
-
-function SettingsRow({ href, onClick, Icon, title, subtitle, danger = false, right }) {
-  const content = (
-    <>
-      <span
-        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${
-          danger ? "bg-danger/10 text-danger" : "bg-soft text-brand"
-        }`}
-      >
-        <Icon className="h-5 w-5" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className={`block text-sm font-semibold ${danger ? "text-danger" : ""}`}>
-          {title}
-        </span>
-        {subtitle && <span className="mt-0.5 block text-xs text-muted">{subtitle}</span>}
-      </span>
-      {right ?? <ChevronRightIcon className="h-5 w-5 shrink-0 text-muted" />}
-    </>
-  );
-
-  const className =
-    "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-soft/60";
-
-  if (href) {
-    return (
-      <Link href={href} className={className}>
-        {content}
-      </Link>
-    );
-  }
-
-  if (onClick) {
-    return (
-      <button type="button" onClick={onClick} className={className}>
-        {content}
-      </button>
-    );
-  }
-
-  return <div className="flex w-full items-center gap-3 px-4 py-3.5 text-left">{content}</div>;
-}
 
 function QuickAction({ label, hint, Icon, href, onClick }) {
   const className =
@@ -168,10 +116,18 @@ export default function ProfilePage() {
   );
 
   const navItems = [
-    { id: "home", label: "Home", Icon: HomeIcon, onClick: () => setActive("home") },
-    { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => setActive("transactions") },
-    { id: "settings", label: "Settings", Icon: SettingsIcon, onClick: () => setActive("settings") },
+    { id: "home", label: "Home", Icon: HomeIcon, onClick: () => goTo("home") },
+    { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => goTo("transactions") },
+    { id: "settings", label: "Settings", Icon: SettingsIcon, onClick: () => goTo("settings") },
   ];
+
+  function goTo(id) {
+    if (id !== "settings") {
+      setEditing(false);
+      setSuccess("");
+    }
+    setActive(id);
+  }
 
   async function savePayout(event) {
     event.preventDefault();
@@ -220,12 +176,9 @@ export default function ProfilePage() {
 
   function openPayout() {
     setActive("settings");
+    setFormError("");
+    setSuccess("");
     setEditing(true);
-  }
-
-  function openSettings() {
-    setEditing(false);
-    setActive("settings");
   }
 
   function generateCardLink() {
@@ -306,7 +259,7 @@ export default function ProfilePage() {
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2.5">
                 <QuickAction label="Staff page" hint="Manage access" Icon={UsersIcon} href="/staff" />
-                <QuickAction label="History" hint="All payments" Icon={ReceiptIcon} onClick={() => setActive("transactions")} />
+                <QuickAction label="History" hint="All payments" Icon={ReceiptIcon} onClick={() => goTo("transactions")} />
                 <QuickAction label="Payout" hint="Edit number" Icon={WalletIcon} onClick={openPayout} />
                 <QuickAction label="Plans" hint={isPremium ? "Manage plan" : "Upgrade"} Icon={CrownIcon} href="/premium" />
               </div>
@@ -317,7 +270,7 @@ export default function ProfilePage() {
                 <h2 className="text-base font-bold">Recent activity</h2>
                 <button
                   type="button"
-                  onClick={() => setActive("transactions")}
+                  onClick={() => goTo("transactions")}
                   className="text-sm font-semibold text-brand hover:underline"
                 >
                   See all
@@ -456,7 +409,7 @@ export default function ProfilePage() {
                   Icon={WalletIcon}
                   title="Payout number"
                   subtitle={profile.payoutMasked ? `${profile.payoutMasked} · ${networkLabel}` : "Add where you get paid"}
-                  onClick={() => setEditing(true)}
+                  onClick={openPayout}
                 />
                 <SettingsRow
                   Icon={CameraIcon}
@@ -471,6 +424,12 @@ export default function ProfilePage() {
                   href="/profile/identity"
                 />
               </SettingsGroup>
+
+              {success && !editing && (
+                <p className="rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 text-sm font-semibold text-brand">
+                  {success}
+                </p>
+              )}
 
               {editing && (
                 <section className="rounded-2xl border border-line bg-surface">
@@ -522,6 +481,7 @@ export default function ProfilePage() {
                     <label className="flex flex-col gap-1.5 text-sm font-semibold">
                       Manager PIN
                       <PasswordInput
+                        compact
                         inputMode="numeric"
                         maxLength={4}
                         placeholder="4-digit PIN"
@@ -630,7 +590,7 @@ export default function ProfilePage() {
               <button
                 key={id}
                 type="button"
-                onClick={() => { setEditing(false); setActive(id); }}
+                onClick={() => goTo(id)}
                 aria-current={selected ? "page" : undefined}
                 className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold transition ${
                   selected ? "text-brand" : "text-muted hover:text-ink"
