@@ -8,7 +8,6 @@ import BrandLogo from "@/components/BrandLogo";
 import ModeToggle from "@/components/ModeToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { AlertCircleIcon, FaceIdIcon } from "@/components/Icons";
-import { startAuthentication } from "@simplewebauthn/browser";
 
 const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
@@ -104,6 +103,7 @@ export default function Terminal() {
     setBiometricBusy(true);
     setLoginError("");
     try {
+      const { startAuthentication } = await import("@simplewebauthn/browser");
       const optionsRes = await fetch("/api/passkey/login/options", { method: "POST" });
       const optionsData = await optionsRes.json().catch(() => ({}));
       if (!optionsRes.ok) throw new Error("Biometric sign-in failed.");
