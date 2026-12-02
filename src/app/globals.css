@@ -593,37 +593,21 @@ body {
   .vendor-login-screen {
     padding-top: 42px;
   }
-
-  .vendor-login-brand img:first-child {
-    width: 82px;
-    height: 82px;
-  }
 }
 
 @media (min-width: 768px) {
   .vendor-login-screen {
-    grid-template-columns: minmax(280px, 1fr) minmax(380px, 430px);
-    grid-template-rows: 1fr;
-    gap: 8vw;
     padding: 44px 8vw;
   }
 
-  .vendor-login-brand {
-    gap: 14px;
-  }
-
   .vendor-login-brand img:first-child {
-    width: 128px;
-    height: 128px;
-  }
-
-  .vendor-login-brand img:last-child {
-    width: 260px;
+    width: 150px;
+    height: 150px;
   }
 
   .vendor-login-card {
     align-self: center;
-    margin-top: 0;
+    margin-top: 10px;
   }
 }
 
