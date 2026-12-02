@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { nfcSupported, writeCardLink, lockCard } from "@/lib/nfc";
 import { NETWORKS, normalizePhone, detectNetwork } from "@/lib/phone";
-import PasswordInput from "@/components/PasswordInput";
-import AppHeader from "@/components/AppHeader";
-import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
-import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
-
-const inputClass = "mt-1 w-full rounded-ui border border-line bg-surface px-3 py-2 text-base";
+import AuthField from "@/components/AuthField";
+import BrandLogo from "@/components/BrandLogo";
+import { DesktopSidebar } from "@/components/Desktop";
+import ThemeToggle from "@/components/ThemeToggle";
+import { AlertCircleIcon, BackIcon, CheckIcon } from "@/components/Icons";
 
 function resetRequestDate(value) {
   const date = new Date(value);
@@ -235,136 +235,144 @@ export default function Program() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-3 xl:ml-[264px] xl:max-w-none xl:px-12 xl:py-10">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8 sm:py-12 xl:ml-[264px] xl:max-w-none xl:items-center xl:px-12">
       <DesktopSidebar active="program" />
-      <AppHeader backHref="/" />
 
-      <DesktopPageIntro
-        eyebrow="Card setup"
-        title="Set up a vendor card"
-        description="Create a vendor, hand over their one-time PIN and write the payment link to an NFC card."
-      />
+      <header className="flex w-full items-center justify-between gap-3 xl:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <Link
+            href="/"
+            aria-label="Back to overview"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition hover:text-ink"
+          >
+            <BackIcon className="h-5 w-5" />
+          </Link>
+          <BrandLogo className="w-32" />
+        </div>
+        <ThemeToggle />
+      </header>
 
-      <section className="mt-4 xl:hidden">
-        <h1 className="text-2xl font-bold">Set up a vendor card</h1>
-      </section>
-
-      <div className="xl:mt-10 xl:grid xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,1fr)] xl:items-start xl:gap-8">
-        <div>
+      <div className="w-full max-w-md">
+        <section className="mt-6 rounded-2xl border border-line/80 bg-surface p-5 shadow-[0_12px_32px_rgba(31,35,40,0.06)] sm:p-7 dark:shadow-none xl:mt-0">
       {!vendor && (
-        <form
-          onSubmit={createVendor}
-          className="mt-4 flex flex-col gap-2 rounded-ui border border-line p-4 xl:p-7"
-        >
-          <label className="block">
-            <span className="text-sm font-bold">Staff passcode</span>
-            <PasswordInput
-              showLabel="Show passcode"
-              hideLabel="Hide passcode"
-              className="!px-3 !py-2 !text-base"
+        <>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold tracking-tight">Create a vendor</h1>
+            <p className="mt-1 text-sm text-muted">
+              Set up a shop, then write its payment card.
+            </p>
+          </div>
+
+          <form onSubmit={createVendor} className="mt-6 flex flex-col gap-3.5">
+            <AuthField
+              label="Staff passcode"
+              password
               value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
+              onChange={(event) => setPasscode(event.target.value)}
               autoComplete="off"
             />
-          </label>
-          <label className="block">
-            <span className="text-sm font-bold">Shop name</span>
-            <input
-              className={inputClass}
+            <AuthField
+              label="Shop name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(event) => setName(event.target.value)}
               placeholder="Kumasi Mart"
               autoComplete="off"
             />
-          </label>
-          <label className="block">
-            <span className="text-sm font-bold">Username</span>
-            <span className="mt-1 block text-sm text-muted">Letters, numbers, dot and underscore. Staff use this to sign in.</span>
-            <input className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="kumasi-mart" autoCapitalize="none" autoCorrect="off" autoComplete="username" />
-          </label>
-          <label className="block">
-            <span className="text-sm font-bold">Temporary password</span>
-            <span className="mt-1 block text-sm text-muted">The manager will replace this the first time they open manager access.</span>
-            <PasswordInput className="!px-3 !py-2 !text-base" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-          </label>
-          <label className="block">
-            <span className="text-sm font-bold">Vendor&rsquo;s MoMo number (where they get paid)</span>
-            <input
-              className={inputClass}
+            <AuthField
+              label="Username"
+              hint="Staff use this to sign in."
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder="kumasi-mart"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="username"
+            />
+            <AuthField
+              label="Temporary password"
+              hint="The manager replaces this the first time they sign in."
+              password
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="new-password"
+            />
+            <AuthField
+              label="MoMo number"
+              hint="Where the vendor gets paid."
               value={phone}
-              onChange={(e) => onPhoneChange(e.target.value)}
+              onChange={(event) => onPhoneChange(event.target.value)}
               inputMode="tel"
               placeholder="0241234567"
               autoComplete="off"
             />
-          </label>
-          <label className="block">
-            <span className="text-sm font-bold">Type the MoMo number again</span>
-            <input
-              className={inputClass}
+            <AuthField
+              label="Confirm MoMo number"
               value={confirmPhone}
-              onChange={(e) => setConfirmPhone(e.target.value)}
+              onChange={(event) => setConfirmPhone(event.target.value)}
               inputMode="tel"
               autoComplete="off"
             />
-          </label>
-          <fieldset>
-            <legend className="text-sm font-bold">Network</legend>
-            <div className="mt-1 grid grid-cols-3 gap-2">
-              {Object.entries(NETWORKS).map(([key]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={network === key}
-                  onClick={() => setNetwork(key)}
-                  className={`relative flex min-h-10 items-center justify-center gap-2 rounded-ui px-2 py-2 text-sm font-bold ${
-                    network === key ? "border-2 border-brand" : "border border-line"
-                  }`}
-                >
-                  {network === key && (
-                    <CheckIcon className="absolute right-1 top-1 h-4 w-4 text-brand" />
-                  )}
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor:
-                        key === "mtn" ? "#FFCC00" : key === "vod" ? "#E60000" : "#0057B8",
-                    }}
-                  />
-                  {key === "mtn" ? "MTN" : key === "vod" ? "Telecel" : "AirtelTigo"}
-                </button>
-              ))}
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold text-ink">Network</span>
+              <div
+                className="grid grid-cols-3 gap-1 rounded-ui bg-soft p-1"
+                role="group"
+                aria-label="Network"
+              >
+                {Object.entries(NETWORKS).map(([key]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={network === key}
+                    onClick={() => setNetwork(key)}
+                    className={`flex h-10 items-center justify-center gap-1.5 rounded-[6px] text-sm font-semibold transition ${
+                      network === key
+                        ? "bg-surface text-ink shadow-sm"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor:
+                          key === "mtn" ? "#FFCC00" : key === "vod" ? "#E60000" : "#0057B8",
+                      }}
+                    />
+                    {key === "mtn" ? "MTN" : key === "vod" ? "Telecel" : "AirtelTigo"}
+                  </button>
+                ))}
+              </div>
             </div>
-          </fieldset>
-          <label className="block">
-            <span className="text-sm font-bold">
-              Vendor&apos;s personal phone number (optional)
-            </span>
-            <span className="mt-1 block text-sm text-muted">
-              Used to confirm their identity if they forget their PIN.
-            </span>
-            <input
-              className={inputClass}
+
+            <AuthField
+              label="Personal phone (optional)"
+              hint="Used to confirm identity if they forget their password."
               value={contact}
-              onChange={(e) => setContact(e.target.value)}
+              onChange={(event) => setContact(event.target.value)}
               inputMode="tel"
               autoComplete="off"
             />
-          </label>
-          {error && (
-            <p className="flex items-start gap-2 text-danger">
-              <AlertCircleIcon className="mt-0.5 h-5 w-5 shrink-0" />
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={busy || !passcode || !name.trim() || !username.trim() || !password || !phone || !confirmPhone || !network}
-            className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-on-brand hover:bg-brand-dark disabled:bg-line disabled:text-muted xl:h-14"
-          >
-            {busy ? "Creating..." : "Create vendor"}
-          </button>
-        </form>
+
+            {error && (
+              <p
+                role="alert"
+                className="flex items-start gap-2 rounded-ui border border-danger/20 bg-danger/5 px-3 py-2.5 text-sm font-medium text-danger"
+              >
+                <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={busy || !passcode || !name.trim() || !username.trim() || !password || !phone || !confirmPhone || !network}
+              className="h-12 w-full rounded-ui bg-brand font-semibold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? "Creating…" : "Create vendor"}
+            </button>
+          </form>
+        </>
       )}
 
       {vendor && (
