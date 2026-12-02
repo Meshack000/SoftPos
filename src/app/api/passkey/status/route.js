@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { safe } from "@/lib/http";
-import { authManager, authSession, deny } from "@/lib/vendorAuth";
+import { authSession, deny } from "@/lib/vendorAuth";
 import { countPasskeys, deletePasskeysForVendor } from "@/lib/store";
 
 export const GET = safe(async (request) => {
@@ -10,11 +10,8 @@ export const GET = safe(async (request) => {
 });
 
 export const DELETE = safe(async (request) => {
-  const manager = await authManager(request);
-  if (!manager) {
-    const session = await authSession(request);
-    return deny(session);
-  }
-  await deletePasskeysForVendor(manager.vendor.slug);
+  const session = await authSession(request);
+  if (!session) return deny(null);
+  await deletePasskeysForVendor(session.vendor.slug);
   return NextResponse.json({ ok: true });
 });

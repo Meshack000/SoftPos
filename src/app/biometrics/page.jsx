@@ -32,7 +32,6 @@ export default function BiometricsPage() {
   if (!session.ready) return null;
   const backHref = session.role === "manager" ? "/profile" : "/staff";
   const hasBiometric = Number(count) > 0;
-  const canManage = session.role === "manager";
 
   async function enable() {
     setBusy(true);
@@ -130,7 +129,7 @@ export default function BiometricsPage() {
             </button>
           )}
 
-          {hasBiometric && canManage && (
+          {hasBiometric && (
             <button
               type="button"
               onClick={removeAll}
@@ -139,12 +138,6 @@ export default function BiometricsPage() {
             >
               {busy ? "Removing..." : "Delete biometric"}
             </button>
-          )}
-
-          {hasBiometric && !canManage && (
-            <p className="mt-4 text-center text-xs text-muted">
-              Ask a manager to delete this biometric before replacing it.
-            </p>
           )}
         </>
       )}
