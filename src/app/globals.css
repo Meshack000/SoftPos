@@ -353,53 +353,60 @@ body {
 }
 
 @keyframes vendor-pay-splash-out {
-  to {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
     opacity: 0;
+    transform: scale(1.015);
     visibility: hidden;
     pointer-events: none;
   }
 }
 
 @keyframes vendor-pay-content-out {
-  to {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
     opacity: 0;
-    transform: translateY(-16px) scale(0.98);
-    filter: blur(5px);
+    transform: translateY(-14px) scale(1.025);
+    filter: blur(6px);
   }
 }
 
 @keyframes vendor-pay-mark-wrap-in {
   0% {
     opacity: 0;
-    transform: scale(0.62);
+    transform: scale(0.72);
+    filter: blur(10px);
   }
-  65% {
+  62% {
     opacity: 1;
   }
   100% {
     opacity: 1;
     transform: scale(1);
+    filter: blur(0);
   }
 }
 
 @keyframes vendor-pay-mark-in {
-  from {
-    opacity: 0;
-    transform: scale(0.82) rotate(-8deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
+ semblance: 0;
 }
 
-@keyframes vendor-pay-mark-float {
+@keyframes vendor-pay-mark-glow {
   0%,
   100% {
-    transform: translateY(0);
+    opacity: 0.42;
+    transform: scale(0.94);
   }
   50% {
-    transform: translateY(-4px);
+    opacity: 0.82;
+    transform: scale(1.04);
   }
 }
 
@@ -415,7 +422,7 @@ body {
     transform: scale(0.9);
   }
   16% {
-    opacity: 0.5;
+    opacity: 0.42;
   }
   100% {
     opacity: 0;
@@ -426,11 +433,33 @@ body {
 @keyframes vendor-pay-logo-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vendor-pay-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes vendor-pay-progress-shell {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
   }
 }
 
