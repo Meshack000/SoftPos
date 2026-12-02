@@ -9,6 +9,7 @@ import {
   ShieldIcon,
 } from "@/components/Icons";
 import BrandLogo from "@/components/BrandLogo";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const DEFAULT_NAV = [
   { id: "home", label: "Overview", href: "/", Icon: HomeIcon },
@@ -19,7 +20,7 @@ const DEFAULT_NAV = [
 
 export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
   return (
-    <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-20 xl:flex xl:w-[264px] xl:flex-col xl:border-r xl:border-line xl:bg-white xl:px-6 xl:py-8">
+    <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-20 xl:flex xl:w-[264px] xl:flex-col xl:border-r xl:border-line xl:bg-surface xl:px-6 xl:py-8">
       <Link
         href="/"
         className="flex flex-col items-start gap-1 rounded-xl focus-visible:outline-offset-4"
@@ -36,7 +37,7 @@ export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
         {items.map(({ id, label, href, onClick, Icon }) => {
           const className = `flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-bold transition-colors ${
             active === id
-              ? "bg-brand text-white shadow-sm shadow-brand/20"
+              ? "bg-brand text-on-brand shadow-sm shadow-brand/20"
               : "text-muted hover:bg-soft hover:text-ink"
           }`;
 
@@ -60,7 +61,7 @@ export function DesktopSidebar({ items = DEFAULT_NAV, active }) {
       </nav>
 
       <div className="mt-auto rounded-2xl border border-line bg-soft p-4">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand">
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-surface text-brand">
           <ShieldIcon className="h-5 w-5" />
         </span>
         <p className="mt-3 text-sm font-bold">Built for busy counters</p>
@@ -97,7 +98,7 @@ export function DesktopPageIntro({ eyebrow, title, description, children }) {
 
 export function DesktopPanel({ children, className = "" }) {
   return (
-    <section className={`rounded-2xl border border-line bg-white p-7 ${className}`}>
+    <section className={`rounded-2xl border border-line bg-surface p-7 ${className}`}>
       {children}
     </section>
   );

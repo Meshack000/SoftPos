@@ -90,7 +90,7 @@ export default function RolePage() {
           <form onSubmit={continueManager} className="mt-6 flex flex-col gap-4">
             <PasswordInput inputMode="numeric" maxLength={4} value={code} onChange={(event) => setCode(event.target.value)} />
             {error && <p className="text-sm text-danger">{error}</p>}
-            <button type="submit" disabled={busy} className="h-14 rounded-ui bg-brand font-bold text-white disabled:bg-line disabled:text-muted">
+            <button type="submit" disabled={busy} className="h-14 rounded-ui bg-brand font-bold text-on-brand disabled:bg-line disabled:text-muted">
               {busy ? "Checking..." : "Continue"}
             </button>
           </form>

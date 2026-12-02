@@ -117,8 +117,8 @@ export default function ProfilePage() {
       <header className="flex items-center gap-3">
         <button type="button" onClick={() => logoInput.current?.click()} className="relative h-14 w-14 rounded-full" aria-label="Change shop logo">
           {profile.logo ? <img src={profile.logo} alt="" className="h-14 w-14 rounded-full object-cover" /> :
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-white">{profile.name?.charAt(0).toUpperCase()}</span>}
-          <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-line bg-white text-brand"><CameraIcon className="h-4 w-4" /></span>
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-on-brand">{profile.name?.charAt(0).toUpperCase()}</span>}
+          <span className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full border border-line bg-surface text-brand"><CameraIcon className="h-4 w-4" /></span>
         </button>
         <input ref={logoInput} type="file" accept="image/*" onChange={uploadLogo} className="hidden" />
         <div>
@@ -131,8 +131,8 @@ export default function ProfilePage() {
 
       {active === "home" && (
         <div className="mt-6 flex flex-col gap-6">
-          <section className="rounded-2xl bg-brand p-5 text-white">
-            <p className="text-sm text-white/80">Payout number</p>
+          <section className="rounded-2xl bg-brand p-5 text-on-brand">
+            <p className="text-sm text-on-brand/80">Payout number</p>
             <p className="mt-2 text-2xl font-bold">{profile.payoutMasked}</p>
             <span className="mt-2 inline-block rounded-full bg-white/20 px-2 py-0.5 text-xs">{networkLabel}</span>
           </section>
@@ -190,7 +190,7 @@ export default function ProfilePage() {
                 </select>
                 <PasswordInput inputMode="numeric" maxLength={4} placeholder="Manager PIN" value={shopPin} onChange={(e) => setShopPin(e.target.value)} />
                 {formError && <p className="text-sm text-danger">{formError}</p>}
-                <button type="submit" className="h-12 rounded-ui bg-brand font-bold text-white">Save</button>
+                <button type="submit" className="h-12 rounded-ui bg-brand font-bold text-on-brand">Save</button>
               </form>
             ) : <button type="button" onClick={() => setEditing(true)} className="mt-3 text-sm font-bold text-brand">Edit payout number</button>}
             {success && <p className="mt-3 text-sm text-brand">{success}</p>}
@@ -208,7 +208,7 @@ export default function ProfilePage() {
           <section className="rounded-2xl border border-line p-5">
             <h2 className="text-lg font-bold">Card</h2>
             {!cardLink ? (
-              <button type="button" onClick={() => setCardLink(`${window.location.origin}/v/${profile.slug}`)} className="mt-4 h-12 w-full rounded-ui bg-brand font-bold text-white">Generate link</button>
+              <button type="button" onClick={() => setCardLink(`${window.location.origin}/v/${profile.slug}`)} className="mt-4 h-12 w-full rounded-ui bg-brand font-bold text-on-brand">Generate link</button>
             ) : (
               <>
                 <div className="mt-4 flex items-center gap-2 rounded-2xl border border-line p-3">
@@ -259,7 +259,7 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 grid grid-cols-3 border-t border-line bg-white p-2 xl:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 grid grid-cols-3 border-t border-line bg-surface p-2 xl:hidden">
         {[["home", "Home", HomeIcon], ["transactions", "Transactions", ReceiptIcon], ["settings", "Settings", SettingsIcon]].map(([id, label, Icon]) => (
           <button key={id} type="button" onClick={() => setActive(id)} className={`flex min-h-14 flex-col items-center justify-center rounded-2xl ${active === id ? "font-bold text-brand" : "text-muted"}`}>
             <Icon className="h-5 w-5" /><span className="text-xs">{label}</span>

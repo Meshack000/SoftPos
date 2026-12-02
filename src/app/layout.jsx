@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 
 const font = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -16,10 +17,26 @@ export const metadata = {
   },
 };
 
+const themeScript = `(function () {
+  try {
+    var saved = localStorage.getItem("softpos_theme");
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (dark) {
+      document.documentElement.classList.add("dark");
+      document.documentElement.style.colorScheme = "dark";
+    }
+  } catch (error) {}
+})();`;
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={font.variable}>
-      <body className="min-h-screen">{children}</body>
+    <html lang="en" className={font.variable} suppressHydrationWarning>
+      <body className="min-h-screen">
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }

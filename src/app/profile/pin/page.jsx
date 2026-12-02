@@ -37,7 +37,7 @@ export default function ChangePasswordPage() {
         {saved ? (
           <div className="mt-6">
             <p className="font-bold text-brand">Password updated. Staff must sign in again with the new password.</p>
-            <Link href="/profile" className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-brand font-bold text-white">Back to profile</Link>
+            <Link href="/profile" className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-brand font-bold text-on-brand">Back to profile</Link>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-5 flex flex-col gap-4">
@@ -45,7 +45,7 @@ export default function ChangePasswordPage() {
             <label><span className="font-bold">New password</span><PasswordInput value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></label>
             <label><span className="font-bold">Confirm new password</span><PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} /></label>
             {error && <p className="text-sm text-danger">{error}</p>}
-            <button type="submit" className="h-14 rounded-2xl bg-brand font-bold text-white">Save</button>
+            <button type="submit" className="h-14 rounded-2xl bg-brand font-bold text-on-brand">Save</button>
           </form>
         )}
       </section>

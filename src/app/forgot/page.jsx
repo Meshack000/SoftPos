@@ -6,7 +6,7 @@ import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import { BackIcon, CheckIcon, MailIcon } from "@/components/Icons";
 
 const inputClass =
-  "mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 xl:py-4";
+  "mt-1 w-full rounded-ui border border-line bg-surface px-4 py-3 xl:py-4";
 
 export default function ForgotPasswordPage() {
   const [username, setUsername] = useState("");
@@ -68,7 +68,7 @@ export default function ForgotPasswordPage() {
             <p className="text-sm leading-relaxed">{message}</p>
             <Link
               href="/terminal"
-              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-ui bg-brand px-4 font-bold text-white"
+              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-ui bg-brand px-4 font-bold text-on-brand"
             >
               Back to sign in
             </Link>
@@ -98,7 +98,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={busy || !username.trim() || !contact.trim()}
-              className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-white disabled:bg-line disabled:text-muted"
+              className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-on-brand disabled:bg-line disabled:text-muted"
             >
               {busy ? "Sending..." : "Send request"}
             </button>
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
         )}
         </section>
 
-        <aside className="hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-8">
+        <aside className="hidden xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-surface xl:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
             What happens next
           </p>

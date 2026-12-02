@@ -32,7 +32,7 @@ export default function Keypad({ value, onChange }) {
           type="button"
           onClick={() => press(key)}
           aria-label={key === "back" ? "Delete last digit" : key}
-          className="grid h-14 place-items-center rounded-ui border border-line bg-white text-2xl font-bold hover:bg-soft active:bg-soft xl:h-[68px] xl:rounded-xl xl:text-3xl"
+          className="grid h-14 place-items-center rounded-ui border border-line bg-surface text-2xl font-bold hover:bg-soft active:bg-soft xl:h-[68px] xl:rounded-xl xl:text-3xl"
         >
           {key === "back" ? <BackspaceIcon /> : key}
         </button>

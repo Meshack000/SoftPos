@@ -5,7 +5,7 @@ export default function BrandLogo({ className = "" }) {
       alt="Vendor Pay"
       width="382"
       height="86"
-      className={`block h-auto ${className}`}
+      className={`block h-auto dark:brightness-0 dark:invert ${className}`}
     />
   );
 }

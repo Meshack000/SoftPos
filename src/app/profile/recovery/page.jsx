@@ -68,7 +68,7 @@ export default function RecoveryPage() {
           </label>
           {error && <p className="text-sm text-danger">{error}</p>}
           {success && <p className="text-sm font-bold text-brand">{success}</p>}
-          <button type="submit" disabled={saving} className="h-14 rounded-2xl bg-brand font-bold text-white">{saving ? "Saving..." : "Save"}</button>
+          <button type="submit" disabled={saving} className="h-14 rounded-2xl bg-brand font-bold text-on-brand">{saving ? "Saving..." : "Save"}</button>
         </form>
       </section>
     </main>

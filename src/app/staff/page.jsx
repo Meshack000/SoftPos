@@ -44,7 +44,7 @@ export default function StaffPage() {
         {profile.logo ? (
           <img src={profile.logo} alt="" className="h-14 w-14 rounded-full object-cover" />
         ) : (
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-white">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-on-brand">
             {profile.name?.charAt(0).toUpperCase()}
           </span>
         )}

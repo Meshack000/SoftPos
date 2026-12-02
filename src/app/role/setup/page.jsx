@@ -83,7 +83,7 @@ export default function ManagerSetupPage() {
             <p className="text-sm">Never share your manager PIN with staff. Anyone with it controls the shop.</p>
           </div>
           {error && <p className="text-sm text-danger">{error}</p>}
-          <button type="submit" disabled={busy} className="h-14 rounded-ui bg-brand font-bold text-white disabled:bg-line">
+          <button type="submit" disabled={busy} className="h-14 rounded-ui bg-brand font-bold text-on-brand disabled:bg-line">
             {busy ? "Saving..." : "Save"}
           </button>
         </form>

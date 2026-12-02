@@ -91,7 +91,7 @@ export default function Premium() {
         ].map((item) => (
           <p
             key={item}
-            className="flex items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 text-sm text-muted"
+            className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-muted"
           >
             <ShieldIcon className="h-5 w-5 shrink-0 text-brand" />
             {item}

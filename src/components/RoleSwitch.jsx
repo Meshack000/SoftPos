@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldIcon, UserIcon } from "@/components/Icons";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function RoleSwitch({ className = "" }) {
   const [role, setRole] = useState("");
@@ -21,8 +22,6 @@ export default function RoleSwitch({ className = "" }) {
     window.addEventListener("storage", readRole);
     return () => window.removeEventListener("storage", readRole);
   }, []);
-
-  if (role !== "manager") return null;
 
   async function switchToStaff() {
     try {
@@ -45,30 +44,35 @@ export default function RoleSwitch({ className = "" }) {
   }
 
   return (
-    <nav
-      aria-label="Switch signed-in role"
-      className={`inline-flex rounded-2xl border border-line bg-white p-1 ${className}`}
-    >
-      <button
-        type="button"
-        onClick={switchToStaff}
-        className={`flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold ${
-          role === "staff" ? "bg-brand text-white" : "text-muted"
-        }`}
-      >
-        <UserIcon className="h-4 w-4" />
-        Staff
-      </button>
-      <button
-        type="button"
-        onClick={() => router.replace(role === "manager" ? "/profile" : "/role?manager=1")}
-        className={`flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold ${
-          role === "manager" ? "bg-brand text-white" : "text-muted"
-        }`}
-      >
-        <ShieldIcon className="h-4 w-4" />
-        Manager
-      </button>
-    </nav>
+    <div className={`flex items-center gap-2 ${className}`}>
+      <ThemeToggle />
+      {role === "manager" && (
+        <nav
+          aria-label="Switch signed-in role"
+          className="inline-flex rounded-2xl border border-line bg-surface p-1"
+        >
+          <button
+            type="button"
+            onClick={switchToStaff}
+            className={`flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold ${
+              role === "staff" ? "bg-brand text-on-brand" : "text-muted"
+            }`}
+          >
+            <UserIcon className="h-4 w-4" />
+            Staff
+          </button>
+          <button
+            type="button"
+            onClick={() => router.replace(role === "manager" ? "/profile" : "/role?manager=1")}
+            className={`flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold ${
+              role === "manager" ? "bg-brand text-on-brand" : "text-muted"
+            }`}
+          >
+            <ShieldIcon className="h-4 w-4" />
+            Manager
+          </button>
+        </nav>
+      )}
+    </div>
   );
 }

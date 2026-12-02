@@ -62,7 +62,7 @@ export default function Home() {
         title="Get paid with a tap."
         description="Turn any NFC-enabled phone into a payment terminal. Set up vendors, write their cards and start taking MoMo payments in minutes."
       >
-        <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white px-4 py-2 text-sm font-bold text-brand">
+        <span className="inline-flex items-center gap-2 rounded-full border border-brand/20 bg-surface px-4 py-2 text-sm font-bold text-brand">
           <CheckIcon className="h-4 w-4" />
           No card machine needed
         </span>
@@ -82,7 +82,7 @@ export default function Home() {
       >
         <Link
           href="/terminal"
-          className="flex items-center gap-4 rounded-ui border border-brand bg-brand p-5 text-white xl:relative xl:min-h-64 xl:flex-col xl:items-start xl:justify-between xl:rounded-2xl xl:p-8 xl:shadow-[0_18px_40px_rgba(10,107,61,0.18)] xl:transition-transform xl:hover:-translate-y-0.5"
+          className="flex items-center gap-4 rounded-ui border border-brand bg-brand p-5 text-on-brand xl:relative xl:min-h-64 xl:flex-col xl:items-start xl:justify-between xl:rounded-2xl xl:p-8 xl:shadow-[0_18px_40px_rgba(10,107,61,0.18)] xl:transition-transform xl:hover:-translate-y-0.5"
         >
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/15 xl:h-16 xl:w-16">
             <PhoneIcon className="h-6 w-6 xl:h-8 xl:w-8" />
@@ -91,7 +91,7 @@ export default function Home() {
             <span className="block text-lg font-bold xl:text-3xl">
               Vendor sign in
             </span>
-            <span className="mt-1 block text-sm font-normal text-white/80 xl:mt-3 xl:text-base xl:leading-relaxed">
+            <span className="mt-1 block text-sm font-normal text-on-brand/80 xl:mt-3 xl:text-base xl:leading-relaxed">
               Sign in to manage your shop and your card link.
             </span>
           </span>
@@ -100,7 +100,7 @@ export default function Home() {
 
         <Link
           href="/program"
-          className="flex items-center gap-4 rounded-ui border border-line bg-white p-5 hover:bg-soft xl:relative xl:min-h-64 xl:flex-col xl:items-start xl:justify-between xl:rounded-2xl xl:p-8 xl:shadow-[0_18px_40px_rgba(31,35,40,0.06)] xl:transition-transform xl:hover:-translate-y-0.5"
+          className="flex items-center gap-4 rounded-ui border border-line bg-surface p-5 hover:bg-soft xl:relative xl:min-h-64 xl:flex-col xl:items-start xl:justify-between xl:rounded-2xl xl:p-8 xl:shadow-[0_18px_40px_rgba(31,35,40,0.06)] xl:transition-transform xl:hover:-translate-y-0.5"
         >
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-soft text-brand xl:h-16 xl:w-16">
             <NfcIcon className="h-6 w-6 xl:h-8 xl:w-8" />
@@ -114,7 +114,7 @@ export default function Home() {
 
       <section className="hidden xl:mt-12 xl:grid xl:grid-cols-3 xl:gap-6">
         {STEPS.map(({ Icon, title, text }, index) => (
-          <div key={title} className="rounded-2xl border border-line bg-white p-6">
+          <div key={title} className="rounded-2xl border border-line bg-surface p-6">
             <div className="flex items-center justify-between">
               <span className="grid h-11 w-11 place-items-center rounded-full bg-soft text-brand">
                 <Icon className="h-5 w-5" />

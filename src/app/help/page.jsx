@@ -76,7 +76,7 @@ export default function HelpPage() {
         </a>
       </section>
 
-        <section className="hidden xl:col-span-2 xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-7">
+        <section className="hidden xl:col-span-2 xl:block xl:rounded-2xl xl:border xl:border-line xl:bg-surface xl:p-7">
           <h2 className="text-lg font-bold">Before you contact us</h2>
           <ul className="mt-5 grid grid-cols-3 gap-6">
             {[

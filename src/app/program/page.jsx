@@ -8,7 +8,7 @@ import AppHeader from "@/components/AppHeader";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import { AlertCircleIcon, CheckIcon } from "@/components/Icons";
 
-const inputClass = "mt-1 w-full rounded-ui border border-line bg-white px-3 py-2 text-base";
+const inputClass = "mt-1 w-full rounded-ui border border-line bg-surface px-3 py-2 text-base";
 
 function resetRequestDate(value) {
   const date = new Date(value);
@@ -360,7 +360,7 @@ export default function Program() {
           <button
             type="submit"
             disabled={busy || !passcode || !name.trim() || !username.trim() || !password || !phone || !confirmPhone || !network}
-            className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-white hover:bg-brand-dark disabled:bg-line disabled:text-muted xl:h-14"
+            className="h-12 rounded-ui bg-brand px-5 text-base font-bold text-on-brand hover:bg-brand-dark disabled:bg-line disabled:text-muted xl:h-14"
           >
             {busy ? "Creating..." : "Create vendor"}
           </button>
@@ -442,7 +442,7 @@ export default function Program() {
             <button
               type="button"
               onClick={write}
-              className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-white hover:bg-brand-dark"
+              className="h-14 rounded-ui bg-brand px-5 text-lg font-bold text-on-brand hover:bg-brand-dark"
             >
               Write to a card
             </button>
@@ -514,7 +514,7 @@ export default function Program() {
           type="button"
           onClick={loadPinResets}
           disabled={resetLoading || !passcode.trim()}
-          className="mt-4 h-12 w-full rounded-ui bg-brand px-4 font-bold text-white disabled:bg-line disabled:text-muted"
+          className="mt-4 h-12 w-full rounded-ui bg-brand px-4 font-bold text-on-brand disabled:bg-line disabled:text-muted"
         >
           {resetLoading ? "Loading..." : "Load requests"}
         </button>
@@ -579,7 +579,7 @@ export default function Program() {
             <button
               type="submit"
               disabled={managerResetBusy || !passcode.trim() || !managerResetUsername.trim()}
-              className="h-12 rounded-ui bg-brand px-4 font-bold text-white disabled:bg-line disabled:text-muted"
+              className="h-12 rounded-ui bg-brand px-4 font-bold text-on-brand disabled:bg-line disabled:text-muted"
             >
               {managerResetBusy ? "Resetting..." : "Reset manager access"}
             </button>

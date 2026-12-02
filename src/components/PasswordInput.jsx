@@ -16,7 +16,7 @@ export default function PasswordInput({
       <input
         {...inputProps}
         type={visible ? "text" : "password"}
-        className={`mt-1 w-full rounded-ui border border-line bg-white px-4 py-3 pr-12 text-lg ${className}`}
+        className={`mt-1 w-full rounded-ui border border-line bg-surface px-4 py-3 pr-12 text-lg ${className}`}
       />
       <button
         type="button"

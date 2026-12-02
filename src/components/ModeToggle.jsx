@@ -1,27 +1,32 @@
 "use client";
 
-import { ShieldIcon, UserIcon } from "@/components/Icons";
+const OPTIONS = [
+  { value: "staff", label: "Staff" },
+  { value: "manager", label: "Manager" },
+];
 
 export default function ModeToggle({ value = "staff", onChange }) {
   return (
-    <div className="vp-seg" role="group" aria-label="Switch user">
-      <span className="sr-only">Switch user</span>
-      <button
-        type="button"
-        aria-pressed={value === "manager"}
-        onClick={() => onChange("manager")}
-      >
-        <ShieldIcon className="h-[14px] w-[14px]" />
-        Manager
-      </button>
-      <button
-        type="button"
-        aria-pressed={value === "staff"}
-        onClick={() => onChange("staff")}
-      >
-        <UserIcon className="h-[14px] w-[14px]" />
-        Staff
-      </button>
+    <div
+      className="grid grid-cols-2 gap-1 rounded-ui bg-soft p-1"
+      role="group"
+      aria-label="Continue as"
+    >
+      {OPTIONS.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`h-9 rounded-[6px] text-sm font-semibold transition ${
+            value === option.value
+              ? "bg-surface text-ink shadow-sm"
+              : "text-muted hover:text-ink"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }

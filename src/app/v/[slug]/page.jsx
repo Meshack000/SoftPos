@@ -18,7 +18,7 @@ import BrandLogo from "@/components/BrandLogo";
 const PHONE_KEY = "softpos_phone";
 const WAIT_LIMIT_MS = 190000;
 const inputClass =
-  "mt-1 w-full rounded-2xl border border-line bg-white py-3 pl-11 pr-4 text-lg";
+  "mt-1 w-full rounded-2xl border border-line bg-surface py-3 pl-11 pr-4 text-lg";
 const networkColors = {
   mtn: "#FFCC00",
   vod: "#E60000",
@@ -35,7 +35,7 @@ function VendorBlock({ vendor }) {
           className="h-14 w-14 shrink-0 rounded-full object-cover"
         />
       ) : (
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand text-xl font-bold text-white">
+        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand text-xl font-bold text-on-brand">
           {vendor.name.charAt(0).toUpperCase()}
         </span>
       )}
@@ -238,7 +238,7 @@ export default function BuyerPage() {
 
       <header className="hidden xl:flex xl:items-center xl:justify-between xl:border-b xl:border-line xl:pb-8">
         <BrandLogo className="w-36" />
-        <span className="flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-bold text-muted">
+        <span className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-bold text-muted">
           <LockIcon className="h-4 w-4 text-brand" />
           Secure payment
         </span>
@@ -257,7 +257,7 @@ export default function BuyerPage() {
             phone. It only takes a moment.
           </p>
 
-          <div className="mt-8 rounded-2xl border border-line bg-white p-7 shadow-sm">
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-7 shadow-sm">
             {vendor && (
               <div className="flex items-center gap-4">
                 {vendor.logo ? (
@@ -267,7 +267,7 @@ export default function BuyerPage() {
                     className="h-14 w-14 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-white">
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-brand text-xl font-bold text-on-brand">
                     {vendor.name.charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -296,7 +296,7 @@ export default function BuyerPage() {
               "Approve on your phone",
             ].map((step, index) => (
               <li key={step} className="flex items-center gap-3 text-sm text-muted">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-on-brand">
                   {index + 1}
                 </span>
                 {step}
@@ -305,7 +305,7 @@ export default function BuyerPage() {
           </ol>
         </aside>
 
-        <div className="xl:rounded-2xl xl:border xl:border-line xl:bg-white xl:p-10 xl:shadow-sm">
+        <div className="xl:rounded-2xl xl:border xl:border-line xl:bg-surface xl:p-10 xl:shadow-sm">
           {showVendor && vendor && <VendorBlock vendor={vendor} />}
 
       {view === "loading" && (
@@ -347,7 +347,7 @@ export default function BuyerPage() {
               setView("details");
             }}
             disabled={parsedAmount < 1}
-            className="mt-5 h-14 w-full rounded-2xl bg-brand font-bold text-white disabled:bg-line disabled:text-muted"
+            className="mt-5 h-14 w-full rounded-2xl bg-brand font-bold text-on-brand disabled:bg-line disabled:text-muted"
           >
             Continue
           </button>
@@ -422,7 +422,7 @@ export default function BuyerPage() {
             <button
               type="submit"
               disabled={!phone.trim() || !network}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-3 text-sm font-bold text-white disabled:bg-line disabled:text-muted"
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-3 text-sm font-bold text-on-brand disabled:bg-line disabled:text-muted"
             >
               <LockIcon className="h-5 w-5 shrink-0" />
               <span>
@@ -474,7 +474,7 @@ export default function BuyerPage() {
 
       {view === "success" && payment && vendor && (
         <section className="flex flex-col items-center text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-brand text-white">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-brand text-on-brand">
             <CheckCircleIcon className="h-8 w-8" />
           </div>
           <h1 className="mt-5 text-2xl font-bold">Payment complete</h1>
@@ -491,7 +491,7 @@ export default function BuyerPage() {
           <button
             type="button"
             onClick={makeAnotherPayment}
-            className="mt-8 h-14 w-full rounded-2xl bg-brand font-bold text-white"
+            className="mt-8 h-14 w-full rounded-2xl bg-brand font-bold text-on-brand"
           >
             Make another payment
           </button>
@@ -510,7 +510,7 @@ export default function BuyerPage() {
           <button
             type="button"
             onClick={tryAgain}
-            className="h-14 w-full rounded-2xl bg-brand font-bold text-white"
+            className="h-14 w-full rounded-2xl bg-brand font-bold text-on-brand"
           >
             Try again
           </button>

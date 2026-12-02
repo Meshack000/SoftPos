@@ -99,7 +99,7 @@ export default function BiometricsPage() {
           <div className="mt-6 rounded-2xl border border-line p-5">
             Phones with biometrics turned on: {count === null ? "Loading..." : count}
           </div>
-          <button type="button" onClick={enable} disabled={busy} className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-white disabled:opacity-50">
+          <button type="button" onClick={enable} disabled={busy} className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-50">
             <FingerprintIcon className="h-6 w-6" />
             {busy ? "Setting up..." : "Turn on for this phone"}
           </button>

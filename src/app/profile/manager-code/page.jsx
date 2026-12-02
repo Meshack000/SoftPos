@@ -36,7 +36,7 @@ export default function ChangeManagerPinPage() {
         {saved ? (
           <div className="mt-6 rounded-2xl border border-line p-5">
             <p className="font-bold text-brand">Manager PIN updated</p>
-            <Link href="/profile" className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-brand font-bold text-white">Back to profile</Link>
+            <Link href="/profile" className="mt-4 flex h-12 items-center justify-center rounded-2xl bg-brand font-bold text-on-brand">Back to profile</Link>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-5 flex flex-col gap-4">
@@ -48,7 +48,7 @@ export default function ChangeManagerPinPage() {
               <label key={label}><span className="font-bold">{label}</span><PasswordInput inputMode="numeric" maxLength={4} value={value} onChange={(e) => setValue(e.target.value)} /></label>
             ))}
             {error && <p className="text-sm text-danger">{error}</p>}
-            <button type="submit" className="h-14 rounded-2xl bg-brand font-bold text-white">Save</button>
+            <button type="submit" className="h-14 rounded-2xl bg-brand font-bold text-on-brand">Save</button>
           </form>
         )}
       </section>

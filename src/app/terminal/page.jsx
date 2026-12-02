@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AuthField from "@/components/AuthField";
+import BrandLogo from "@/components/BrandLogo";
 import ModeToggle from "@/components/ModeToggle";
-import { AlertCircleIcon, ArrowRightIcon, ArrowUpIcon, FaceIdIcon, UserIcon } from "@/components/Icons";
+import ThemeToggle from "@/components/ThemeToggle";
+import { AlertCircleIcon, FaceIdIcon } from "@/components/Icons";
 import { startAuthentication } from "@simplewebauthn/browser";
 
 const STORE_KEY = "softpos_vendor";
 const LAST_ACTIVE_KEY = "softpos_last_active";
+
 export default function Terminal() {
   const router = useRouter();
   const [checked, setChecked] = useState(false);
@@ -26,7 +29,7 @@ export default function Terminal() {
     setTimedOut(new URLSearchParams(window.location.search).get("reason") === "timeout");
     setPasskeyAvailable(
       "PublicKeyCredential" in window &&
-      localStorage.getItem("softpos_passkey") === "1"
+        localStorage.getItem("softpos_passkey") === "1"
     );
     try {
       const raw = localStorage.getItem(STORE_KEY);
@@ -134,120 +137,108 @@ export default function Terminal() {
   if (!checked) return null;
 
   return (
-    <main className="vp-bg-auth overflow-x-hidden">
-      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-6 pt-4">
-        <div className="flex justify-end">
-          <ModeToggle value={selectedRole} onChange={setSelectedRole} />
-        </div>
+    <main className="min-h-dvh bg-page">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 py-8 sm:py-12">
+        <header className="flex items-center justify-between gap-3">
+          <BrandLogo className="w-36" />
+          <ThemeToggle />
+        </header>
 
-        <div className="mt-4 flex flex-col items-center text-center">
-          <img
-            src="/vendor-pay-mark.png"
-            alt=""
-            width="88"
-            height="88"
-            className="h-[88px] w-[88px]"
-          />
-          <h1 className="mt-4 text-[32px] font-extrabold leading-tight text-[#00391F]">
-            welcome back
-          </h1>
-          <p className="mt-1 text-sm font-semibold text-[#0B2A1A]">
-            Sign in to continue
+        <section className="mt-6 rounded-2xl border border-line/80 bg-surface p-5 shadow-[0_12px_32px_rgba(31,35,40,0.06)] sm:p-7 dark:shadow-none">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
+            <p className="mt-1 text-sm text-muted">Sign in to continue.</p>
+          </div>
+
+          <form onSubmit={login} className="mt-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold text-ink">Continue as</span>
+              <ModeToggle value={selectedRole} onChange={setSelectedRole} />
+            </div>
+
+            <AuthField
+              label="Username"
+              value={usernameInput}
+              onChange={(event) => setUsernameInput(event.target.value)}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="username"
+            />
+            <AuthField
+              label="Password"
+              password
+              value={passwordInput}
+              onChange={(event) => setPasswordInput(event.target.value)}
+              autoComplete="current-password"
+            />
+
+            <div className="flex justify-end">
+              <Link
+                href="/forgot"
+                className="text-sm font-semibold text-brand hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+
+            {timedOut && (
+              <p className="rounded-ui border border-line bg-soft px-3 py-2.5 text-sm text-ink">
+                You were signed out after 2 hours of inactivity.
+              </p>
+            )}
+
+            {loginError && (
+              <p
+                role="alert"
+                className="flex items-start gap-2 rounded-ui border border-danger/20 bg-danger/5 px-3 py-2.5 text-sm font-medium text-danger"
+              >
+                <AlertCircleIcon className="mt-0.5 h-4 w-4 shrink-0" />
+                {loginError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
+              className="h-12 w-full rounded-ui bg-brand font-semibold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
+          </form>
+        </section>
+
+        {passkeyAvailable ? (
+          <section className="mt-5">
+            <button
+              type="button"
+              onClick={biometricLogin}
+              disabled={biometricBusy}
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-ui border border-line bg-surface font-semibold text-ink transition hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FaceIdIcon className="h-5 w-5 text-brand" />
+              {biometricBusy ? "Checking…" : "Use Face ID"}
+            </button>
+          </section>
+        ) : (
+          <p className="mt-5 text-center text-xs text-muted">
+            Turn on Face ID in your profile to sign in faster.
           </p>
-        </div>
+        )}
 
-        <form onSubmit={login} className="vp-panel mt-6 flex flex-col gap-3">
-          <AuthField
-            icon={UserIcon}
-            value={usernameInput}
-            onChange={(event) => setUsernameInput(event.target.value)}
-            placeholder={selectedRole === "manager" ? "Username" : "Staff username"}
-            autoCapitalize="none"
-            autoCorrect="off"
-            autoComplete="username"
-          />
-          <AuthField
-            password
-            value={passwordInput}
-            onChange={(event) => setPasswordInput(event.target.value)}
-            placeholder="Password"
-            autoComplete="current-password"
-          />
-
-          <div className="flex justify-end">
-            <Link href="/forgot" className="text-sm font-bold text-[#00391F]">
-              Forgot password?
-            </Link>
-          </div>
-
-          {timedOut && (
-            <p className="rounded-2xl bg-white p-3 text-sm font-semibold text-[#00391F]">
-              You were signed out after 2 hours of inactivity.
-            </p>
-          )}
-
-          {loginError && (
-            <p className="flex items-start gap-2 rounded-2xl bg-white p-3 font-semibold text-danger">
-              <AlertCircleIcon className="h-5 w-5 shrink-0" />
-              {loginError}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={busy || !usernameInput.trim() || !passwordInput.trim()}
-            className="vp-btn-primary"
-          >
-            <span>{busy ? "Signing in..." : "Login"}</span>
-            <span className="vp-orb absolute right-2">
-              <ArrowRightIcon />
-            </span>
-          </button>
-        </form>
-
-        <div className="mt-4 flex flex-col items-center gap-3">
-          <button
-            type="button"
-            onClick={biometricLogin}
-            disabled={biometricBusy || !passkeyAvailable}
-            className="vp-pill"
-          >
-            <FaceIdIcon className="h-[22px] w-[22px] text-brand" />
-            {biometricBusy ? "Checking..." : "Use Face ID instead"}
-          </button>
-
-          {!passkeyAvailable && (
-            <p className="w-full rounded-2xl bg-white p-3 text-center text-sm text-[#00391F]">
-              Turn on Face ID in your profile to sign in faster.
-            </p>
-          )}
-
-          <div className="flex w-full items-center gap-3" aria-hidden="true">
-            <span className="h-px flex-1 bg-[#00391F]/25" />
-            <span className="text-xs font-semibold text-[#00391F]">or</span>
-            <span className="h-px flex-1 bg-[#00391F]/25" />
-          </div>
-
-          <Link href="/program" className="vp-btn-light">
-            <span className="vp-orb">
-              <ArrowUpIcon />
-            </span>
-            <span className="flex-1 text-center">Create a vendor profile</span>
+        <p className="mt-6 text-center text-sm text-muted">
+          New to Vendor Pay?{" "}
+          <Link href="/program" className="font-semibold text-brand hover:underline">
+            Create a profile
           </Link>
-        </div>
+        </p>
 
-        <Link href="/help" className="mt-4 text-center text-sm font-bold text-[#00391F]">
-          Help?
-        </Link>
-
-        <div className="mt-auto pt-6 text-center">
-          <img
-            src="/brand/wordmark-light.png"
-            alt="vendor Pay"
-            width="130"
-            style={{ width: "130px" }}
-            className="mx-auto"
-          />
+        <div className="mt-auto pt-8 text-center">
+          <Link
+            href="/help"
+            className="text-sm font-semibold text-muted hover:text-ink"
+          >
+            Need help?
+          </Link>
         </div>
       </div>
     </main>

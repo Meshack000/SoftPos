@@ -110,13 +110,13 @@ export default function IdentityPage() {
           <label className="mt-4 block"><span className="font-bold">Manager PIN</span><PasswordInput inputMode="numeric" maxLength={4} value={pin} onChange={(event) => setPin(event.target.value)} /></label>
           {error && <p className="mt-3 text-sm text-danger">{error}</p>}
           {success && <p className="mt-3 text-sm font-bold text-brand">{success}</p>}
-          <button type="submit" className="mt-4 h-12 w-full rounded-2xl bg-brand font-bold text-white">Continue</button>
+          <button type="submit" className="mt-4 h-12 w-full rounded-2xl bg-brand font-bold text-on-brand">Continue</button>
         </form>
       )}
 
       {dialog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-5">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center gap-2"><AlertCircleIcon className="h-5 w-5 text-danger" /><h2 className="text-xl font-bold">Be careful</h2></div>
             <p className="mt-4 text-sm leading-relaxed">
               {editing === "name"
@@ -127,7 +127,7 @@ export default function IdentityPage() {
             {error && <p className="mt-3 text-sm text-danger">{error}</p>}
             <div className="mt-5 grid grid-cols-2 gap-3">
               <button type="button" onClick={() => setDialog(false)} className="h-12 rounded-2xl border border-line font-bold">Cancel</button>
-              <button type="button" disabled={!acknowledged} onClick={confirm} className="h-12 rounded-2xl bg-brand font-bold text-white disabled:bg-line disabled:text-muted">Yes, change it</button>
+              <button type="button" disabled={!acknowledged} onClick={confirm} className="h-12 rounded-2xl bg-brand font-bold text-on-brand disabled:bg-line disabled:text-muted">Yes, change it</button>
             </div>
           </div>
         </div>

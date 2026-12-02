@@ -4,7 +4,7 @@ export default function SalesCard({ today, items }) {
     ? new Date(last.paidAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : "-";
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 xl:p-8">
+    <section className="rounded-2xl border border-line bg-surface p-5 xl:p-8">
       <p className="text-sm text-muted">Today's sales</p>
       <p className="mt-1 text-3xl font-bold xl:text-5xl">
         GHS {Number(today?.total || 0).toFixed(2)}
