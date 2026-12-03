@@ -43,7 +43,7 @@ export function BusinessContactDetails({ className = "" }) {
   );
 }
 
-export default function PublicSiteShell({ children }) {
+export default function PublicSiteShell({ aboutHref = "/about", children }) {
   return (
     <div className="vp-bg-app min-h-screen bg-page text-ink">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
@@ -74,7 +74,7 @@ export default function PublicSiteShell({ children }) {
           {footerLinks.map(({ href, label }) => (
             <Link
               className="vp-btn-light rounded-full px-2 py-1 font-semibold text-brand hover:bg-soft"
-              href={href}
+              href={href === "/about" ? aboutHref : href}
               key={href}
             >
               {label}

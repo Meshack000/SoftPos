@@ -17,7 +17,7 @@ const steps = [
 
 export default function Home() {
   return (
-    <PublicSiteShell>
+    <PublicSiteShell aboutHref="#about">
       <main className="space-y-12 pb-4">
         <section className="vp-hero rounded-3xl bg-brand px-6 py-10 text-white shadow-lg sm:px-12 sm:py-14">
           <div className="max-w-3xl">
