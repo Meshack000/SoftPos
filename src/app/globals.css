@@ -342,6 +342,21 @@ body {
   animation: vendor-pay-progress 1280ms cubic-bezier(0.65, 0, 0.35, 1) 220ms both;
 }
 
+@keyframes vendor-pay-app-in {
+  0% {
+    visibility: hidden;
+    opacity: 0;
+  }
+  1% {
+    visibility: visible;
+    opacity: 0;
+  }
+  100% {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
 @keyframes vendor-pay-splash-out {
   0% {
     opacity: 1;
