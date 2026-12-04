@@ -52,7 +52,7 @@ export const POST = safe(async (request) => {
   }
 
   // Create a new request
-  const { data: request, error: reqError } = await createRequest(vendor.slug, amount);
+  const { data: requestData, error: reqError } = await createRequest(vendor.slug, amount);
 
   if (reqError) throw reqError;
 
@@ -64,7 +64,7 @@ export const POST = safe(async (request) => {
 
   if (!locked) {
     // Reset the request status if lock failed
-    await updateRequest(request.id, { status: "open" });
+    await updateRequest(requestData.id, { status: "open" });
     return NextResponse.json(
       { error: "This payment was just taken, or has expired. Ask the vendor to enter the amount again." },
       { status: 409 }
@@ -120,9 +120,9 @@ export const POST = safe(async (request) => {
 
   // If successful, update the request to paid; if failed, update to failed
   if (status === "success") {
-    await updateRequest(request.id, { status: "paid", message: "" });
+    await updateRequest(requestData.id, { status: "paid", message: "" });
   } else if (status === "failed") {
-    await updateRequest(request.id, { status: "failed", message });
+    await updateRequest(requestData.id, { status: "failed", message });
   }
 
   return NextResponse.json({
