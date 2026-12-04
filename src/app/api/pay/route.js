@@ -84,6 +84,8 @@ export const POST = safe(async (request) => {
       // Paystack requires an email. We don't collect one, so we make a placeholder.
       email: `${phone}@softpos.app`,
       subaccount: vendor.subaccountCode,
+      // Enable USSD if requested - Paystack will send a USSD prompt instead of browser page
+      ...(useUSSD && { ussd: {} }),
     });
   } catch (err) {
     await updateRequest(sale.id, { status: "open", reference: null });

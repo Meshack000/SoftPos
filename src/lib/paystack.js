@@ -77,6 +77,7 @@ export async function chargeMobileMoney({
   network,
   email,
   subaccount,
+  ussd,
 }) {
   const payload = {
     email,
@@ -85,6 +86,12 @@ export async function chargeMobileMoney({
     reference,
     mobile_money: { phone, provider: network },
   };
+
+  // If USSD is requested, add ussd flag to payload
+  // Paystack will send a USSD prompt instead of a browser-based payment page
+  if (ussd) {
+    payload.ussd = {};
+  }
 
   if (subaccount) {
     payload.subaccount = subaccount;
