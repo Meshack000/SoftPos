@@ -20,6 +20,7 @@ export const POST = safe(async (request) => {
   const requestId = String(body?.requestId || "");
   const phone = normalizePhone(body?.phone);
   const network = String(body?.network || "");
+  const useUSSD = body?.useUSSD === true;
 
   if (!phone) {
     return NextResponse.json(
