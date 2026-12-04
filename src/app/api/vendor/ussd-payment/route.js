@@ -86,12 +86,12 @@ export const POST = safe(async (request) => {
     });
   } catch (err) {
     // Reset request status on error
-    await updateRequest(request.id, { status: "open" });
+    await updateRequest(requestData.id, { status: "open" });
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 
   if (!result.ok) {
-    await updateRequest(request.id, { status: "open", reference: null });
+    await updateRequest(requestData.id, { status: "open", reference: null });
     return NextResponse.json(
       { error: result.message || "Paystack could not start this USSD payment." },
       { status: 502 }
@@ -108,7 +108,7 @@ export const POST = safe(async (request) => {
   // Save the payment
   const payment = await savePayment({
     reference: locked.reference,
-    requestId: request.id,
+    requestId: requestData.id,
     slug: vendor.slug,
     vendorName: vendor.name,
     phone: normalizedPhone,
