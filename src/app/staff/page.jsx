@@ -13,6 +13,7 @@ import {
   KeyIcon,
   HomeIcon,
   LogoutIcon,
+  PhoneIcon,
   ReceiptIcon,
   SettingsIcon,
   ShieldIcon,
