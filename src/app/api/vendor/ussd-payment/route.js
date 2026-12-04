@@ -1,0 +1,140 @@
+import { NextResponse } from "next/server";
+import { authVendor } from "@/lib/vendorAuth";
+import {
+  getVendor,
+  getRequest,
+  createRequest,
+  lockRequestForPayment,
+  updateRequest,
+  savePayment,
+} from "@/lib/store";
+import { chargeMobileMoney, mapChargeStatus } from "@/lib/paystack";
+import { NETWORKS, normalizePhone } from "@/lib/phone";
+import { safe } from "@/lib/http";
+
+const BASE = "https://api.paystack.co";
+
+// The vendor requests a USSD payment for a customer
+export const POST = safe(async (request) => {
+  const vendor = await authVendor(request);
+  if (!vendor) {
+    return NextResponse.json({ error: "Sign in again." }, { status: 401 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const { phone, amount, network } = body;
+
+  // Validate phone
+  const normalizedPhone = normalizePhone(phone);
+  if (!normalizedPhone) {
+    return NextResponse.json(
+      { error: "Enter a valid Ghana mobile number, like 0241234567." },
+      { status: 400 }
+    );
+  }
+  if (!NETWORKS[network]) {
+    return NextResponse.json({ error: "Choose your MoMo network." }, { status: 400 });
+  }
+
+  if (!amount || amount <= 0) {
+    return NextResponse.json({ error: "Enter an amount above zero." }, { status: 400 });
+  }
+
+  // Check if there's an existing pending request for this vendor
+  if (vendor.currentRequestId) {
+    const current = await getRequest(vendor.currentRequestId);
+    if (current && current.status === "pending") {
+      return NextResponse.json(
+        { error: "A payment is already waiting for approval. Wait for it to finish." },
+        { status: 409 }
+      );
+    }
+  }
+
+  // Create a new request
+  const { data: request, error: reqError } = await createRequest(vendor.slug, amount);
+
+  if (reqError) throw reqError;
+
+  // Lock the request in one step so a double tap or two buyers can't charge twice
+  const locked = await lockRequestForPayment(request.id, {
+    reference: `sp_${Math.random().toString(36).substr(2, 10)}`,
+    maskedPhone: normalizedPhone,
+  });
+
+  if (!locked) {
+    // Reset the request status if lock failed
+    await updateRequest(request.id, { status: "open" });
+    return NextResponse.json(
+      { error: "This payment was just taken, or has expired. Ask the vendor to enter the amount again." },
+      { status: 409 }
+    );
+  }
+
+  // Trigger USSD charge via Paystack
+  let result;
+  try {
+    result = await chargeMobileMoney({
+      reference: locked.reference,
+      amount: locked.amount,
+      phone: normalizedPhone,
+      network,
+      // Paystack requires an email. We don't collect one, so we make a placeholder.
+      email: `${normalizedPhone}@softpos.app`,
+      subaccount: vendor.subaccountCode,
+      ussd: true, // <-- This triggers USSD mode
+    });
+  } catch (err) {
+    // Reset request status on error
+    await updateRequest(request.id, { status: "open" });
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+
+  if (!result.ok) {
+    await updateRequest(request.id, { status: "open", reference: null });
+    return NextResponse.json(
+      { error: result.message || "Paystack could not start this USSD payment." },
+      { status: 502 }
+    );
+  }
+
+  const mapped = mapChargeStatus(result.data?.status);
+  const unsupported = mapped === "unsupported";
+  const status = unsupported ? "failed" : mapped;
+  const message = unsupported
+    ? "This network asked for an extra step that Vendor Pay doesn't support yet."
+    : result.data?.display_text || "";
+
+  // Save the payment
+  const payment = await savePayment({
+    reference: locked.reference,
+    requestId: request.id,
+    slug: vendor.slug,
+    vendorName: vendor.name,
+    phone: normalizedPhone,
+    network,
+    amount: locked.amount,
+    status,
+    message,
+  });
+
+  // If successful, update the request to paid; if failed, update to failed
+  if (status === "success") {
+    await updateRequest(request.id, { status: "paid", message: "" });
+  } else if (status === "failed") {
+    await updateRequest(request.id, { status: "failed", message });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    payment: {
+      reference: payment.reference,
+      status: payment.status,
+      message: payment.message || "",
+      amount: payment.amount,
+      vendorName: payment.vendorName,
+      network: payment.network,
+    },
+    ussd: true,
+  });
+});

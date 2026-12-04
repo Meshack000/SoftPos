@@ -18,12 +18,17 @@ import {
   ShieldIcon,
   SunIcon,
 } from "@/components/Icons";
+import { NETWORKS } from "@/lib/phone";
 
 export default function StaffPage() {
   const session = useVendorSession("staff");
   const [active, setActive] = useState("home");
   const [today, setToday] = useState({ count: 0, total: 0 });
   const [items, setItems] = useState([]);
+  const [phoneUSSD, setPhoneUSSD] = useState("");
+  const [amountUSSD, setAmountUSSD] = useState("");
+  const [networkUSSD, setNetworkUSSD] = useState("");
+  const [busyUSSD, setBusyUSSD] = useState(false);
 
   useEffect(() => {
     if (!session.ready || !session.token) return;
@@ -53,6 +58,47 @@ export default function StaffPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [active]);
 
+  async function handleUSSDPayment(event) {
+    event.preventDefault();
+    setBusyUSSD(true);
+
+    try {
+      const res = await fetch("/api/vendor/ussd-payment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          phone: phoneUSSD,
+          amount: Number(amountUSSD),
+          network: networkUSSD,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setBusyUSSD(false);
+        // Show error from server
+        return;
+      }
+
+      // Reload transactions to see the new payment
+      const res2 = await session.authFetch("/api/vendor/transactions", { cache: "no-store" });
+      const data2 = await res2.json().catch(() => ({}));
+      if (res2.ok) {
+        setToday(data2.today || { count: 0, total: 0 });
+        setItems(data2.items || []);
+      }
+
+      // Reset form
+      setPhoneUSSD("");
+      setAmountUSSD("");
+      setNetworkUSSD("");
+    } catch (err) {
+      setBusyUSSD(false);
+    }
+  }
+
   if (!session.ready || !session.profile) return null;
   const profile = session.profile;
   const isManager = session.role === "manager";
@@ -60,6 +106,7 @@ export default function StaffPage() {
   const navItems = [
     { id: "home", label: "Home", Icon: HomeIcon, onClick: () => goTo("home") },
     { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => goTo("transactions") },
+    { id: "ussd", label: "USSD Payment", Icon: PhoneIcon, onClick: () => goTo("ussd") },
     { id: "settings", label: "Settings", Icon: SettingsIcon, onClick: () => goTo("settings") },
   ];
 
@@ -104,6 +151,87 @@ export default function StaffPage() {
         {active === "home" && (
           <div className="mt-8 max-w-3xl">
             <SalesCard today={today} items={items} />
+          </div>
+        )}
+
+        {active === "ussd" && (
+          <div className="mt-8 max-w-3xl">
+            <h2 className="text-2xl font-bold tracking-tight">USSD Payment</h2>
+            <p className="mt-1 text-sm text-muted">
+              Request a USSD payment from customer. Customer will receive prompt on their phone.
+            </p>
+
+            <form
+              className="mt-6 flex flex-col gap-3.5 max-w-md"
+              onSubmit={handleUSSDPayment}
+            >
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold text-ink">Customer MoMo Number</span>
+                <input
+                  type="tel"
+                  value={phoneUSSD}
+                  onChange={(e) => setPhoneUSSD(e.target.value)}
+                  inputMode="tel"
+                  autoComplete="off"
+                  placeholder="0241234567"
+                  className="h-12 w-full rounded-ui border border-line bg-surface px-4 py-3 text-lg"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold text-ink">Amount (GHS)</span>
+                <input
+                  type="number"
+                  value={amountUSSD}
+                  onChange={(e) => setAmountUSSD(e.target.value)}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="50.00"
+                  className="h-12 w-full rounded-ui border border-line bg-surface px-4 py-3 text-lg"
+                />
+                <p className="text-xs text-muted">Enter the amount to charge</p>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold text-ink">Network</span>
+                <div
+                  className="grid grid-cols-3 gap-1 rounded-ui bg-soft p-1"
+                  role="group"
+                  aria-label="Network"
+                >
+                  {Object.entries(NETWORKS).map(([key]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={networkUSSD === key}
+                      onClick={() => setNetworkUSSD(key)}
+                      className={`flex h-10 items-center justify-center gap-1.5 rounded-[6px] text-xs font-semibold transition ${
+                        networkUSSD === key
+                          ? "bg-surface text-ink shadow-sm"
+                          : "text-muted hover:text-ink"
+                        }`}
+                    >
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor:
+                            key === "mtn" ? "#FFCC00" : key === "vod" ? "#E60000" : "#0057B8",
+                        }}
+                      />
+                      {key === "mtn" ? "MTN" : key === "vod" ? "Telecel" : "AirtelTigo"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={busyUSSD}
+                className="mt-4 h-12 w-full rounded-ui bg-brand font-semibold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busyUSSD ? "Processing…" : "Request USSD Payment"}
+              </button>
+            </form>
           </div>
         )}
 
