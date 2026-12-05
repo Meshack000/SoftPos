@@ -112,7 +112,19 @@ export async function chargeMobileMoney({
     body: JSON.stringify(payload),
   });
   const json = await res.json().catch(() => ({}));
-  return { ok: res.ok && json.status === true, message: json.message, data: json.data };
+  return {
+    ok: res.ok && json.status === true,
+    httpStatus: res.status,
+    apiStatus: typeof json.status === "boolean" ? json.status : null,
+    message: json.message,
+    failureReason:
+      typeof json.data?.gateway_response === "string"
+        ? json.data.gateway_response
+        : typeof json.data?.message === "string"
+          ? json.data.message
+          : null,
+    data: json.data,
+  };
 }
 
 // Looks up the name registered to a Ghana mobile money number.

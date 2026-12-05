@@ -94,7 +94,7 @@ export const POST = safe(async (request) => {
     );
   }
 
-  // Trigger USSD charge via Paystack
+  // Start the mobile-money charge through Paystack.
   let result;
   try {
     result = await chargeMobileMoney({
@@ -114,8 +114,20 @@ export const POST = safe(async (request) => {
 
   if (!result.ok) {
     await updateRequest(requestData.id, { status: "open", reference: null });
+    const diagnostics = [
+      `Paystack HTTP ${result.httpStatus ?? "unknown"}`,
+      `API status ${result.apiStatus === null ? "unknown" : result.apiStatus}`,
+      result.data?.status ? `charge status ${result.data.status}` : null,
+      result.failureReason
+        ? `provider reason: ${String(result.failureReason).replace(/[\r\n]/g, " ").slice(0, 200)}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join("; ");
     return NextResponse.json(
-      { error: result.message || "Paystack could not start this mobile-money payment." },
+      {
+        error: `${result.message || "Paystack could not start this mobile-money payment."} (${diagnostics})`,
+      },
       { status: 502 }
     );
   }
