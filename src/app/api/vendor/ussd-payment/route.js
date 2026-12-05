@@ -8,7 +8,7 @@ import {
   savePayment,
   maskPhone,
 } from "@/lib/store";
-import { chargeMobileMoney, mapChargeStatus } from "@/lib/paystack";
+import { chargeMobileMoney, mapChargeStatus, isTestMode } from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { safe } from "@/lib/http";
 
@@ -36,6 +36,22 @@ export const POST = safe(async (request) => {
 
   if (!amount || amount <= 0) {
     return NextResponse.json({ error: "Enter an amount above zero." }, { status: 400 });
+  }
+
+  // In live mode the vendor must have a real payout account, or the money
+  // would land in the platform account. In test mode we let it through so
+  // the payment flow can be tested before payouts are connected.
+  if (
+    !isTestMode() &&
+    (!vendor.subaccountCode || vendor.subaccountCode === "pending")
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Connect a payout account before taking payments. Go to Profile → Payout details.",
+      },
+      { status: 409 }
+    );
   }
 
   // Check if there's an existing pending request for this vendor
@@ -84,7 +100,6 @@ export const POST = safe(async (request) => {
       // Paystack requires an email. We don't collect one, so we make a placeholder.
       email: `${normalizedPhone}@softpos.app`,
       subaccount: vendor.subaccountCode,
-      ussd: true, // <-- This triggers USSD mode
     });
   } catch (err) {
     // Reset request status on error

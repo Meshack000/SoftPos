@@ -791,6 +791,9 @@ export async function savePayment(payment) {
       amount: payment.amount,
       status: payment.status,
       message: payment.message || "",
+      // A charge can already be successful when it is first saved (test mode
+      // does this). Set paid_at here too, or today's totals will miss it.
+      paid_at: payment.status === "success" ? new Date().toISOString() : null,
     })
     .select()
     .single();

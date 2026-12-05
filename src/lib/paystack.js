@@ -20,6 +20,12 @@ function authHeaders() {
   };
 }
 
+// True while the app runs on a Paystack test key. Test mode can charge without
+// a payout account, which lets the whole payment flow be tested end to end.
+export function isTestMode() {
+  return (process.env.PAYSTACK_SECRET_KEY || "").startsWith("sk_test_");
+}
+
 // The share of each payment that the platform keeps. 0 means the vendor keeps it all.
 export function platformFeePercent() {
   const value = Number(process.env.PLATFORM_FEE_PERCENT);
@@ -77,8 +83,10 @@ export async function chargeMobileMoney({
   network,
   email,
   subaccount,
-  ussd,
 }) {
+  // Paystack's Ghana mobile money charge sends the approval prompt to the
+  // customer's phone by itself. Do not add a `ussd` object here: that channel
+  // is Nigeria-only and makes the charge fail when combined with mobile_money.
   const payload = {
     email,
     amount: Math.round(amount * 100),
@@ -87,13 +95,7 @@ export async function chargeMobileMoney({
     mobile_money: { phone, provider: network },
   };
 
-  // If USSD is requested, add ussd flag to payload
-  // Paystack will send a USSD prompt instead of a browser-based payment page
-  if (ussd) {
-    payload.ussd = {};
-  }
-
-  if (subaccount) {
+  if (subaccount && subaccount !== "pending") {
     payload.subaccount = subaccount;
     payload.bearer =
       process.env.PAYSTACK_FEE_BEARER === "subaccount" ? "subaccount" : "account";

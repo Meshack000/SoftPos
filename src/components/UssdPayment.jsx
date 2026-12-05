@@ -139,7 +139,8 @@ export default function UssdPayment({ authFetch, onPaid, onViewTransactions }) {
     let attempts = 0;
     const id = setInterval(async () => {
       attempts += 1;
-      if (attempts > 30) {
+      // Paystack lets the customer approve for up to 180 seconds.
+      if (attempts > 50) {
         clearInterval(id);
         return;
       }

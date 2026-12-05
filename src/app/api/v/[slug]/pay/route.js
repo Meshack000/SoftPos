@@ -9,7 +9,7 @@ import {
   updateRequest,
   getVendor,
 } from "@/lib/store";
-import { chargeMobileMoney, mapChargeStatus } from "@/lib/paystack";
+import { chargeMobileMoney, mapChargeStatus, isTestMode } from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { validSlug } from "@/lib/vendorAuth";
 import { safe } from "@/lib/http";
@@ -55,7 +55,10 @@ export const POST = safe(async (request, { params }) => {
       { status: 404 }
     );
   }
-  if (!vendor.subaccountCode || vendor.subaccountCode === "pending") {
+  if (
+    !isTestMode() &&
+    (!vendor.subaccountCode || vendor.subaccountCode === "pending")
+  ) {
     return NextResponse.json(
       { error: "This vendor isn't set up to receive payments yet." },
       { status: 409 }

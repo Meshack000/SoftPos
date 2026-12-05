@@ -9,7 +9,7 @@ import {
   maskPhone,
   toPublic,
 } from "@/lib/store";
-import { chargeMobileMoney, mapChargeStatus } from "@/lib/paystack";
+import { chargeMobileMoney, mapChargeStatus, isTestMode } from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { safe } from "@/lib/http";
 
@@ -20,7 +20,6 @@ export const POST = safe(async (request) => {
   const requestId = String(body?.requestId || "");
   const phone = normalizePhone(body?.phone);
   const network = String(body?.network || "");
-  const useUSSD = body?.useUSSD === true;
 
   if (!phone) {
     return NextResponse.json(
@@ -53,7 +52,10 @@ export const POST = safe(async (request) => {
   if (!vendor) {
     return NextResponse.json({ error: "Vendor not found." }, { status: 404 });
   }
-  if (!vendor.subaccountCode) {
+  if (
+    !isTestMode() &&
+    (!vendor.subaccountCode || vendor.subaccountCode === "pending")
+  ) {
     return NextResponse.json(
       { error: "This vendor isn't set up to receive payments yet." },
       { status: 409 }
@@ -84,8 +86,6 @@ export const POST = safe(async (request) => {
       // Paystack requires an email. We don't collect one, so we make a placeholder.
       email: `${phone}@softpos.app`,
       subaccount: vendor.subaccountCode,
-      // Enable USSD if requested - Paystack will send a USSD prompt instead of browser page
-      ...(useUSSD && { ussd: {} }),
     });
   } catch (err) {
     await updateRequest(sale.id, { status: "open", reference: null });
