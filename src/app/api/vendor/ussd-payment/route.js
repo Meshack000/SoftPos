@@ -1,18 +1,16 @@
 import { NextResponse } from "next/server";
 import { authVendor } from "@/lib/vendorAuth";
 import {
-  getVendor,
   getRequest,
   createRequest,
   lockRequestForPayment,
   updateRequest,
   savePayment,
+  maskPhone,
 } from "@/lib/store";
 import { chargeMobileMoney, mapChargeStatus } from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { safe } from "@/lib/http";
-
-const BASE = "https://api.paystack.co";
 
 // The vendor requests a USSD payment for a customer
 export const POST = safe(async (request) => {
@@ -22,7 +20,7 @@ export const POST = safe(async (request) => {
   }
 
   const body = await request.json().catch(() => null);
-  const { phone, amount, network } = body;
+  const { phone, amount, network } = body || {};
 
   // Validate phone
   const normalizedPhone = normalizePhone(phone);
@@ -52,12 +50,16 @@ export const POST = safe(async (request) => {
   }
 
   // Create a new request
-  const { data: requestData, error: reqError } = await createRequest(vendor.slug, amount);
-
-  if (reqError) throw reqError;
+  const requestData = await createRequest(vendor.slug, amount);
+  if (!requestData) {
+    return NextResponse.json(
+      { error: "Could not create this request. Try again." },
+      { status: 500 }
+    );
+  }
 
   // Lock the request in one step so a double tap or two buyers can't charge twice
-  const locked = await lockRequestForPayment(request.id, {
+  const locked = await lockRequestForPayment(requestData.id, {
     reference: `sp_${Math.random().toString(36).substr(2, 10)}`,
     maskedPhone: normalizedPhone,
   });
@@ -134,6 +136,7 @@ export const POST = safe(async (request) => {
       amount: payment.amount,
       vendorName: payment.vendorName,
       network: payment.network,
+      maskedPhone: maskPhone(normalizedPhone),
     },
     ussd: true,
   });

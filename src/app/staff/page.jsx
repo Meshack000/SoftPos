@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import useVendorSession from "@/lib/useVendorSession";
 import SalesCard from "@/components/SalesCard";
 import TransactionList from "@/components/TransactionList";
 import RoleSwitch from "@/components/RoleSwitch";
 import ThemeToggle from "@/components/ThemeToggle";
+import UssdPayment from "@/components/UssdPayment";
 import { DesktopSidebar } from "@/components/Desktop";
 import { SettingsGroup, SettingsRow } from "@/components/SettingsList";
 import {
@@ -19,86 +20,40 @@ import {
   ShieldIcon,
   SunIcon,
 } from "@/components/Icons";
-import { NETWORKS } from "@/lib/phone";
 
 export default function StaffPage() {
   const session = useVendorSession("staff");
   const [active, setActive] = useState("home");
   const [today, setToday] = useState({ count: 0, total: 0 });
   const [items, setItems] = useState([]);
-  const [phoneUSSD, setPhoneUSSD] = useState("");
-  const [amountUSSD, setAmountUSSD] = useState("");
-  const [networkUSSD, setNetworkUSSD] = useState("");
-  const [busyUSSD, setBusyUSSD] = useState(false);
+
+  const refreshTransactions = useCallback(async () => {
+    if (!session.ready || !session.token) return;
+    const res = await session.authFetch("/api/vendor/transactions", { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setToday(data.today || { count: 0, total: 0 });
+      setItems(data.items || []);
+    }
+  }, [session.ready, session.token, session.authFetch]);
 
   useEffect(() => {
     if (!session.ready || !session.token) return;
-    let activeLoad = true;
-    async function load() {
-      const res = await session.authFetch("/api/vendor/transactions", { cache: "no-store" });
-      const data = await res.json().catch(() => ({}));
-      if (activeLoad && res.ok) {
-        setToday(data.today || { count: 0, total: 0 });
-        setItems(data.items || []);
-      }
-    }
     function visible() {
-      if (document.visibilityState === "visible") load();
+      if (document.visibilityState === "visible") refreshTransactions();
     }
-    load();
-    const interval = setInterval(load, 8000);
+    refreshTransactions();
+    const interval = setInterval(refreshTransactions, 8000);
     document.addEventListener("visibilitychange", visible);
     return () => {
-      activeLoad = false;
       clearInterval(interval);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [session.ready, session.token]);
+  }, [session.ready, session.token, refreshTransactions]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [active]);
-
-  async function handleUSSDPayment(event) {
-    event.preventDefault();
-    setBusyUSSD(true);
-
-    try {
-      const res = await fetch("/api/vendor/ussd-payment", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          phone: phoneUSSD,
-          amount: Number(amountUSSD),
-          network: networkUSSD,
-        }),
-      });
-      const data = await res.json();
-
-      if (!res.ok) {
-        setBusyUSSD(false);
-        // Show error from server
-        return;
-      }
-
-      // Reload transactions to see the new payment
-      const res2 = await session.authFetch("/api/vendor/transactions", { cache: "no-store" });
-      const data2 = await res2.json().catch(() => ({}));
-      if (res2.ok) {
-        setToday(data2.today || { count: 0, total: 0 });
-        setItems(data2.items || []);
-      }
-
-      // Reset form
-      setPhoneUSSD("");
-      setAmountUSSD("");
-      setNetworkUSSD("");
-    } catch (err) {
-      setBusyUSSD(false);
-    }
-  }
 
   if (!session.ready || !session.profile) return null;
   const profile = session.profile;
@@ -156,83 +111,12 @@ export default function StaffPage() {
         )}
 
         {active === "ussd" && (
-          <div className="mt-8 max-w-3xl">
-            <h2 className="text-2xl font-bold tracking-tight">USSD Payment</h2>
-            <p className="mt-1 text-sm text-muted">
-              Request a USSD payment from customer. Customer will receive prompt on their phone.
-            </p>
-
-            <form
-              className="mt-6 flex flex-col gap-3.5 max-w-md"
-              onSubmit={handleUSSDPayment}
-            >
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink">Customer MoMo Number</span>
-                <input
-                  type="tel"
-                  value={phoneUSSD}
-                  onChange={(e) => setPhoneUSSD(e.target.value)}
-                  inputMode="tel"
-                  autoComplete="off"
-                  placeholder="0241234567"
-                  className="h-12 w-full rounded-ui border border-line bg-surface px-4 py-3 text-lg"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink">Amount (GHS)</span>
-                <input
-                  type="number"
-                  value={amountUSSD}
-                  onChange={(e) => setAmountUSSD(e.target.value)}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="50.00"
-                  className="h-12 w-full rounded-ui border border-line bg-surface px-4 py-3 text-lg"
-                />
-                <p className="text-xs text-muted">Enter the amount to charge</p>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-ink">Network</span>
-                <div
-                  className="grid grid-cols-3 gap-1 rounded-ui bg-soft p-1"
-                  role="group"
-                  aria-label="Network"
-                >
-                  {Object.entries(NETWORKS).map(([key]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-pressed={networkUSSD === key}
-                      onClick={() => setNetworkUSSD(key)}
-                      className={`flex h-10 items-center justify-center gap-1.5 rounded-[6px] text-xs font-semibold transition ${
-                        networkUSSD === key
-                          ? "bg-surface text-ink shadow-sm"
-                          : "text-muted hover:text-ink"
-                        }`}
-                    >
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{
-                          backgroundColor:
-                            key === "mtn" ? "#FFCC00" : key === "vod" ? "#E60000" : "#0057B8",
-                        }}
-                      />
-                      {key === "mtn" ? "MTN" : key === "vod" ? "Telecel" : "AirtelTigo"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={busyUSSD}
-                className="mt-4 h-12 w-full rounded-ui bg-brand font-semibold text-on-brand transition hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {busyUSSD ? "Processing…" : "Request USSD Payment"}
-              </button>
-            </form>
+          <div className="mt-8">
+            <UssdPayment
+              authFetch={session.authFetch}
+              onPaid={refreshTransactions}
+              onViewTransactions={() => goTo("transactions")}
+            />
           </div>
         )}
 
@@ -329,7 +213,7 @@ export default function StaffPage() {
         aria-label="Dashboard"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur xl:hidden"
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-1 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
           {navItems.map(({ id, label, Icon }) => {
             const selected = active === id;
             return (

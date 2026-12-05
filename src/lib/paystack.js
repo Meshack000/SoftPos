@@ -108,6 +108,40 @@ export async function chargeMobileMoney({
   return { ok: res.ok && json.status === true, message: json.message, data: json.data };
 }
 
+// Looks up the name registered to a Ghana mobile money number.
+// Paystack resolves mobile money with the same endpoint as bank accounts,
+// using MTN / VOD / ATL as the bank code.
+export async function resolveMobileMoneyName({ phone, network }) {
+  const bankCode = PAYOUT_CODES[network];
+  if (!bankCode) return { ok: false, message: "Unsupported network.", accountName: "" };
+
+  const url =
+    `${BASE}/bank/resolve?account_number=${encodeURIComponent(phone)}` +
+    `&bank_code=${encodeURIComponent(bankCode)}`;
+
+  try {
+    const res = await fetch(url, {
+      headers: authHeaders(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const json = await res.json().catch(() => ({}));
+
+    return {
+      ok: res.ok && json.status === true,
+      message: json.message,
+      accountName: json.data?.account_name || "",
+    };
+  } catch (err) {
+    const timedOut = err?.name === "TimeoutError" || err?.name === "AbortError";
+    return {
+      ok: false,
+      message: timedOut ? "Name lookup timed out." : "Could not reach Paystack.",
+      accountName: "",
+    };
+  }
+}
+
 // Asks Paystack for the final status of a payment.
 export async function verifyTransaction(reference) {
   const res = await fetch(
