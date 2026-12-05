@@ -68,6 +68,13 @@ export default function TransactionList({ items = [], emptyLabel }) {
           <div className="overflow-hidden rounded-2xl border border-line bg-surface divide-y divide-line/70">
             {entries.map((transaction) => {
               const status = STATUS[transaction.status] || STATUS.failed;
+              const title = transaction.testMode
+                ? transaction.status === "success"
+                  ? "Test payment approved"
+                  : transaction.status === "pending"
+                    ? "Test payment pending"
+                    : "Test payment not approved"
+                : status.title;
               const timeValue =
                 transaction.status === "success" ? transaction.paidAt : transaction.createdAt;
               const time = timeValue
@@ -87,7 +94,7 @@ export default function TransactionList({ items = [], emptyLabel }) {
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{status.title}</p>
+                    <p className="truncate text-sm font-semibold">{title}</p>
                     <p className="truncate text-xs text-muted">
                       {NETWORKS[transaction.network]?.label || transaction.network}
                       {" · "}
@@ -104,7 +111,7 @@ export default function TransactionList({ items = [], emptyLabel }) {
                     <span
                       className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${status.pill}`}
                     >
-                      {status.label}
+                      {transaction.testMode ? "Test" : status.label}
                     </span>
                   </div>
                 </div>

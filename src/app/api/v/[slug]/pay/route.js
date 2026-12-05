@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "crypto";
 import {
   createCustomerRequest,
   lockRequestForPayment,
@@ -9,7 +8,12 @@ import {
   updateRequest,
   getVendor,
 } from "@/lib/store";
-import { chargeMobileMoney, mapChargeStatus, isTestMode } from "@/lib/paystack";
+import {
+  chargeMobileMoney,
+  createPaymentReference,
+  isTestMode,
+  mapChargeStatus,
+} from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { validSlug } from "@/lib/vendorAuth";
 import { safe } from "@/lib/http";
@@ -66,7 +70,7 @@ export const POST = safe(async (request, { params }) => {
   }
 
   const sale = await createCustomerRequest(slug, amount);
-  const reference = `sp_${randomUUID().replace(/-/g, "")}`;
+  const reference = createPaymentReference();
   const locked = await lockRequestForPayment(sale.id, {
     reference,
     maskedPhone: maskPhone(phone),
@@ -127,7 +131,7 @@ export const POST = safe(async (request, { params }) => {
 
   return NextResponse.json({
     ok: true,
-    testMode: isTestMode(),
+    testMode: payment.testMode,
     payment: toPublic(payment),
   });
 });

@@ -75,6 +75,7 @@ function toPaymentObj(row) {
     network: row.network,
     amount: Number(row.amount),
     status: row.status,
+    testMode: String(row.reference || "").startsWith("sp-test-"),
     message: row.message || "",
     createdAt: new Date(row.created_at).getTime(),
     paidAt: row.paid_at ? new Date(row.paid_at).getTime() : null,
@@ -830,6 +831,7 @@ export async function getTodayStats(slug) {
     .select("amount, paid_at")
     .eq("slug", slug)
     .eq("status", "success")
+    .not("reference", "like", "sp-test-%")
     .gte("paid_at", today.toISOString());
   check(error);
   const total = data.reduce((sum, payment) => sum + Number(payment.amount), 0);
@@ -864,5 +866,6 @@ export function toPublic(payment) {
     amount: payment.amount,
     vendorName: payment.vendorName,
     network: payment.network,
+    testMode: payment.testMode === true,
   };
 }

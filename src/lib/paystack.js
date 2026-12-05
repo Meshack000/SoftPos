@@ -26,6 +26,11 @@ export function isTestMode() {
   return (process.env.PAYSTACK_SECRET_KEY || "").startsWith("sk_test_");
 }
 
+export function createPaymentReference() {
+  const prefix = isTestMode() ? "sp-test-" : "sp-";
+  return `${prefix}${crypto.randomUUID().replace(/-/g, "")}`;
+}
+
 // The share of each payment that the platform keeps. 0 means the vendor keeps it all.
 export function platformFeePercent() {
   const value = Number(process.env.PLATFORM_FEE_PERCENT);

@@ -8,11 +8,16 @@ import {
   savePayment,
   maskPhone,
 } from "@/lib/store";
-import { chargeMobileMoney, mapChargeStatus, isTestMode } from "@/lib/paystack";
+import {
+  chargeMobileMoney,
+  createPaymentReference,
+  isTestMode,
+  mapChargeStatus,
+} from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { safe } from "@/lib/http";
 
-// The vendor requests a USSD payment for a customer
+// The vendor requests a mobile-money payment for a customer.
 export const POST = safe(async (request) => {
   const vendor = await authVendor(request);
   if (!vendor) {
@@ -76,7 +81,7 @@ export const POST = safe(async (request) => {
 
   // Lock the request in one step so a double tap or two buyers can't charge twice
   const locked = await lockRequestForPayment(requestData.id, {
-    reference: `sp_${Math.random().toString(36).substr(2, 10)}`,
+    reference: createPaymentReference(),
     maskedPhone: normalizedPhone,
   });
 
@@ -110,7 +115,7 @@ export const POST = safe(async (request) => {
   if (!result.ok) {
     await updateRequest(requestData.id, { status: "open", reference: null });
     return NextResponse.json(
-      { error: result.message || "Paystack could not start this USSD payment." },
+      { error: result.message || "Paystack could not start this mobile-money payment." },
       { status: 502 }
     );
   }
@@ -144,7 +149,7 @@ export const POST = safe(async (request) => {
 
   return NextResponse.json({
     ok: true,
-    testMode: isTestMode(),
+    testMode: payment.testMode,
     payment: {
       reference: payment.reference,
       status: payment.status,

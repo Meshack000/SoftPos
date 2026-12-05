@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "crypto";
 import {
   getRequest,
   updateRequest,
@@ -9,7 +8,12 @@ import {
   maskPhone,
   toPublic,
 } from "@/lib/store";
-import { chargeMobileMoney, mapChargeStatus, isTestMode } from "@/lib/paystack";
+import {
+  chargeMobileMoney,
+  createPaymentReference,
+  isTestMode,
+  mapChargeStatus,
+} from "@/lib/paystack";
 import { NETWORKS, normalizePhone } from "@/lib/phone";
 import { safe } from "@/lib/http";
 
@@ -62,7 +66,7 @@ export const POST = safe(async (request) => {
     );
   }
 
-  const reference = `sp_${randomUUID().replace(/-/g, "")}`;
+  const reference = createPaymentReference();
 
   // Lock the request in one step, so a double tap or two buyers can't charge twice.
   const locked = await lockRequestForPayment(sale.id, {

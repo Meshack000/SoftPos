@@ -15,6 +15,7 @@ export const GET = safe(async (request) => {
     id: payment.reference,
     amount: payment.amount,
     status: payment.status,
+    testMode: payment.testMode,
     network: payment.network,
     maskedPhone: maskPhone(payment.phone),
     createdAt: payment.createdAt,

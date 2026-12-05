@@ -1,7 +1,9 @@
 import { NfcIcon } from "@/components/Icons";
 
 export default function SalesCard({ today, items }) {
-  const last = [...(items || [])].find((item) => item.status === "success");
+  const last = [...(items || [])].find(
+    (item) => item.status === "success" && !item.testMode
+  );
   const lastTime = last?.paidAt
     ? new Date(last.paidAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
     : "-";

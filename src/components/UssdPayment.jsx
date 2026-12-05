@@ -392,7 +392,9 @@ export default function UssdPayment({ authFetch, onPaid, onViewTransactions }) {
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-on-brand/40 border-t-on-brand" />
                 Sending…
               </>
-            )             : "Request payment"}
+            ) : (
+              "Request payment"
+            )}
           </button>
         </form>
       )}
