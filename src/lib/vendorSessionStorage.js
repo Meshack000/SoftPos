@@ -16,15 +16,23 @@ function getStorages() {
 }
 
 export function readVendorSession() {
+  let latest = null;
+  let latestActivity = -1;
+
   for (const storage of getStorages()) {
     try {
       const saved = JSON.parse(storage.getItem(STORE_KEY) || "null");
-      if (typeof saved?.token === "string" && saved.token.trim()) return saved;
+      if (typeof saved?.token !== "string" || !saved.token.trim()) continue;
+      const lastActive = Number(storage.getItem(LAST_ACTIVE_KEY)) || 0;
+      if (lastActive >= latestActivity) {
+        latest = saved;
+        latestActivity = lastActive;
+      }
     } catch {
       // Try the next available storage area.
     }
   }
-  return null;
+  return latest;
 }
 
 export function saveVendorSession(vendor) {

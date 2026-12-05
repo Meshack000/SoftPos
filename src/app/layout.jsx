@@ -14,6 +14,12 @@ export const metadata = {
   description: "Simple, secure mobile money payments for vendors.",
   icons: {
     icon: "/vendor-pay-favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Vendor Pay",
+    statusBarStyle: "default",
   },
 };
 
