@@ -144,6 +144,7 @@ export const POST = safe(async (request) => {
 
   return NextResponse.json({
     ok: true,
+    testMode: isTestMode(),
     payment: {
       reference: payment.reference,
       status: payment.status,

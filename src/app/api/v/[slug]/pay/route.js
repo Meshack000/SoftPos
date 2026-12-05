@@ -125,5 +125,9 @@ export const POST = safe(async (request, { params }) => {
     await updateRequest(sale.id, { status: "failed", message });
   }
 
-  return NextResponse.json({ ok: true, payment: toPublic(payment) });
+  return NextResponse.json({
+    ok: true,
+    testMode: isTestMode(),
+    payment: toPublic(payment),
+  });
 });

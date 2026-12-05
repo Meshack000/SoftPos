@@ -62,7 +62,7 @@ export default function StaffPage() {
   const navItems = [
     { id: "home", label: "Home", Icon: HomeIcon, onClick: () => goTo("home") },
     { id: "transactions", label: "Transactions", Icon: ReceiptIcon, onClick: () => goTo("transactions") },
-    { id: "ussd", label: "USSD Payment", Icon: PhoneIcon, onClick: () => goTo("ussd") },
+    { id: "ussd", label: "MoMo Payment", Icon: PhoneIcon, onClick: () => goTo("ussd") },
     { id: "settings", label: "Settings", Icon: SettingsIcon, onClick: () => goTo("settings") },
   ];
 

@@ -57,6 +57,7 @@ export default function BuyerPage() {
   const [phone, setPhone] = useState("");
   const [network, setNetwork] = useState("");
   const [payment, setPayment] = useState(null);
+  const [testMode, setTestMode] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [completedAt, setCompletedAt] = useState("");
@@ -194,6 +195,7 @@ export default function BuyerPage() {
         // Local storage may be unavailable in private browsing.
       }
       setPayment(data.payment);
+      setTestMode(data.testMode === true);
       setMessage(data.payment.message || "");
       if (data.payment.status === "success") {
         setCompletedAt(new Date().toLocaleString());
@@ -221,6 +223,7 @@ export default function BuyerPage() {
     setPhone("");
     setNetwork("");
     setPayment(null);
+    setTestMode(false);
     setMessage("");
     setError("");
     setCompletedAt("");
@@ -442,7 +445,8 @@ export default function BuyerPage() {
               </span>
             </button>
             <p className="-mt-3 text-sm text-muted">
-              You will get a prompt on your phone. Approve it with your MoMo PIN.
+              If your provider sends a prompt, approve it only on your phone. Never share
+              your MoMo PIN with the vendor or enter it in SoftPos.
             </p>
           </form>
         </section>
@@ -460,18 +464,24 @@ export default function BuyerPage() {
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-soft text-brand">
             <PhoneIcon className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 text-xl font-bold">Approve on your phone</h1>
+          <h1 className="mt-4 text-xl font-bold">
+            {testMode ? "Test payment pending" : "Approve on your phone"}
+          </h1>
           <p className="mt-2 leading-relaxed text-muted">
-            A prompt for GH&#8373; {Number(payment.amount).toFixed(2)} to {vendor.name} was
-            sent to your {NETWORKS[payment.network]?.label || payment.network} number.
-            Enter your MoMo PIN to approve.
+            {testMode
+              ? "This is a Paystack test transaction. No real money moves, and test keys may not trigger a live carrier prompt."
+              : `A payment request for GH₵ ${Number(payment.amount).toFixed(2)} to ${vendor.name} was sent to your ${NETWORKS[payment.network]?.label || payment.network} number. Approve it only in the official mobile-money prompt.`}
           </p>
+          {testMode && (
+            <p className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm font-semibold text-ink">
+              TEST MODE — never enter or share your MoMo PIN in SoftPos.
+            </p>
+          )}
           <ol className="mt-6 flex flex-col gap-3 text-left">
-            {[
-              "Look for the MoMo prompt",
-              "Enter your MoMo PIN",
-              "Wait for confirmation",
-            ].map((step, index) => (
+            {(testMode
+              ? ["Check the test result shown here", "No real funds are moved"]
+              : ["Look for the official MoMo prompt", "Approve on your phone", "Wait for confirmation"]
+            ).map((step, index) => (
               <li key={step} className="flex items-center gap-3">
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-soft text-sm font-bold text-muted">
                   {index + 1}
@@ -489,11 +499,17 @@ export default function BuyerPage() {
           <div className="grid h-16 w-16 place-items-center rounded-full bg-brand text-on-brand">
             <CheckCircleIcon className="h-8 w-8" />
           </div>
-          <h1 className="mt-5 text-2xl font-bold">Payment complete</h1>
+          <h1 className="mt-5 text-2xl font-bold">
+            {testMode ? "Test payment approved" : "Payment complete"}
+          </h1>
           <p className="mt-3 text-4xl font-bold">
             GH&#8373; {Number(payment.amount).toFixed(2)}
           </p>
-          <p className="mt-1 text-muted">Paid to {vendor.name}</p>
+          <p className="mt-1 text-muted">
+            {testMode
+              ? "Simulated by Paystack test mode — no money moved."
+              : `Paid to ${vendor.name}`}
+          </p>
           <p className="mt-4 text-sm text-muted">
             {completedAt || new Date().toLocaleString()}
           </p>

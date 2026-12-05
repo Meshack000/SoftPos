@@ -209,7 +209,7 @@ export default function UssdPayment({ authFetch, onPaid, onViewTransactions }) {
         return;
       }
 
-      setResult(data.payment);
+      setResult({ ...data.payment, testMode: data.testMode === true });
       if (data.payment?.status === "success") onPaid?.();
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
@@ -229,9 +229,9 @@ export default function UssdPayment({ authFetch, onPaid, onViewTransactions }) {
 
   return (
     <section className="mx-auto w-full max-w-md">
-      <h2 className="text-2xl font-bold tracking-tight">USSD payment</h2>
+      <h2 className="text-2xl font-bold tracking-tight">MoMo payment</h2>
       <p className="mt-1 text-sm text-muted">
-        Enter the customer&apos;s number and the amount to charge.
+        Enter the customer&apos;s number and amount to request a mobile-money payment.
       </p>
 
       {result ? (
@@ -392,9 +392,7 @@ export default function UssdPayment({ authFetch, onPaid, onViewTransactions }) {
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-on-brand/40 border-t-on-brand" />
                 Sending…
               </>
-            ) : (
-              "Request payment"
-            )}
+            )             : "Request payment"}
           </button>
         </form>
       )}
@@ -403,26 +401,31 @@ export default function UssdPayment({ authFetch, onPaid, onViewTransactions }) {
 }
 
 function ResultCard({ result, phone, onReset, onViewTransactions }) {
+  const testMode = result.testMode === true;
   const success = result.status === "success";
   const pending = result.status === "pending";
   const tone = success
     ? {
         Icon: CheckCircleIcon,
         wrap: "bg-brand/10 text-brand",
-        title: "Payment received",
-        note: "The customer approved the prompt.",
+        title: testMode ? "Test payment approved" : "Payment received",
+        note: testMode
+          ? "Paystack test mode simulated approval. No money moved."
+          : "The customer approved the prompt.",
       }
     : pending
       ? {
           Icon: ClockIcon,
           wrap: "bg-gold/15 text-gold",
-          title: "Prompt sent",
-          note: "Ask the customer to approve it with their MoMo PIN.",
+          title: testMode ? "Test payment pending" : "Prompt sent",
+          note: testMode
+            ? "No real money moves in test mode, and a live carrier prompt is not guaranteed."
+            : "The customer can approve only in the official mobile-money prompt. Never ask them to share their PIN.",
         }
       : {
           Icon: AlertCircleIcon,
           wrap: "bg-danger/10 text-danger",
-          title: "Payment not completed",
+          title: testMode ? "Test payment not approved" : "Payment not completed",
           note: result.message || "The customer did not approve the prompt.",
         };
   const Icon = tone.Icon;
@@ -439,6 +442,11 @@ function ResultCard({ result, phone, onReset, onViewTransactions }) {
       </span>
       <h3 className="mt-4 text-xl font-bold tracking-tight">{tone.title}</h3>
       <p className="mt-1 text-sm leading-relaxed text-muted">{tone.note}</p>
+      {testMode && (
+        <p className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-xs font-semibold text-ink">
+          TEST MODE — no real funds move. Never enter or share a MoMo PIN in SoftPos.
+        </p>
+      )}
 
       <p className="mt-5 flex items-baseline justify-center gap-1.5">
         <span className="text-sm font-semibold text-muted">GHS</span>
