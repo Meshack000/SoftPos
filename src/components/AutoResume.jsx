@@ -2,18 +2,15 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { readVendorSession } from "@/lib/vendorSessionStorage";
 
 export default function AutoResume() {
   const router = useRouter();
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem("softpos_vendor") || "null");
-      if (typeof saved?.token === "string" && saved.token.trim()) {
-        router.replace(saved.role === "manager" ? "/profile" : "/staff");
-      }
-    } catch {
-      // Leave the public landing page visible when browser storage is unavailable or invalid.
+    const saved = readVendorSession();
+    if (saved) {
+      router.replace(saved.role === "manager" ? "/profile" : "/staff");
     }
   }, [router]);
 

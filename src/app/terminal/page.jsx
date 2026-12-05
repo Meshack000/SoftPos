@@ -8,9 +8,11 @@ import BrandLogo from "@/components/BrandLogo";
 import ModeToggle from "@/components/ModeToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import { AlertCircleIcon, FaceIdIcon } from "@/components/Icons";
-
-const STORE_KEY = "softpos_vendor";
-const LAST_ACTIVE_KEY = "softpos_last_active";
+import {
+  clearVendorSession,
+  readVendorSession,
+  saveVendorSession,
+} from "@/lib/vendorSessionStorage";
 
 export default function Terminal() {
   const router = useRouter();
@@ -47,19 +49,12 @@ export default function Terminal() {
       }
       if (!cancelled) setPasskeyAvailable(Boolean(supported || activeFlag));
     })();
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      const saved = raw ? JSON.parse(raw) : null;
-      if (typeof saved?.token === "string" && saved.token.trim()) {
-        router.replace(saved.role === "manager" ? "/profile" : "/staff");
-        return;
-      }
-      localStorage.removeItem(STORE_KEY);
-      localStorage.removeItem(LAST_ACTIVE_KEY);
-      sessionStorage.removeItem(STORE_KEY);
-    } catch {
-      // Show the sign-in form if browser storage is unavailable or invalid.
+    const saved = readVendorSession();
+    if (saved) {
+      router.replace(saved.role === "manager" ? "/profile" : "/staff");
+      return;
     }
+    clearVendorSession();
     setChecked(true);
     return () => {
       cancelled = true;
@@ -124,18 +119,8 @@ export default function Terminal() {
         token: data.token,
         role: "staff",
       };
-      try {
-        const saved = JSON.stringify(vendor);
-        localStorage.setItem(STORE_KEY, saved);
-        localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
-      } catch {
-        try {
-          localStorage.removeItem(STORE_KEY);
-          localStorage.removeItem(LAST_ACTIVE_KEY);
-        } catch {
-          // Storage may be unavailable.
-        }
-        setLoginError("Could not save your sign in. Please try again.");
+      if (!saveVendorSession(vendor)) {
+        setLoginError("Your browser is blocking site storage. Allow storage for this site and try again.");
         return;
       }
 
@@ -178,12 +163,15 @@ export default function Terminal() {
         token: data.token,
         role: "staff",
       };
-      localStorage.setItem(STORE_KEY, JSON.stringify(vendor));
-      localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
+      if (!saveVendorSession(vendor)) {
+        throw new Error("Your browser is blocking site storage. Allow storage for this site and try again.");
+      }
       router.replace(selectedRole === "manager" ? "/role?manager=1" : "/staff");
     } catch (caught) {
       if (caught?.name === "NotAllowedError") {
         setLoginError("Passkey sign-in was cancelled or no passkey was found. Use your password, or add one in Settings.");
+      } else if (caught?.message?.includes("blocking site storage")) {
+        setLoginError(caught.message);
       } else {
         setLoginError("Passkey sign-in failed. Use your password.");
       }

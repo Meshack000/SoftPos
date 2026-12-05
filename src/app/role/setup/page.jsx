@@ -7,6 +7,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import useVendorSession from "@/lib/useVendorSession";
 import { AlertCircleIcon } from "@/components/Icons";
 import { useRouter } from "next/navigation";
+import { readVendorSession, saveVendorSession } from "@/lib/vendorSessionStorage";
 
 export default function ManagerSetupPage() {
   const session = useVendorSession("staff");
@@ -37,8 +38,8 @@ export default function ManagerSetupPage() {
         setError(data.error || "Could not set up manager access.");
         return;
       }
-      const saved = JSON.parse(localStorage.getItem("softpos_vendor") || "{}");
-      localStorage.setItem("softpos_vendor", JSON.stringify({ ...saved, role: "manager", username: session.profile.username }));
+      const saved = readVendorSession() || {};
+      saveVendorSession({ ...saved, role: "manager", username: session.profile.username });
       router.replace("/profile");
     } catch {
       setError("Could not reach the server. Check your connection.");

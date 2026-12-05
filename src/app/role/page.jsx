@@ -8,6 +8,7 @@ import BrandLogo from "@/components/BrandLogo";
 import { AlertCircleIcon, ChevronRightIcon, LockIcon, ShieldIcon, UserIcon } from "@/components/Icons";
 import useVendorSession from "@/lib/useVendorSession";
 import RoleSwitch from "@/components/RoleSwitch";
+import { readVendorSession, saveVendorSession } from "@/lib/vendorSessionStorage";
 
 export default function RolePage() {
   const session = useVendorSession("staff");
@@ -51,8 +52,8 @@ export default function RolePage() {
         setCode("");
         return;
       }
-      const saved = JSON.parse(localStorage.getItem("softpos_vendor") || "{}");
-      localStorage.setItem("softpos_vendor", JSON.stringify({ ...saved, role: "manager" }));
+      const saved = readVendorSession() || {};
+      saveVendorSession({ ...saved, role: "manager" });
       router.replace("/profile");
     } catch {
       setError("Could not reach the server. Check your connection.");

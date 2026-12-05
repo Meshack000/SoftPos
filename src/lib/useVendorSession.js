@@ -2,9 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  clearVendorSession,
+  getVendorLastActive,
+  readVendorSession,
+  saveVendorSession,
+  setVendorLastActive,
+} from "@/lib/vendorSessionStorage";
 
-const STORE_KEY = "softpos_vendor";
-const LAST_ACTIVE_KEY = "softpos_last_active";
 const SESSION_MS = 2 * 60 * 60 * 1000;
 
 export default function useVendorSession(required) {
@@ -17,8 +22,7 @@ export default function useVendorSession(required) {
   const [saved, setSaved] = useState(null);
 
   const clear = useCallback(() => {
-    localStorage.removeItem(STORE_KEY);
-    localStorage.removeItem(LAST_ACTIVE_KEY);
+    clearVendorSession();
   }, []);
 
   const signOut = useCallback(async () => {
@@ -58,11 +62,10 @@ export default function useVendorSession(required) {
     const nextProfile = data.profile;
     setProfileState(nextProfile);
     setRole(nextProfile.role);
-    const raw = localStorage.getItem(STORE_KEY);
-    const stored = raw ? JSON.parse(raw) : saved;
+    const stored = readVendorSession() || saved;
     if (stored) {
       const updated = { ...stored, role: nextProfile.role };
-      localStorage.setItem(STORE_KEY, JSON.stringify(updated));
+      saveVendorSession(updated);
     }
     if (required === "manager" && nextProfile.role !== "manager") {
       router.replace("/staff");
@@ -71,12 +74,7 @@ export default function useVendorSession(required) {
   }, [authFetch, router, saved, required, token]);
 
   useEffect(() => {
-    let stored;
-    try {
-      stored = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    } catch {
-      stored = null;
-    }
+    const stored = readVendorSession();
     if (!stored?.token) {
       router.replace("/terminal");
       return;
@@ -106,7 +104,7 @@ export default function useVendorSession(required) {
       setProfileState(nextProfile);
       setRole(nextProfile.role);
       const updated = { ...saved, role: nextProfile.role };
-      localStorage.setItem(STORE_KEY, JSON.stringify(updated));
+      saveVendorSession(updated);
       if (required === "manager" && nextProfile.role !== "manager") {
         router.replace("/staff");
         return;
@@ -118,10 +116,14 @@ export default function useVendorSession(required) {
 
   useEffect(() => {
     if (!ready) return;
-    let lastActivityWrite = Number(localStorage.getItem(LAST_ACTIVE_KEY)) || 0;
+    let lastActivityWrite = getVendorLastActive();
+    if (!lastActivityWrite) {
+      lastActivityWrite = Date.now();
+      setVendorLastActive(lastActivityWrite);
+    }
     function checkIdle() {
-      const lastActive = Number(localStorage.getItem(LAST_ACTIVE_KEY));
-      if (Number.isFinite(lastActive) && Date.now() - lastActive > SESSION_MS) {
+      const lastActive = getVendorLastActive();
+      if (lastActive && Date.now() - lastActive > SESSION_MS) {
         clear();
         router.replace("/terminal?reason=timeout");
       }
@@ -129,7 +131,7 @@ export default function useVendorSession(required) {
     function markActivity() {
       const now = Date.now();
       if (now - lastActivityWrite < 30000) return;
-      localStorage.setItem(LAST_ACTIVE_KEY, String(now));
+      setVendorLastActive(now);
       lastActivityWrite = now;
     }
     function visible() {

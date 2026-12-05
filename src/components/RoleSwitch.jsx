@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldIcon, UserIcon } from "@/components/Icons";
+import { readVendorSession, saveVendorSession } from "@/lib/vendorSessionStorage";
 
 export default function RoleSwitch({ className = "" }) {
   const [role, setRole] = useState("");
@@ -10,12 +11,8 @@ export default function RoleSwitch({ className = "" }) {
 
   useEffect(() => {
     function readRole() {
-      try {
-        const saved = JSON.parse(localStorage.getItem("softpos_vendor") || "null");
-        setRole(saved?.token ? (saved.role === "manager" ? "manager" : "staff") : "");
-      } catch {
-        setRole("");
-      }
+      const saved = readVendorSession();
+      setRole(saved ? (saved.role === "manager" ? "manager" : "staff") : "");
     }
     readRole();
     window.addEventListener("storage", readRole);
@@ -24,7 +21,7 @@ export default function RoleSwitch({ className = "" }) {
 
   async function switchToStaff() {
     try {
-      const saved = JSON.parse(localStorage.getItem("softpos_vendor") || "{}");
+      const saved = readVendorSession() || {};
       if (role === "manager") {
         await fetch("/api/vendor/role", {
           method: "PATCH",
@@ -35,7 +32,7 @@ export default function RoleSwitch({ className = "" }) {
           body: JSON.stringify({ role: "staff" }),
         });
       }
-      localStorage.setItem("softpos_vendor", JSON.stringify({ ...saved, role: "staff" }));
+      saveVendorSession({ ...saved, role: "staff" });
       router.replace("/staff");
     } catch {
       router.replace("/staff");
