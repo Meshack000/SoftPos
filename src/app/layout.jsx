@@ -33,6 +33,12 @@ const themeScript = `(function () {
     }
   } catch (error) {}
   try {
+    var premiumTheme = localStorage.getItem("softpos_premium_theme");
+    if (premiumTheme) {
+      document.documentElement.dataset.premiumTheme = premiumTheme;
+    }
+  } catch (error) {}
+  try {
     var path = window.location.pathname || "";
     if (path === "/welcome") {
       var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

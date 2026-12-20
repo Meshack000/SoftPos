@@ -1,6 +1,7 @@
 import AppHeader from "@/components/AppHeader";
 import { DesktopPageIntro, DesktopSidebar } from "@/components/Desktop";
 import { CheckIcon, ShieldIcon } from "@/components/Icons";
+import PremiumThemes from "@/components/PremiumThemes";
 
 export default function Premium() {
   return (
@@ -82,6 +83,8 @@ export default function Premium() {
           </button>
         </section>
       </div>
+
+      <PremiumThemes />
 
       <section className="hidden xl:mt-10 xl:grid xl:grid-cols-3 xl:gap-6">
         {[

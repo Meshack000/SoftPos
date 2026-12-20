@@ -2,6 +2,60 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --premium-accent: #79f2c0;
+  --premium-preview: linear-gradient(135deg, #79f2c0, #7c63e6);
+  --premium-soft: #eafbf5;
+}
+
+html[data-premium-theme="aurora"] {
+  --premium-accent: #79f2c0;
+  --premium-preview: linear-gradient(135deg, #79f2c0, #7c63e6);
+  --premium-soft: #eafbf5;
+}
+
+html[data-premium-theme="sunset"] {
+  --premium-accent: #ff8a65;
+  --premium-preview: linear-gradient(135deg, #ff8a65, #ffd166);
+  --premium-soft: #fff1e9;
+}
+
+html[data-premium-theme="midnight"] {
+  --premium-accent: #58d8ff;
+  --premium-preview: linear-gradient(135deg, #071426, #536dfe);
+  --premium-soft: #eaf8ff;
+}
+
+html[data-premium-theme="candy"] {
+  --premium-accent: #ff77b7;
+  --premium-preview: linear-gradient(135deg, #ff77b7, #ffc2a8);
+  --premium-soft: #fff0f7;
+}
+
+html[data-premium-theme="forest"] {
+  --premium-accent: #54d68b;
+  --premium-preview: linear-gradient(135deg, #12352a, #54d68b);
+  --premium-soft: #edf9f1;
+}
+
+html[data-premium-theme="mono"] {
+  --premium-accent: #a1a1aa;
+  --premium-preview: linear-gradient(135deg, #18181b, #a1a1aa);
+  --premium-soft: #f4f4f5;
+}
+
+.premium-theme-preview {
+  background:
+    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--premium-accent) 28%, transparent), transparent 42%),
+    var(--color-soft);
+}
+
+html[data-premium-theme] .premium-theme-preview {
+  background:
+    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--premium-accent) 32%, transparent), transparent 42%),
+    var(--color-soft);
+}
+
 @theme {
   --color-ink: #1f2328;
   --color-muted: #5f6b7a;
